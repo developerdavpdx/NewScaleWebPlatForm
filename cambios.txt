@@ -882,6 +882,7 @@ Notas:
              documentacion
     + chore(build): completar snapshot ejecutable de la rama
     5e2db62  feat(ui): redisenar Catalogos de Molinos
+    bd96096  feat(ui): redisenar Catalogos de Articulos de Molinos
 - main NO se toca hasta que el usuario apruebe la revision visual.
   Para volver: git checkout main
 - Se commitearon las vistas de las secciones 4 y 5, las carpetas
