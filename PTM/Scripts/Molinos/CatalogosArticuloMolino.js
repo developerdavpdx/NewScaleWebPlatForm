@@ -10,6 +10,30 @@ let datosFamilias = []; //Aqui guardamos las familias para agregarlas como opcio
 let tableTipoMaterial; //Aqui inicalizamos nuestra tabla de Topos de material
 let rowsTablaTipoMaterial = []; //Aqui guardamos los Tipos de Material para agregarlas como opciones en los select
 
+function caEsc(valor) {
+    if (valor === null || valor === undefined) {
+        return "";
+    }
+    return String(valor).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+}
+
+function caSeleccionarPorTexto(selector, valor) {
+    const $select = $(selector);
+    $select.val("0");
+    if (!valor) {
+        return;
+    }
+    const objetivo = String(valor).toLowerCase();
+    $select.find("option").each(function () {
+        if (String(this.value).toLowerCase() === objetivo) {
+            $select.val(this.value);
+            return false;
+        }
+    });
+}
+
 $(function () {
 
     //obtenemos la planta
@@ -22,6 +46,24 @@ $(function () {
         paging: false,
         info: false,
         lengthChange: false,
+        autoWidth: false,
+        columnDefs: [
+            { targets: 1, className: "text-start" }
+        ],
+        language: {
+            search: "Buscar:",
+            info: "Mostrando _START_ a _END_ de _TOTAL_ artículos",
+            infoEmpty: "Sin artículos",
+            infoFiltered: "(filtrado de _MAX_ artículos)",
+            zeroRecords: "No se encontraron artículos",
+            emptyTable: "Sin artículos registrados",
+            paginate: {
+                first: "Primero",
+                previous: "Anterior",
+                next: "Siguiente",
+                last: "Último"
+            }
+        }
     });
 
     //inicializamos la tabla de Familias
@@ -31,17 +73,31 @@ $(function () {
         paging: false,
         searching: false,
         info: false,
-        lengthChange: true,
+        lengthChange: false,
+        autoWidth: false,
+        language: {
+            emptyTable: "Sin familias registradas",
+            zeroRecords: "No se encontraron familias",
+            info: "",
+            infoEmpty: ""
+        }
     });
 
-    //inicializamos la tabla de Familias
+    //inicializamos la tabla de Tipos de material
     tableTipoMaterial = $("#TablaTiposMaterial").DataTable({
         ordering: false,
         responsive: true,
         paging: false,
         searching: false,
         info: false,
-        lengthChange: true,
+        lengthChange: false,
+        autoWidth: false,
+        language: {
+            emptyTable: "Sin tipos de material registrados",
+            zeroRecords: "No se encontraron tipos de material",
+            info: "",
+            infoEmpty: ""
+        }
     });
 
     //movemos el search de la tabla de posicion para que este al mismo nivel que los botones de agregar/eliminar
@@ -75,35 +131,39 @@ $(function () {
             let DataJson = JSON.parse(jsonData.data)
             datosArticulosMolinos = DataJson.articulosMolinos
 
-            for (x = 0; x < datosArticulosMolinos.length; x++) {
+            tableArticulos.clear();
+            rowsTabla = [];
 
-                let iconoEditArticulos = `<i class="fa fa-pencil iconoEditArticulos" data-codigo="${datosArticulosMolinos[x].codigo}"
-                data-descripcion="${datosArticulosMolinos[x].descripcion}"
-                data-proceso="${datosArticulosMolinos[x].proceso}"
-                data-tipo="${datosArticulosMolinos[x].tipo}"
-                data-familia="${datosArticulosMolinos[x].familia}"></i>`;
+            for (let x = 0; x < datosArticulosMolinos.length; x++) {
+                const articulo = datosArticulosMolinos[x];
+                const fecha = articulo.fechaCreacion ? String(articulo.fechaCreacion).split("T")[0] : "";
+                const claseProceso = articulo.proceso === "Entrada" ? "ca-badge-entrada" : (articulo.proceso === "Salida" ? "ca-badge-salida" : "ca-badge-tipo");
+
+                let iconoEditArticulos = `<span class="ca-action"><i class="fa fa-pencil iconoEditArticulos"
+                data-codigo="${caEsc(articulo.codigo)}"
+                data-descripcion="${caEsc(articulo.descripcion)}"
+                data-proceso="${caEsc(articulo.proceso)}"
+                data-tipo="${caEsc(articulo.tipo)}"
+                data-familia="${caEsc(articulo.familia)}" title="Editar" aria-hidden="true"></i></span>`;
 
                 rowsTabla.push([
-                    datosArticulosMolinos[x].codigo,
-                    datosArticulosMolinos[x].descripcion,
-                    datosArticulosMolinos[x].proceso,
-                    datosArticulosMolinos[x].tipo,
-                    datosArticulosMolinos[x].familia,
-                    datosArticulosMolinos[x].fechaCreacion.split("T")[0], // Extrae solo la fecha
+                    caEsc(articulo.codigo),
+                    caEsc(articulo.descripcion),
+                    `<span class="ca-badge ${claseProceso}">${caEsc(articulo.proceso)}</span>`,
+                    `<span class="ca-badge ca-badge-tipo">${caEsc(articulo.tipo)}</span>`,
+                    `<span class="ca-muted">${caEsc(articulo.familia)}</span>`,
+                    caEsc(fecha),
                     iconoEditArticulos,
                 ])
             }
             tableArticulos.rows.add(rowsTabla).draw();
             rowsTabla = [];
 
-            //Si no existen registros mostramos el mensaje
-            if (datosArticulosMolinos.length == 0) {
-                iziToast.info({
-                    position: "topRight",
-                    title: `NO SE ENCONTRARON DATOS`,
-                    message: `<p>No existen datos</p>`,
-                });
+            const contadorArticulos = document.getElementById("caCount");
+            if (contadorArticulos) {
+                contadorArticulos.textContent = datosArticulosMolinos.length;
             }
+
             loader.style.display = "none";
         }).catch((error) => {
             console.error("Error en la solicitud:", error);
@@ -180,6 +240,36 @@ $(function () {
             });
     }
 
+    function pintarFamilias(datosFamilias) {
+        tableFamilias.clear();
+        rowsTablaFamilias = [];
+
+        for (let x = 0; x < datosFamilias.length; x++) {
+            const familia = datosFamilias[x].familia;
+            const id = datosFamilias[x].id;
+
+            const $edit = $('<i class="fa fa-pencil IconEdit" title="Editar" aria-hidden="true"></i>')
+                .attr("idensql", id)
+                .attr("familia", familia);
+            const $trash = $('<i class="fa fa-trash IconTrash" title="Eliminar" aria-hidden="true"></i>')
+                .attr("idensqltrash", id);
+
+            rowsTablaFamilias.push([
+                caEsc(familia),
+                `<span class="ca-action">${$edit[0].outerHTML}</span>`,
+                `<span class="ca-action ca-action-danger">${$trash[0].outerHTML}</span>`
+            ]);
+        }
+
+        tableFamilias.rows.add(rowsTablaFamilias).draw();
+        rowsTablaFamilias = [];
+
+        const contador = document.getElementById("caFamiliasCount");
+        if (contador) {
+            contador.textContent = datosFamilias.length;
+        }
+    }
+
     function ObtenerFamiliasExistentes() {
         //armamos los datos que enviaremos al controler
         let data = {
@@ -210,35 +300,9 @@ $(function () {
                 //Actualizar los select con las familias obtenidas
                 ActualizarSelectFamilias(datosFamilias);
 
-                //Dibujamos la tabla de motivos de paro
-                for (x = 0; x < datosFamilias.length; x++) {
-                    // Creamos el ícono/botón para editar
-                    let IconEdit = `<i class="fa fa-pencil IconEdit" idensql = "${datosFamilias[x].id}"
-                        familia = "${datosFamilias[x].familia}"></i>`;
+                //Dibujamos la tabla de familias
+                pintarFamilias(datosFamilias);
 
-                    //Creamos el icono para borrar el registro
-                    let TrashIcon = `<i class="bi bi-trash-fill IconTrash" idensqltrash = "${datosFamilias[x].id}"></i>`;
-
-                    rowsTablaFamilias.push([
-                        datosFamilias[x].familia,
-                        IconEdit,
-                        TrashIcon
-                    ])
-                }
-                //Dibujamos la tabla con los datos
-                tableFamilias.rows.add(rowsTablaFamilias).draw();
-
-                //limpiamos los rows para que esten listos para la siguiente consulta
-                rowsTablaFamilias = [];
-
-                //Si no existen registros mostramos el mensaje
-                if (datosFamilias.length == 0) {
-                    iziToast.error({
-                        position: "topRight",
-                        title: `NO SE ENCONTRARON FAMILIAS`,
-                        message: `<p>No existen familias</p>`,
-                    });
-                }
                 //Si el api devolvio un error, lo mostramos
             } else {
                 console.log("Error desde el api, no se establecio la comunicacion o devolvio un error Funcion: ObtenerMotivosParo, motivo: ", jsonData.data)
@@ -292,35 +356,9 @@ $(function () {
                 //Actualizar los select con las familias obtenidas
                 ActualizarSelectFamilias(datosFamilias);
 
-                //Dibujamos la tabla de motivos de paro
-                for (x = 0; x < datosFamilias.length; x++) {
-                    // Creamos el ícono/botón para editar
-                    let IconEdit = `<i class="fa fa-pencil IconEdit" idensql = "${datosFamilias[x].id}"
-                        familia = "${datosFamilias[x].familia}"></i>`;
+                //Dibujamos la tabla de familias
+                pintarFamilias(datosFamilias);
 
-                    //Creamos el icono para borrar el registro
-                    let TrashIcon = `<i class="bi bi-trash-fill IconTrash" idensqltrash = "${datosFamilias[x].id}"></i>`;
-
-                    rowsTablaFamilias.push([
-                        datosFamilias[x].familia,
-                        IconEdit,
-                        TrashIcon
-                    ])
-                }
-                //Dibujamos la tabla con los datos
-                tableFamilias.rows.add(rowsTablaFamilias).draw();
-
-                //limpiamos los rows para que esten listos para la siguiente consulta
-                rowsTablaFamilias = [];
-
-                //Si no existen registros mostramos el mensaje
-                if (datosFamilias.length == 0) {
-                    iziToast.error({
-                        position: "topRight",
-                        title: `NO SE ENCONTRARON FAMILIAS`,
-                        message: `<p>No existen familias</p>`,
-                    });
-                }
                 //mostramos el mensaje de succes
                 iziToast.success({
                     position: "topRight",
@@ -354,6 +392,40 @@ $(function () {
     }
 
     //Funcion para obtener los tipos de materiales existentes
+    function pintarTiposMaterial(datosTipoMaterial) {
+        tableTipoMaterial.clear();
+        rowsTablaTipoMaterial = [];
+
+        for (let x = 0; x < datosTipoMaterial.length; x++) {
+            const tipo = datosTipoMaterial[x].tipo;
+            const proceso = datosTipoMaterial[x].proceso;
+            const id = datosTipoMaterial[x].id;
+            const claseProceso = proceso === "Entrada" ? "ca-badge-entrada" : (proceso === "Salida" ? "ca-badge-salida" : "ca-badge-tipo");
+
+            const $edit = $('<i class="fa fa-pencil IconEditTipo" title="Editar" aria-hidden="true"></i>')
+                .attr("idensql", id)
+                .attr("tipo", tipo)
+                .attr("proceso", proceso);
+            const $trash = $('<i class="fa fa-trash IconTrashTipo" title="Eliminar" aria-hidden="true"></i>')
+                .attr("idensqltrash", id);
+
+            rowsTablaTipoMaterial.push([
+                caEsc(tipo),
+                `<span class="ca-badge ${claseProceso}">${caEsc(proceso)}</span>`,
+                `<span class="ca-action">${$edit[0].outerHTML}</span>`,
+                `<span class="ca-action ca-action-danger">${$trash[0].outerHTML}</span>`
+            ]);
+        }
+
+        tableTipoMaterial.rows.add(rowsTablaTipoMaterial).draw();
+        rowsTablaTipoMaterial = [];
+
+        const contador = document.getElementById("caTiposCount");
+        if (contador) {
+            contador.textContent = datosTipoMaterial.length;
+        }
+    }
+
     function ObtenerTipoMaterial() { 
         //armamos los datos que enviaremos al controler
         let data = {
@@ -385,37 +457,9 @@ $(function () {
                 //Actualizar los select con los tipos de material obtenidas
                 ActualizarSelectTiposDeMaterial(datosTipoMaterial);
 
-                //Dibujamos la tabla de motivos de paro
-                for (x = 0; x < datosTipoMaterial.length; x++) {
-                    // Creamos el ícono/botón para editar
-                    let IconEdit = `<i class="fa fa-pencil IconEditTipo" idensql = "${datosTipoMaterial[x].id}"
-                        tipo = "${datosTipoMaterial[x].tipo}"
-                        proceso = "${datosTipoMaterial[x].proceso}"></i>`;
+                //Dibujamos la tabla de tipos de material
+                pintarTiposMaterial(datosTipoMaterial);
 
-                    //Creamos el icono para borrar el registro
-                    let TrashIcon = `<i class="bi bi-trash-fill IconTrashTipo" idensqltrash = "${datosTipoMaterial[x].id}"></i>`;
-
-                    rowsTablaTipoMaterial.push([
-                        datosTipoMaterial[x].tipo,
-                        datosTipoMaterial[x].proceso,
-                        IconEdit,
-                        TrashIcon
-                    ])
-                }
-                //Dibujamos la tabla con los datos
-                tableTipoMaterial.rows.add(rowsTablaTipoMaterial).draw();
-
-                //limpiamos los rows para que esten listos para la siguiente consulta
-                rowsTablaTipoMaterial = [];
-
-                //Si no existen registros mostramos el mensaje
-                if (datosTipoMaterial.length == 0) {
-                    iziToast.info({
-                        position: "topRight",
-                        title: `NO SE ENCONTRARON TIPOS DE MATERIALES`,
-                        message: `<p>No existen tipos de materiales</p>`,
-                    });
-                }
                 //Si el api devolvio un error, lo mostramos
             } else {
                 console.log("Error desde el api, no se establecio la comunicacion o devolvio un error Funcion: ObtenerMotivosParo, motivo: ", jsonData.data)
@@ -473,38 +517,9 @@ $(function () {
                     return;
                 }
 
-                //Dibujamos la tabla de motivos
-                for (x = 0; x < datosTipoMaterial.length; x++) {
-                    // Creamos el ícono/botón para editar
-                    let IconEdit = `<i class="fa fa-pencil IconEditTipo" idensql = "${datosTipoMaterial[x].id}"
-                        tipo = "${datosTipoMaterial[x].tipo}"
-                        proceso = "${datosTipoMaterial[x].proceso}"></i>`;
+                //Dibujamos la tabla de tipos de material
+                pintarTiposMaterial(datosTipoMaterial);
 
-                    //Creamos el icono para borrar el registro
-                    let TrashIcon = `<i class="bi bi-trash-fill IconTrashTipo" idensqltrash = "${datosTipoMaterial[x].id}"></i>`;
-
-                    rowsTablaTipoMaterial.push([
-                        datosTipoMaterial[x].tipo,
-                        datosTipoMaterial[x].proceso,
-                        IconEdit,
-                        TrashIcon
-                    ]);
-                }
-                console.log(rowsTablaTipoMaterial)
-                //Dibujamos la tabla con los datos
-                tableTipoMaterial.rows.add(rowsTablaTipoMaterial).draw();
-
-                //limpiamos los rows para que esten listos para la siguiente consulta
-                rowsTablaTipoMaterial = [];
-
-                //Si no existen registros mostramos el mensaje
-                if (datosTipoMaterial.length == 0) {
-                    iziToast.info({
-                        position: "topRight",
-                        title: `NO SE ENCONTRARON TIPOS DE MATERIALES`,
-                        message: `<p>No existen tipos de materiales</p>`,
-                    });
-                }
                 //mostramos el mensaje de succes
                 iziToast.success({
                     position: "topRight",
@@ -568,8 +583,7 @@ $(function () {
     //recargamos la tabla
     function recargarPagina() {
         //Limpiamos las tablas para asegurarnos de que no tenga registros pasados
-        tableArticulos.clear().draw
-        $('.modal').modal('hide'); //cerramos cualquier modal abierto
+        tableArticulos.clear().draw();        $('.modal').modal('hide'); //cerramos cualquier modal abierto
         ObtenerDatosArticulos(planta);// realizamos de nuevo la consulta para actualizar la tabla
     }
 
@@ -714,9 +728,8 @@ $(function () {
 
             // Verificamos que el código exista (lo verificamos en la tabla que contiene todos los registros)
             let codigoNoExiste = true; // Asumimos que el código no existe
-            $("#TablaArticulos tbody tr").each(function () {
-                let codigoExistente = $(this).find("td:first").text().trim(); // Obtenemos el valor de la primera columna (código)
-                if (codigoExistente === codigodelete.trim()) { // Comprobamos si el código coincide
+            tableArticulos.column(0).data().each(function (value) {
+                if (value === codigodelete.trim()) { // Comprobamos si el código coincide
                     codigoNoExiste = false; // El código sí existe
                     return false; // Salimos del bucle
                 }
@@ -737,6 +750,7 @@ $(function () {
 
         // Cerrar el modal, limpiamos los campos
         $(document).on("click", ".cerrarModal", function () {
+            $(this).closest(".modal").modal("hide");
             LimpiarForm();
         });
 
@@ -764,7 +778,7 @@ $(function () {
             $("#inputCodeUpdate").val(CodigoEdit);
             $("#selectInputProcessCodeMolinoUpdate").val(0);
             $("#inputTipoUpdate").val(0);
-            $("#inputFamiliaUpdate").val(FamiliaEdit);
+            caSeleccionarPorTexto("#inputFamiliaUpdate", FamiliaEdit);
             $("#inputDescripcionCodeUpdate").val(DescripcionEdit);
 
             // Función para habilitar/deshabilitar el select de Tipo (en caso de que no seleccionen un Proceso)
@@ -816,7 +830,7 @@ $(function () {
         //Btn Familias (mostrar modal)
         $(document).on("click", "#BtnModalFamilias", function () {
             //Limpiamos la tabla de registros pasados
-            tableFamilias.clear().draw;
+            tableFamilias.clear().draw();
             //obtenemos los motivos de paro y llenamos la tabla antes de mostrar el modal
             ObtenerFamiliasExistentes();
 
@@ -849,7 +863,7 @@ $(function () {
                 //Ocultamos el modal de agregar familia
                 $("#AddFamiliaModal").modal('hide'); // oculta el modal de agregar motivo
                 //Limpiamos la tabla para volver a generarla despues con la nueva familia agregada
-                tableFamilias.clear().draw;
+                tableFamilias.clear().draw();
                 //Enviamos los datos para agregar el nuevo motivo
                 ActionsFamilias(AccionAdd, FamiliaAdd, IdAdd)
             }
@@ -889,7 +903,7 @@ $(function () {
                 // Ocultamos el modal "Editar Motivos de paro"
                 $("#UpdateFamiliaModal").modal("hide");
                 //Limpiamos la tabla para volver a generarla despues con el nuevo motivo editado
-                tableFamilias.clear().draw;
+                tableFamilias.clear().draw();
                 //Enviamos los datos para agregar el nuevo motivo
                 ActionsFamilias(AccionEdit, FamiliaEdit, IdEdit)
             }
@@ -902,7 +916,7 @@ $(function () {
             let FamiliaDelete = "Any"; //No se ocupa, solo lo rellenamos para el procedure
             let IdDelete = $(this).attr("idensqltrash");
             //Limpiamos la tabla para volver a generarla despues con el nuevo motivo editado
-            tableFamilias.clear().draw;
+            tableFamilias.clear().draw();
             //Borramos el regisgtro 
             ActionsFamilias(AccionDelete, FamiliaDelete, IdDelete)
         });
@@ -910,7 +924,7 @@ $(function () {
         //Btn Tipo de Material (mostrar modal)
         $(document).on("click", "#BtnModalTipoMaterial", function () {
             //Limpiamos la tabla de registros pasados
-            tableTipoMaterial.clear().draw;
+            tableTipoMaterial.clear().draw();
             //obtenemos los motivos de paro y llenamos la tabla antes de mostrar el modal
             ObtenerTipoMaterial();
 
@@ -944,7 +958,7 @@ $(function () {
                 //Ocultamos el modal de agregar Tipo de material
                 $("#AddTiposMaterialModal").modal('hide'); // oculta el modal de agregar motivo
                 //Limpiamos la tabla para volver a generarla despues con la nueva familia agregada
-                tableTipoMaterial.clear().draw;
+                tableTipoMaterial.clear().draw();
                 //Enviamos los datos para agregar el nuevo motivo
                 ActionsTiposMaterial(AccionAdd, TipoMaterialAdd, ProcesoAdd, IdAdd);
             }
@@ -988,7 +1002,7 @@ $(function () {
                 // Ocultamos el modal "Editar Motivos de paro"
                 $("#UpdateTiposMateriaModal").modal("hide");
                 //Limpiamos la tabla para volver a generarla despues
-                tableTipoMaterial.clear().draw;
+                tableTipoMaterial.clear().draw();
                 //Enviamos los datos para agregar el nuevo tipo de material
                 ActionsTiposMaterial(AccionEdit, TipodeMAterialEdit, ProcesoEdit, IdEdit)
             }
@@ -1003,7 +1017,7 @@ $(function () {
             let ProcesoDelete = "Any"; //No se ocupa, solo lo rellenamos para el procedure
 
             //Limpiamos la tabla para volver a generarla despues con el nuevo motivo editado
-            tableTipoMaterial.clear().draw;
+            tableTipoMaterial.clear().draw();
             //Borramos el regisgtro 
             ActionsTiposMaterial(AccionDelete, TipoDelete, ProcesoDelete, IdDelete);
         });

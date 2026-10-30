@@ -1,205 +1,271 @@
-﻿@using System.Text;
-
-@{
-    ViewBag.Title = "Index";
+﻿@{
+    ViewBag.Title = "Catálogo de Artículos";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<link href="~/Styles/MOLINOS/CatalogosArticulos/CatalogosArticulosMolino.css" rel="stylesheet" />
+<link href="~/Styles/Molinos/CatalogosArticulos/CatalogosArticulosMolino.css?v=@System.IO.File.GetLastWriteTime(Server.MapPath("~/Styles/Molinos/CatalogosArticulos/CatalogosArticulosMolino.css")).Ticks" rel="stylesheet" />
+<link href="~/Styles/Modales.css" rel="stylesheet" />
 
-<br />
+<div class="ca-page">
 
-<!-- Content -->
-<div class="container-fluid">
-    <div class="contentContainer">
-        <div class="containerTitle p-4">
-            <div class="totalDesglose">
-                <div class="card">
-                    <div class="card-header">
-                        <h2>DATOS MAESTROS DEL ARTÍCULO</h2>
-                    </div>
-                    <div class="card-body">
-                        <!-- Contenedor Flex para los botones y el campo de búsqueda -->
-                        <div class="d-flex mb-3">
-                            <!-- Botones -->
-                            <div>
-                                <button id="AddCodeArticulosMolinos" class="btn btn-success">Agregar</button>
-                                <button id="RemoveCodeArticulosMolinos" class="btn btn-danger">Eliminar</button>
-                                <button class="btn btn-info" id="BtnModalFamilias">Familias</button>
-                                <button class="btn btn-info" id="BtnModalTipoMaterial">Tipo de matertial</button>
-                            </div>
-                            <!-- Contenedor para el Search de DataTables -->
-                            <div id="datatable-search-container" style="text-align: right;">
-                            </div>
-                        </div>
-
-                        <!-- Tabla -->
-                        <table class="text-center table-striped" id="TablaArticulos" style="width: 100%">
-                            <thead>
-                                <tr>
-                                    <th>Código</th>
-                                    <th>Descripción</th>
-                                    <th>Proceso</th>
-                                    <th>Tipo</th>
-                                    <th>Familia</th>
-                                    <th>Fecha de creación</th>
-                                    <th>Editar</th>
-                                </tr>
-                            </thead>
-                            <tbody class="text-center totalBodyScrap" id="TableArticulosLine">
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
+    <div class="ca-header">
+        <div>
+            <h2 class="ca-title">Datos maestros del artículo</h2>
+            <p class="ca-subtitle">Catálogo de artículos de molinos con su proceso, tipo y familia.</p>
+        </div>
+        <div class="ca-tools">
+            <span class="ca-pill">
+                <i class="fa fa-cubes" aria-hidden="true"></i>
+                <b id="caCount">0</b> artículos
+            </span>
+            <button type="button" class="ca-btn ca-btn-outline" id="BtnModalFamilias">
+                <i class="fa fa-tags" aria-hidden="true"></i>
+                Familias
+            </button>
+            <button type="button" class="ca-btn ca-btn-outline" id="BtnModalTipoMaterial">
+                <i class="fa fa-list" aria-hidden="true"></i>
+                Tipos de material
+            </button>
+            <button type="button" class="ca-btn ca-btn-danger" id="RemoveCodeArticulosMolinos">
+                <i class="fa fa-trash" aria-hidden="true"></i>
+                Eliminar
+            </button>
+            <button type="button" class="ca-btn ca-btn-primary" id="AddCodeArticulosMolinos">
+                <i class="fa fa-plus" aria-hidden="true"></i>
+                Agregar artículo
+            </button>
         </div>
     </div>
+
+    <section class="ca-card">
+        <div class="ca-card-header">
+            <i class="fa fa-list-alt" aria-hidden="true"></i>
+            <h5>Artículos registrados</h5>
+            <div id="datatable-search-container"></div>
+        </div>
+
+        <table class="table ca-table" id="TablaArticulos" style="width: 100%">
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th class="text-start">Descripción</th>
+                    <th>Proceso</th>
+                    <th>Tipo</th>
+                    <th>Familia</th>
+                    <th>Fecha de creación</th>
+                    <th>Editar</th>
+                </tr>
+            </thead>
+            <tbody class="text-center totalBodyScrap" id="TableArticulosLine">
+            </tbody>
+        </table>
+    </section>
 </div>
-<!-- Modal Agregar Codigo -->
-<div class="modal fade" id="agregarCodigoModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content modal-lg">
-            <div class="modal-header" style="color: white; background-color: #595959; font-size: 20px; height: 40px; display: flex; align-items: center; border-top-left-radius: 4px;">
-                <h4 class="modal-title" id="myModalLabel">Agregar Código</h4>
-            </div>
-            <div class="modal-body">
-                <div class="row">
-                    <div class="col-6">
-                        <label>Código</label>
-                        <input id="inputCode" class="form-control" />
+
+@* ================= MODAL AGREGAR ARTÍCULO ================= *@
+<div class="modal fade ca-modal" id="agregarCodigoModal" tabindex="-1" role="dialog" aria-labelledby="agregarCodigoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+
+            <div class="modal-header-custom">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="modal-icon-wrap">
+                        <i class="fa fa-plus" aria-hidden="true"></i>
                     </div>
-                    <div class="col-6">
-                        <label>Proceso</label>
-                        <select id="selectInputProcessCodeMolino" class="form-control" style="width: 92%;">
+                    <div>
+                        <div class="modal-title-custom" id="agregarCodigoLabel">Agregar artículo</div>
+                        <div class="modal-subtitle-custom">Registra un código en el catálogo de la planta actual</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close-custom cerrarModal" data-dismiss="modal" aria-label="Cerrar">
+                    <i class="fa fa-times" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <div class="modal-body-custom">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label-custom" for="inputCode">Código</label>
+                        <input id="inputCode" class="form-control-custom" placeholder="Ej. p1pvc11" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-custom" for="selectInputProcessCodeMolino">Proceso</label>
+                        <select id="selectInputProcessCodeMolino" class="form-select-custom">
                             <option value="0" selected>Seleccionar...</option>
                             <option value="Entrada">Entrada</option>
                             <option value="Salida">Salida</option>
                         </select>
                     </div>
-                </div>
-                <div class="row">
-                    <div class="col-6">
-                        <label>Tipo</label>
-                        <select id="inputTipo" class="form-control" style="width: 92%;">
-                            <option value="0" selected>Seleccionar...</option>
-                            @*<option value="viruta">viruta</option>
-                            <option value="pedacera">pedacera</option>
-                            <option value="tuberia">tuberia</option>
-                            <option value="probetas">probetas</option>*@
-                        </select>
-                    </div>
-                    <div class="col-6">
-                        <label>Familia</label>
-                        <select id="inputFamilia" class="form-control" style="width: 92%;">
+                    <div class="col-md-6">
+                        <label class="form-label-custom" for="inputTipo">Tipo</label>
+                        <select id="inputTipo" class="form-select-custom">
                             <option value="0" selected>Seleccionar...</option>
                         </select>
                     </div>
-                </div>
-                <div class="row">
-                    <div style="width: 96%">
-                        <label class="text-nowrap">Descripción</label>
-                        <textarea id="inputDescripcionCode" class="form-control"></textarea>
+                    <div class="col-md-6">
+                        <label class="form-label-custom" for="inputFamilia">Familia</label>
+                        <select id="inputFamilia" class="form-select-custom">
+                            <option value="0" selected>Seleccionar...</option>
+                        </select>
                     </div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-danger cerrarModal" data-dismiss="modal">Cerrar</button>
-                <button id="AgregarCodigoNuevo" type="button" class="btn btn-success">Agregar</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Modal Eliminar Codigo -->
-<div class="modal fade" id="EliminarCodigoModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
-    <div class="modal-dialog" role="document" style="padding-left: 7rem">
-        <div class="modal-content" style="width: 20rem">
-            <div class="modal-header" style="color: white; background-color: #595959; font-size: 20px; height: 40px; display: flex; align-items: center; border-top-left-radius: 4px;">
-                <h4 class="modal-title" id="myModalLabel">Eliminar Código</h4>
-            </div>
-            <div class="modal-body">
-                <div class="row">
                     <div class="col-12">
-                        <label>Código</label>
-                        <input id="inputCodigoRemovedatamaster" class="form-control" style="width: 90%" />
+                        <label class="form-label-custom" for="inputDescripcionCode">Descripción</label>
+                        <textarea id="inputDescripcionCode" class="form-control-custom" rows="2" placeholder="Descripción del artículo"></textarea>
                     </div>
                 </div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-danger cerrarModal" data-dismiss="modal">Cerrar</button>
-                <button id="EliminarCodebtnfinish" type="button" class="btn btn-success">Eliminar</button>
+
+            <div class="modal-footer-custom">
+                <button type="button" class="btn-modal-cancelar cerrarModal" data-dismiss="modal">
+                    <i class="fa fa-times" aria-hidden="true"></i>
+                    Cerrar
+                </button>
+                <button type="button" id="AgregarCodigoNuevo" class="btn-modal-guardar success">
+                    <i class="fa fa-check" aria-hidden="true"></i>
+                    Agregar
+                </button>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Modal Actualizar Articulo -->
-<div class="modal fade" id="UpdateCodigoModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
-    <div class="modal-dialog" role="document">
+@* ================= MODAL ELIMINAR ARTÍCULO ================= *@
+<div class="modal fade ca-modal" id="EliminarCodigoModal" tabindex="-1" role="dialog" aria-labelledby="eliminarCodigoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
-            <div class="modal-header" style="color: white; background-color: #595959; font-size: 20px; height: 40px; display: flex; align-items: center; border-top-left-radius: 4px;">
-                <h4 class="modal-title" id="myModalLabel">Actualizar Código</h4>
+
+            <div class="modal-header-custom">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="modal-icon-wrap">
+                        <i class="fa fa-trash" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <div class="modal-title-custom" id="eliminarCodigoLabel">Eliminar artículo</div>
+                        <div class="modal-subtitle-custom">Esta acción no se puede deshacer</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close-custom cerrarModal" data-dismiss="modal" aria-label="Cerrar">
+                    <i class="fa fa-times" aria-hidden="true"></i>
+                </button>
             </div>
-            <div class="modal-body">
-                <div class="row">
-                    <div class="row">
-                        <div class="col-6">
-                            <label>Código</label>
-                            <input id="inputCodeUpdate" class="form-control" disabled />
-                        </div>
-                        <div class="col-6">
-                            <label>Proceso</label>
-                            <select id="selectInputProcessCodeMolinoUpdate" class="form-control" style="width: 92%;">
-                                <option value="0" selected>Seleccionar...</option>
-                                <option value="Entrada">Entrada</option>
-                                <option value="Salida">Salida</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-6">
-                            <label>Tipo</label>
-                            <select id="inputTipoUpdate" class="form-control" style="width: 92%;">
-                                <option value="0" selected>Seleccionar...</option>
-                                @*<option value="viruta">viruta</option>
-                                <option value="pedacera">pedacera</option>
-                                <option value="tuberia">tuberia</option>
-                                <option value="probetas">probetas</option>*@
-                            </select>
-                        </div>
-                        <div class="col-6">
-                            <label>Familia</label>
-                            <select id="inputFamiliaUpdate" class="form-control" style="width: 92%;">
-                                <option value="0" selected>Seleccionar...</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div style="width: 96%">
-                            <label class="text-nowrap">Descripción</label>
-                            <textarea id="inputDescripcionCodeUpdate" class="form-control"></textarea>
-                        </div>
+
+            <div class="modal-body-custom">
+                <div class="modal-banner-warning">
+                    <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+                    El artículo se eliminará del catálogo de la planta actual.
+                </div>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label-custom" for="inputCodigoRemovedatamaster">Código</label>
+                        <input id="inputCodigoRemovedatamaster" class="form-control-custom" placeholder="Código registrado" />
                     </div>
                 </div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-danger cerrarModal" data-dismiss="modal">Cerrar</button>
-                <button id="UpdateCodebtnfinish" type="button" class="btn btn-success">Actualizar</button>
+
+            <div class="modal-footer-custom">
+                <button type="button" class="btn-modal-cancelar cerrarModal" data-dismiss="modal">
+                    <i class="fa fa-times" aria-hidden="true"></i>
+                    Cerrar
+                </button>
+                <button type="button" id="EliminarCodebtnfinish" class="btn-modal-guardar danger">
+                    <i class="fa fa-trash" aria-hidden="true"></i>
+                    Eliminar
+                </button>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Modal Familias -->
-<div class="modal fade" id="FamiliasArticulosModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content modal-lg">
-            <div class="modal-header" style="color: white; background-color: #595959; font-size: 20px; height: 40px; display: flex; align-items: center; border-top-left-radius: 4px;">
-                <h4 class="modal-title">Familias existentes</h4>
+@* ================= MODAL ACTUALIZAR ARTÍCULO ================= *@
+<div class="modal fade ca-modal" id="UpdateCodigoModal" tabindex="-1" role="dialog" aria-labelledby="actualizarCodigoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+
+            <div class="modal-header-custom">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="modal-icon-wrap">
+                        <i class="fa fa-pencil" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <div class="modal-title-custom" id="actualizarCodigoLabel">Actualizar artículo</div>
+                        <div class="modal-subtitle-custom">Edita los datos del código seleccionado</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close-custom cerrarModal" data-dismiss="modal" aria-label="Cerrar">
+                    <i class="fa fa-times" aria-hidden="true"></i>
+                </button>
             </div>
-            <div class="modal-body">
-                <div class="row d-flex card-body" style="margin-top: 1rem; margin-right: 0rem">
-                    <table id="TablaFamilias">
+
+            <div class="modal-body-custom">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label-custom" for="inputCodeUpdate">Código</label>
+                        <input id="inputCodeUpdate" class="form-control-custom" disabled />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-custom" for="selectInputProcessCodeMolinoUpdate">Proceso</label>
+                        <select id="selectInputProcessCodeMolinoUpdate" class="form-select-custom">
+                            <option value="0" selected>Seleccionar...</option>
+                            <option value="Entrada">Entrada</option>
+                            <option value="Salida">Salida</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-custom" for="inputTipoUpdate">Tipo</label>
+                        <select id="inputTipoUpdate" class="form-select-custom">
+                            <option value="0" selected>Seleccionar...</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-custom" for="inputFamiliaUpdate">Familia</label>
+                        <select id="inputFamiliaUpdate" class="form-select-custom">
+                            <option value="0" selected>Seleccionar...</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label-custom" for="inputDescripcionCodeUpdate">Descripción</label>
+                        <textarea id="inputDescripcionCodeUpdate" class="form-control-custom" rows="2"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer-custom">
+                <button type="button" class="btn-modal-cancelar cerrarModal" data-dismiss="modal">
+                    <i class="fa fa-times" aria-hidden="true"></i>
+                    Cerrar
+                </button>
+                <button type="button" id="UpdateCodebtnfinish" class="btn-modal-guardar">
+                    <i class="fa fa-check" aria-hidden="true"></i>
+                    Actualizar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* ================= MODAL FAMILIAS ================= *@
+<div class="modal fade ca-modal" id="FamiliasArticulosModal" tabindex="-1" role="dialog" aria-labelledby="familiasLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+
+            <div class="modal-header-custom">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="modal-icon-wrap">
+                        <i class="fa fa-tags" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <div class="modal-title-custom" id="familiasLabel">Familias</div>
+                        <div class="modal-subtitle-custom"><span id="caFamiliasCount">0</span> familias registradas en la planta actual</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close-custom cerrarModal" data-dismiss="modal" aria-label="Cerrar">
+                    <i class="fa fa-times" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <div class="modal-body-custom">
+                <div class="table-responsive">
+                    <table id="TablaFamilias" class="table ca-table">
                         <thead>
                             <tr>
                                 <th>Familia</th>
@@ -212,70 +278,130 @@
                     </table>
                 </div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-danger cerrarModal" data-dismiss="modal">Cerrar</button>
-                <button type="button" id="AgregegarFamiliaModal" class="btn btn-success">Agregar</button>
+
+            <div class="modal-footer-custom">
+                <button type="button" class="btn-modal-cancelar cerrarModal" data-dismiss="modal">
+                    <i class="fa fa-times" aria-hidden="true"></i>
+                    Cerrar
+                </button>
+                <button type="button" id="AgregegarFamiliaModal" class="btn-modal-guardar">
+                    <i class="fa fa-plus" aria-hidden="true"></i>
+                    Agregar familia
+                </button>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Modal Agregar Familia -->
-<div class="modal fade" id="AddFamiliaModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content modal-lg">
-            <div class="modal-header" style="color: white; background-color: #595959; font-size: 20px; height: 40px; display: flex; align-items: center; border-top-left-radius: 4px;">
-                <h4 class="modal-title">Agregar Familia</h4>
-            </div>
-            <div class="modal-body">
-                <div class="row">
+@* ================= MODAL AGREGAR FAMILIA ================= *@
+<div class="modal fade ca-modal" id="AddFamiliaModal" tabindex="-1" role="dialog" aria-labelledby="addFamiliaLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+
+            <div class="modal-header-custom">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="modal-icon-wrap">
+                        <i class="fa fa-plus" aria-hidden="true"></i>
+                    </div>
                     <div>
-                        <label>Familia:</label>
-                        <input id="inputFamiliaAdd" class="form-control" style="width: 94%" />
+                        <div class="modal-title-custom" id="addFamiliaLabel">Agregar familia</div>
+                        <div class="modal-subtitle-custom">Se agregará al catálogo de la planta actual</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close-custom cerrarModal" data-dismiss="modal" aria-label="Cerrar">
+                    <i class="fa fa-times" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <div class="modal-body-custom">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label-custom" for="inputFamiliaAdd">Familia</label>
+                        <input id="inputFamiliaAdd" class="form-control-custom" placeholder="Ej. alcantarillado" />
                     </div>
                 </div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-danger cerrarModal" data-dismiss="modal">Cerrar</button>
-                <button type="button" id="AgregegarFamiliaBtnFinal" class="btn btn-success">Agregar</button>
+
+            <div class="modal-footer-custom">
+                <button type="button" class="btn-modal-cancelar cerrarModal" data-dismiss="modal">
+                    <i class="fa fa-times" aria-hidden="true"></i>
+                    Cerrar
+                </button>
+                <button type="button" id="AgregegarFamiliaBtnFinal" class="btn-modal-guardar success">
+                    <i class="fa fa-check" aria-hidden="true"></i>
+                    Agregar
+                </button>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Modal Editar Familia -->
-<div class="modal fade" id="UpdateFamiliaModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content modal-lg">
-            <div class="modal-header" style="color: white; background-color: #595959; font-size: 20px; height: 40px; display: flex; align-items: center; border-top-left-radius: 4px;">
-                <h4 class="modal-title">Editar Familia</h4>
-            </div>
-            <div class="modal-body">
-                <div class="row">
+@* ================= MODAL EDITAR FAMILIA ================= *@
+<div class="modal fade ca-modal" id="UpdateFamiliaModal" tabindex="-1" role="dialog" aria-labelledby="editFamiliaLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+
+            <div class="modal-header-custom">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="modal-icon-wrap">
+                        <i class="fa fa-pencil" aria-hidden="true"></i>
+                    </div>
                     <div>
-                        <label>Familia:</label>
-                        <input id="inputFamiliaEdit" class="form-control" style="width: 94%" />
+                        <div class="modal-title-custom" id="editFamiliaLabel">Editar familia</div>
+                        <div class="modal-subtitle-custom">Actualiza la familia seleccionada</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close-custom cerrarModal" data-dismiss="modal" aria-label="Cerrar">
+                    <i class="fa fa-times" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <div class="modal-body-custom">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label-custom" for="inputFamiliaEdit">Familia</label>
+                        <input id="inputFamiliaEdit" class="form-control-custom" />
                     </div>
                 </div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-danger cerrarModal" data-dismiss="modal">Cerrar</button>
-                <button type="button" id="ActualizarFamiliaBtn" class="btn btn-success">Actualizar</button>
+
+            <div class="modal-footer-custom">
+                <button type="button" class="btn-modal-cancelar cerrarModal" data-dismiss="modal">
+                    <i class="fa fa-times" aria-hidden="true"></i>
+                    Cerrar
+                </button>
+                <button type="button" id="ActualizarFamiliaBtn" class="btn-modal-guardar">
+                    <i class="fa fa-check" aria-hidden="true"></i>
+                    Actualizar
+                </button>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Modal Tipos de material -->
-<div class="modal fade" id="TiposMaterialArticulosModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content modal-lg">
-            <div class="modal-header" style="color: white; background-color: #595959; font-size: 20px; height: 40px; display: flex; align-items: center; border-top-left-radius: 4px;">
-                <h4 class="modal-title">Tipos de material</h4>
+@* ================= MODAL TIPOS DE MATERIAL ================= *@
+<div class="modal fade ca-modal" id="TiposMaterialArticulosModal" tabindex="-1" role="dialog" aria-labelledby="tiposLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+
+            <div class="modal-header-custom">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="modal-icon-wrap">
+                        <i class="fa fa-list" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <div class="modal-title-custom" id="tiposLabel">Tipos de material</div>
+                        <div class="modal-subtitle-custom"><span id="caTiposCount">0</span> tipos registrados en la planta actual</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close-custom cerrarModal" data-dismiss="modal" aria-label="Cerrar">
+                    <i class="fa fa-times" aria-hidden="true"></i>
+                </button>
             </div>
-            <div class="modal-body">
-                <div class="row d-flex card-body" style="margin-top: 1rem; margin-right: 0rem">
-                    <table id="TablaTiposMaterial">
+
+            <div class="modal-body-custom">
+                <div class="table-responsive">
+                    <table id="TablaTiposMaterial" class="table ca-table">
                         <thead>
                             <tr>
                                 <th>Tipo</th>
@@ -289,72 +415,119 @@
                     </table>
                 </div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-danger cerrarModal" data-dismiss="modal">Cerrar</button>
-                <button type="button" id="AgregegarTiposMaterialModal" class="btn btn-success">Agregar</button>
+
+            <div class="modal-footer-custom">
+                <button type="button" class="btn-modal-cancelar cerrarModal" data-dismiss="modal">
+                    <i class="fa fa-times" aria-hidden="true"></i>
+                    Cerrar
+                </button>
+                <button type="button" id="AgregegarTiposMaterialModal" class="btn-modal-guardar">
+                    <i class="fa fa-plus" aria-hidden="true"></i>
+                    Agregar tipo
+                </button>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Modal Agregar Tipo de Material -->
-<div class="modal fade" id="AddTiposMaterialModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content modal-lg">
-            <div class="modal-header" style="color: white; background-color: #595959; font-size: 20px; height: 40px; display: flex; align-items: center; border-top-left-radius: 4px;">
-                <h4 class="modal-title">Agregar Tipos de material</h4>
-            </div>
-            <div class="modal-body">
-                <div class="row">
-                    <div class="col-6">
-                        <label>Tipo de material:</label>
-                        <input id="inputTiposMaterialAdd" class="form-control"/>
+@* ================= MODAL AGREGAR TIPO DE MATERIAL ================= *@
+<div class="modal fade ca-modal" id="AddTiposMaterialModal" tabindex="-1" role="dialog" aria-labelledby="addTipoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+
+            <div class="modal-header-custom">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="modal-icon-wrap">
+                        <i class="fa fa-plus" aria-hidden="true"></i>
                     </div>
-                    <div class="col-6">
-                        <label>Proceso:</label>
-                        <select id="selectInputProcessTipoMAterialAdd" class="form-control" style="width: 94%;">
+                    <div>
+                        <div class="modal-title-custom" id="addTipoLabel">Agregar tipo de material</div>
+                        <div class="modal-subtitle-custom">Se agregará al catálogo de la planta actual</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close-custom cerrarModal" data-dismiss="modal" aria-label="Cerrar">
+                    <i class="fa fa-times" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <div class="modal-body-custom">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label-custom" for="inputTiposMaterialAdd">Tipo de material</label>
+                        <input id="inputTiposMaterialAdd" class="form-control-custom" placeholder="Ej. tuberia" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-custom" for="selectInputProcessTipoMAterialAdd">Proceso</label>
+                        <select id="selectInputProcessTipoMAterialAdd" class="form-select-custom">
                             <option value="Salida" selected>Salida</option>
                             <option value="Entrada">Entrada</option>
                         </select>
                     </div>
                 </div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-danger cerrarModal" data-dismiss="modal">Cerrar</button>
-                <button type="button" id="AgregegarTiposMaterialBtnFinal" class="btn btn-success">Agregar</button>
+
+            <div class="modal-footer-custom">
+                <button type="button" class="btn-modal-cancelar cerrarModal" data-dismiss="modal">
+                    <i class="fa fa-times" aria-hidden="true"></i>
+                    Cerrar
+                </button>
+                <button type="button" id="AgregegarTiposMaterialBtnFinal" class="btn-modal-guardar success">
+                    <i class="fa fa-check" aria-hidden="true"></i>
+                    Agregar
+                </button>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Modal Editar Tipo de Materia -->
-<div class="modal fade" id="UpdateTiposMateriaModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content modal-lg">
-            <div class="modal-header" style="color: white; background-color: #595959; font-size: 20px; height: 40px; display: flex; align-items: center; border-top-left-radius: 4px;">
-                <h4 class="modal-title">Editar Tipo de materia</h4>
-            </div>
-            <div class="modal-body">
-                <div class="row">
-                    <div class="col-6">
-                        <label>Tipo de materia:</label>
-                        <input id="inputTiposMateriaEdit" class="form-control"/>
+@* ================= MODAL EDITAR TIPO DE MATERIAL ================= *@
+<div class="modal fade ca-modal" id="UpdateTiposMateriaModal" tabindex="-1" role="dialog" aria-labelledby="editTipoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+
+            <div class="modal-header-custom">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="modal-icon-wrap">
+                        <i class="fa fa-pencil" aria-hidden="true"></i>
                     </div>
-                    <div class="col-6">
-                        <label>Proceso:</label>
-                        <select id="selectInputProcessTipoMAterialUpdate" class="form-control" style="width: 92%;">
+                    <div>
+                        <div class="modal-title-custom" id="editTipoLabel">Editar tipo de material</div>
+                        <div class="modal-subtitle-custom">Actualiza el tipo seleccionado</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close-custom cerrarModal" data-dismiss="modal" aria-label="Cerrar">
+                    <i class="fa fa-times" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <div class="modal-body-custom">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label-custom" for="inputTiposMateriaEdit">Tipo de material</label>
+                        <input id="inputTiposMateriaEdit" class="form-control-custom" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-custom" for="selectInputProcessTipoMAterialUpdate">Proceso</label>
+                        <select id="selectInputProcessTipoMAterialUpdate" class="form-select-custom">
                             <option value="Salida" selected>Salida</option>
                             <option value="Entrada">Entrada</option>
                         </select>
                     </div>
                 </div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-danger cerrarModal" data-dismiss="modal">Cerrar</button>
-                <button type="button" id="ActualizarTiposMateriaBtn" class="btn btn-success">Actualizar</button>
+
+            <div class="modal-footer-custom">
+                <button type="button" class="btn-modal-cancelar cerrarModal" data-dismiss="modal">
+                    <i class="fa fa-times" aria-hidden="true"></i>
+                    Cerrar
+                </button>
+                <button type="button" id="ActualizarTiposMateriaBtn" class="btn-modal-guardar">
+                    <i class="fa fa-check" aria-hidden="true"></i>
+                    Actualizar
+                </button>
             </div>
         </div>
     </div>
 </div>
 
-<script src="~/Scripts/MOLINOS/CatalogosArticuloMolino.js?v=@System.IO.File.GetLastWriteTime(Server.MapPath("~/Scripts/MOLINOS/CatalogosArticuloMolino.js")).Ticks"></script>
+<script src="~/Scripts/Molinos/CatalogosArticuloMolino.js?v=@System.IO.File.GetLastWriteTime(Server.MapPath("~/Scripts/Molinos/CatalogosArticuloMolino.js")).Ticks"></script>
