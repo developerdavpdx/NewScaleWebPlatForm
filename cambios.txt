@@ -258,6 +258,29 @@ Reglas:
        (dfoNumero, dfoItem) para el encabezado del detalle.
      - Iconos Font Awesome 4.7.
 
+[OK] Catalogos de Molinos
+     - PTM/Views/Molinos/CatalogosMolino.cshtml
+     - PTM/Styles/Molinos/CatalogosMolino/CatalogosMolino.css (reescrito)
+     - PTM/Scripts/Molinos/CatalogosMolino.js
+     - Se elimino el estilo heredado (titulo azul plano, botones
+       Bootstrap y tarjetas grises); ahora usa el sistema de diseno.
+     - Header con barra azul, subtitulo, pill "N molinos" y botones
+       Motivos de paro, Eliminar y Agregar molino.
+     - Tarjeta "Equipos registrados" con rejilla de tarjetas por molino:
+       proceso, Equipo No., nombre y 3 datos (horas/turno, eficiencia y
+       objetivo de produccion). Toda la tarjeta abre el modal de edicion.
+     - Estado vacio "No hay molinos registrados para esta planta".
+     - Los 6 modales se migraron a Modales.css (header degradado, icono,
+       subtitulo, inputs .form-control-custom y footer con botones).
+     - Se corrigio el cierre de modales: ahora usan data-dismiss y el
+       handler .cerrarModal tambien oculta el modal.
+     - Se corrigio el bug de "Motivos de paro": la tabla se limpiaba con
+       clear().draw (sin parentesis) y las filas se duplicaban en cada
+       apertura. Ahora se limpia antes de pintar y se usa un solo helper
+       pintarMotivos().
+     - Iconos FA 4.7 (se reemplazo bi bi-trash-fill por fa fa-trash).
+     - Se conservaron todos los IDs y funciones que usa el JS.
+
 
 5. INFRAESTRUCTURA COMPARTIDA
 ------------------------------------------------------------------------
@@ -784,7 +807,8 @@ Reglas:
 
 7. PENDIENTES / SIGUIENTES VISTAS
 ------------------------------------------------------------------------
-- No queda ninguna vista del menu pendiente de rediseno.
+- Con Catalogos de Molinos (30/10/2026) no queda ninguna vista del menu
+  pendiente de rediseno.
 - Codigos y Lineas las ajusto el usuario por su cuenta; no se
   documentan en este archivo.
 - Correos (modal global) quedo documentado en las secciones 5, 6, 9 y 10.
@@ -874,6 +898,22 @@ Abrir con IIS Express en https://localhost:44390 y revisar:
     - Actualizar recarga sin refrescar la pagina y no duplica filas.
     - Abrir /DetallesFO/Index directo (sin contexto) muestra el aviso
       "Sin orden seleccionada" y la tabla vacia, sin errores en consola.
+
+  Catalogos de Molinos    /Molinos/CatalogosMolino
+    - Carga sola. Header "MOLINOS" con barra azul, pill "N molinos" y
+      una tarjeta por molino con proceso, nombre y sus 3 datos.
+    - Clic en una tarjeta: abre "Datos del molino N" con los valores
+      cargados; Actualizar y Cerrar funcionan y liberan el scroll.
+    - Agregar molino: el Equipo # se propone como el ultimo + 1 y los
+      campos vacios se validan sin disparar la peticion.
+    - Eliminar molino: solo acepta numeros de molinos existentes.
+    - Motivos de paro: la tabla debe mostrar los motivos una sola vez;
+      cerrar y volver a abrir NO debe duplicar filas.
+    - Agregar/Editar motivo abren su modal encima y al guardar vuelven
+      al listado actualizado.
+    - Los modales cierran con la X, con Cerrar y con clic fuera,
+      liberando el scroll del body.
+    - Sin errores en consola.
 
   Datos Maestros          /DatosMaestros/Index
     - Carga sola. Revisar que la tabla use header claro y que

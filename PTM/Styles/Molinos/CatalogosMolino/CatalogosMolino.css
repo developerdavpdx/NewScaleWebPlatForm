@@ -1,51 +1,427 @@
-﻿.btnAsignada {
-    width: 49%;
-    margin-bottom: 3px;
-    height: 187px;
-    background-color: #80808099 !important;
+﻿/* ══════════════════════════════════════════════════════════════
+   Catálogos de Molinos (Molinos / CatalogosMolino)
+   Todo el bloque está scopeado bajo .cm-page y #MotivosPAroModal
+   para no filtrar reglas al resto de las vistas.
+   ══════════════════════════════════════════════════════════════ */
+
+.cm-page {
+    --cm-primary: #0058A1;
+    --cm-primary-dark: #004a8a;
+    --cm-primary-soft: #eef4fb;
+    --cm-border: #dbe3ec;
+    --cm-border-soft: #edf0f3;
+    --cm-text: #343a40;
+    --cm-muted: #6b7a8c;
+    --cm-radius: 12px;
+    --cm-red: #ad0b00;
+
+    padding: 1.5rem 1.5rem 2rem;
+    font-family: 'Nunito', sans-serif;
+    color: var(--cm-text);
 }
 
-.buttonSection {
-    width: 101.7%;
-}
-
-.buttonSection .btn-info {
-    width: 49%;
-    padding: 2%;
-    margin-bottom: 2px;
-    height: 187px;
-}
-
-.card-header {
+/* ── Encabezado ─────────────────────────────────────────────── */
+.cm-header {
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .85rem;
+    margin-bottom: 1.25rem;
+}
+
+.cm-title {
+    margin: 0;
+    padding-left: .85rem;
+    border-left: 5px solid var(--cm-primary);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--cm-primary);
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    line-height: 1.2;
+}
+
+.cm-subtitle {
+    margin: .35rem 0 0 .95rem;
+    font-size: .85rem;
+    color: var(--cm-muted);
+}
+
+.cm-tools {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    flex-wrap: wrap;
+    margin-left: auto;
+}
+
+.cm-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    height: 38px;
+    padding: 0 .9rem;
+    border-radius: 999px;
+    background-color: var(--cm-primary-soft);
+    color: var(--cm-primary);
+    font-size: .82rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+    .cm-pill i {
+        font-size: .8rem;
+        opacity: .85;
+    }
+
+    .cm-pill b {
+        font-size: .95rem;
+    }
+
+/* ── Botones ────────────────────────────────────────────────── */
+.cm-btn {
+    display: inline-flex;
+    align-items: center;
     justify-content: center;
-    background-color: #075DA5;
-    color: white;
+    gap: .45rem;
+    height: 38px;
+    padding: .45rem 1.05rem;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: #fff;
+    font-size: .82rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .2s, color .2s, border-color .2s, box-shadow .2s;
 }
 
-#BtnAgregaMolino, #BtnActualizarObjetivosModal, #AgregarMolinoNuevo, #BtnBorrarMolino {
-    background-color: #00986c;
-    color: white;
+    .cm-btn:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 .15rem rgba(0, 88, 161, .25);
+    }
+
+.cm-btn-primary {
+    background: var(--cm-primary);
+    border-color: var(--cm-primary);
+    color: #fff;
 }
 
-/*Boton de "Motivos de Paro"*/
-#BtnModalMotivosDeParo{
-    float: right;
+    .cm-btn-primary:hover {
+        background: var(--cm-primary-dark);
+        border-color: var(--cm-primary-dark);
+        color: #fff;
+    }
+
+.cm-btn-outline {
+    border-color: var(--cm-primary);
+    color: var(--cm-primary);
 }
 
-/*head de la tabla de motivos paro*/
-#TablaMotivosParo tr th {
-    font-size: large;
+    .cm-btn-outline:hover {
+        background: var(--cm-primary);
+        color: #fff;
+    }
+
+.cm-btn-danger {
+    border-color: #e0b4b4;
+    color: var(--cm-red);
 }
 
-/*rows de la tabla de motivos paro*/
-#TableMotivosParoRows tr td {
-    box-shadow: inset 0 5px 8px -7px rgba(0,0,0,0.5);
-    font-size: large;
+    .cm-btn-danger:hover {
+        background: var(--cm-red);
+        border-color: var(--cm-red);
+        color: #fff;
+    }
+
+/* ── Tarjeta ────────────────────────────────────────────────── */
+.cm-card {
+    background: #fff;
+    border-radius: var(--cm-radius);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .08);
+    overflow: hidden;
 }
 
-/*modal interno de agregar molino*/
-#agregarMolinoModalint{
-    width: 41rem;
+.cm-card-header {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .85rem 1.5rem;
+    background-color: var(--cm-primary-soft);
+    border-bottom: 1px solid var(--cm-border);
+}
+
+    .cm-card-header i {
+        color: var(--cm-primary);
+        font-size: .95rem;
+    }
+
+    .cm-card-header h5 {
+        margin: 0;
+        font-size: .85rem;
+        font-weight: 700;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+        color: var(--cm-primary);
+    }
+
+.cm-card-hint {
+    margin-left: auto;
+    font-size: .78rem;
+    color: var(--cm-muted);
+    white-space: nowrap;
+}
+
+/* ── Rejilla de molinos ─────────────────────────────────────── */
+.cm-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+    gap: 1rem;
+    padding: 1.5rem;
+}
+
+.cm-mill {
+    display: flex;
+    flex-direction: column;
+    gap: .3rem;
+    width: 100%;
+    padding: 1.1rem 1.15rem;
+    border: 1px solid var(--cm-border);
+    border-radius: 10px;
+    background: #fff;
+    text-align: left;
+    font-family: inherit;
+    color: var(--cm-text);
+    cursor: pointer;
+    transition: border-color .2s, box-shadow .2s, transform .2s;
+}
+
+    .cm-mill:hover {
+        border-color: var(--cm-primary);
+        box-shadow: 0 6px 18px rgba(0, 88, 161, .12);
+        transform: translateY(-2px);
+    }
+
+    .cm-mill:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 .15rem rgba(0, 88, 161, .25);
+    }
+
+.cm-mill-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+}
+
+.cm-mill-badge {
+    display: inline-block;
+    padding: .18rem .6rem;
+    border-radius: 999px;
+    background-color: #e8f1fb;
+    color: var(--cm-primary);
+    font-size: .7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+}
+
+.cm-mill-edit {
+    font-size: .72rem;
+    font-weight: 700;
+    color: var(--cm-primary);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    opacity: .75;
+}
+
+.cm-mill:hover .cm-mill-edit {
+    opacity: 1;
+}
+
+.cm-mill-name {
+    margin-top: .35rem;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--cm-text);
+    line-height: 1.3;
+}
+
+.cm-mill-model {
+    font-size: .85rem;
+    color: var(--cm-muted);
+    min-height: 1.15rem;
+}
+
+.cm-mill-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: .4rem;
+    margin-top: .6rem;
+    padding-top: .75rem;
+    border-top: 1px dashed var(--cm-border-soft);
+}
+
+    .cm-mill-stats > span {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: .1rem;
+        text-align: center;
+    }
+
+    .cm-mill-stats i {
+        color: var(--cm-primary);
+        font-size: .9rem;
+    }
+
+    .cm-mill-stats small {
+        font-size: .66rem;
+        color: var(--cm-muted);
+        text-transform: uppercase;
+        letter-spacing: .03em;
+        line-height: 1.15;
+    }
+
+    .cm-mill-stats b {
+        font-size: .95rem;
+        color: var(--cm-text);
+    }
+
+/* ── Estado vacío ───────────────────────────────────────────── */
+.cm-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .45rem;
+    padding: 2.75rem 1rem;
+    text-align: center;
+    color: var(--cm-muted);
+}
+
+    .cm-empty[hidden] {
+        display: none !important;
+    }
+
+    .cm-empty i {
+        font-size: 2rem;
+        color: #b6c2cf;
+    }
+
+    .cm-empty p {
+        margin: 0;
+        font-size: .9rem;
+    }
+
+/* ── Tabla de motivos de paro (modal) ───────────────────────── */
+/* Los modales viven fuera de .cm-page: repetimos las variables para
+   que var(--cm-*) resuelva tambien dentro de #MotivosPAroModal. */
+#MotivosPAroModal {
+    --cm-primary: #0058A1;
+    --cm-primary-soft: #eef4fb;
+    --cm-border-soft: #edf0f3;
+    --cm-text: #343a40;
+    --cm-red: #ad0b00;
+}
+
+#MotivosPAroModal .dataTables_wrapper {
+    width: 100%;
+}
+
+#MotivosPAroModal .cm-table {
+    width: 100% !important;
+    margin-bottom: 0;
+    border-collapse: collapse !important;
+    border-spacing: 0;
+}
+
+    #MotivosPAroModal .cm-table thead th {
+        background-color: var(--cm-primary-soft) !important;
+        color: var(--cm-primary) !important;
+        font-size: .78rem;
+        font-weight: 700;
+        text-align: center;
+        vertical-align: middle;
+        padding: .7rem .75rem;
+        border: none;
+        border-bottom: 2px solid var(--cm-primary) !important;
+        box-shadow: none !important;
+        white-space: nowrap;
+    }
+
+        #MotivosPAroModal .cm-table thead th:first-child {
+            text-align: left;
+        }
+
+    #MotivosPAroModal .cm-table tbody td {
+        text-align: center;
+        vertical-align: middle;
+        padding: .55rem .75rem;
+        font-size: .88rem;
+        color: var(--cm-text);
+        border-top: 1px solid var(--cm-border-soft);
+        border-bottom: none;
+        box-shadow: none;
+    }
+
+        #MotivosPAroModal .cm-table tbody td:first-child {
+            text-align: left;
+        }
+
+    #MotivosPAroModal .cm-table tbody tr:hover > * {
+        background-color: #f3f8fd;
+    }
+
+#MotivosPAroModal .cm-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    background-color: #eef4fb;
+    color: var(--cm-primary);
+    cursor: pointer;
+    transition: background-color .2s, color .2s;
+}
+
+    #MotivosPAroModal .cm-action:hover {
+        background-color: var(--cm-primary);
+        color: #fff;
+    }
+
+#MotivosPAroModal .cm-action-danger {
+    background-color: #fdecec;
+    color: var(--cm-red);
+}
+
+    #MotivosPAroModal .cm-action-danger:hover {
+        background-color: var(--cm-red);
+        color: #fff;
+    }
+
+/* ── Responsive ─────────────────────────────────────────────── */
+@media (max-width: 767px) {
+    .cm-page {
+        padding: 1rem;
+    }
+
+    .cm-tools {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .cm-card-hint {
+        display: none;
+    }
+
+    .cm-grid {
+        grid-template-columns: 1fr;
+        padding: 1rem;
+    }
+
+    .cm-pill {
+        order: 4;
+    }
 }

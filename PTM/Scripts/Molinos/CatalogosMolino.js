@@ -6,6 +6,15 @@ let numMolinosMax = 0; //aqui guardamos el numero maximo de molinos existentes
 let rowsTablaMotivosparo = []; //Aqui guardamos los Motivos que mostraremos en la tabla
 let tableMotivosParo; //Aqui inicalizamos nuestra tabla de motivos
 
+function cmEsc(valor) {
+    if (valor === null || valor === undefined) {
+        return "";
+    }
+    return String(valor).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+}
+
 $(function () {
     //inicializamos la tabla de motivos Paro
     tableMotivosParo = $("#TablaMotivosParo").DataTable({
@@ -14,7 +23,20 @@ $(function () {
         paging: false,
         searching: false,
         info: false,
-        lengthChange: true,
+        lengthChange: false,
+        autoWidth: false,
+        language: {
+            emptyTable: "Sin motivos registrados",
+            zeroRecords: "No se encontraron motivos",
+            info: "",
+            infoEmpty: "",
+            paginate: {
+                first: "Primero",
+                previous: "Anterior",
+                next: "Siguiente",
+                last: "Último"
+            }
+        }
     });
     //obtenemos la planta
     localStorage.planta == '335' ? planta = '2' : planta = '1';
@@ -52,31 +74,64 @@ $(function () {
                 let DataJson = JSON.parse(jsonData.data)
                 datosMolinos = DataJson.datosMolinos
                 numMolinosMax = datosMolinos.length
-                for (x = 0; x < datosMolinos.length; x++) {
+                numMolinos = [];
+                $("#buttonSectionMolinos").empty();
+
+                for (let x = 0; x < datosMolinos.length; x++) {
                     //Asignamos los valores para añadirlos a los botones creados
-                    let NumeroMolino = datosMolinos[x].numeroMolino;
-                    let Proceso = datosMolinos[x].proceso;
-                    let Nombre = datosMolinos[x].nombre;
-                    let HorasTurno = datosMolinos[x].horasTurno;
-                    let Eficiencia = datosMolinos[x].eficiencia;
-                    let ObjetivoProd = datosMolinos[x].objetivoProduccion;
+                    const NumeroMolino = datosMolinos[x].numeroMolino;
+                    const Proceso = datosMolinos[x].proceso;
+                    const Nombre = datosMolinos[x].nombre;
+                    const HorasTurno = datosMolinos[x].horasTurno;
+                    const Eficiencia = datosMolinos[x].eficiencia;
+                    const ObjetivoProd = datosMolinos[x].objetivoProduccion;
                     //asignamos los numeros de molinos existentes (nos servira para evitar que el usuario intente eliminar un molino que no exista)
                     numMolinos.push(NumeroMolino);
-                    //creamos los botones
+                    //creamos la tarjeta del molino
                     $("#buttonSectionMolinos").append(`
-                        <button class="btn btnAsignada btnMolinoModal" idProcess="${Proceso}" idHorasTurno="${HorasTurno}" idEficiencia="${Eficiencia}" idObjetivoProd="${ObjetivoProd}"
-                        idNumMolino="${NumeroMolino}"
-                        id="btn-molino-${NumeroMolino}">
-                        <b>
-                            ${Proceso}, Equipo No. ${NumeroMolino} <br />
-                            ${Nombre} <br />
-                        </b>
-                        <p style="font-size: 1.5rem">
-                            Horas por Turno ${HorasTurno} | Eficiencia Obj. ${Eficiencia}
-                        </p>
+                        <button type="button" class="cm-mill btnMolinoModal"
+                            id="btn-molino-${cmEsc(NumeroMolino)}"
+                            idProcess="${cmEsc(Proceso)}"
+                            idHorasTurno="${cmEsc(HorasTurno)}"
+                            idEficiencia="${cmEsc(Eficiencia)}"
+                            idObjetivoProd="${cmEsc(ObjetivoProd)}"
+                            idNumMolino="${cmEsc(NumeroMolino)}">
+                            <span class="cm-mill-top">
+                                <span class="cm-mill-badge">${cmEsc(Proceso)}</span>
+                                <span class="cm-mill-edit"><i class="fa fa-pencil" aria-hidden="true"></i> Editar</span>
+                            </span>
+                            <span class="cm-mill-name">Equipo No. ${cmEsc(NumeroMolino)}</span>
+                            <span class="cm-mill-model">${cmEsc(Nombre)}</span>
+                            <span class="cm-mill-stats">
+                                <span>
+                                    <i class="fa fa-clock-o" aria-hidden="true"></i>
+                                    <small>Horas/turno</small>
+                                    <b>${cmEsc(HorasTurno)}</b>
+                                </span>
+                                <span>
+                                    <i class="fa fa-tachometer" aria-hidden="true"></i>
+                                    <small>Eficiencia obj.</small>
+                                    <b>${cmEsc(Eficiencia)}</b>
+                                </span>
+                                <span>
+                                    <i class="fa fa-dot-circle-o" aria-hidden="true"></i>
+                                    <small>Objetivo prod.</small>
+                                    <b>${cmEsc(ObjetivoProd)}</b>
+                                </span>
+                            </span>
                         </button>
                     `)
                 }
+
+                const contadorMolinos = document.getElementById("cmCount");
+                if (contadorMolinos) {
+                    contadorMolinos.textContent = datosMolinos.length;
+                }
+                const estadoVacio = document.getElementById("cmEmpty");
+                if (estadoVacio) {
+                    estadoVacio.hidden = datosMolinos.length !== 0;
+                }
+
                 //console.log(numMolinos);
                 loader.style.display = "none";
             })
@@ -211,6 +266,39 @@ $(function () {
             });
     }
 
+    function pintarMotivos(datosMotivosParo) {
+        tableMotivosParo.clear();
+        rowsTablaMotivosparo = [];
+
+        for (let x = 0; x < datosMotivosParo.length; x++) {
+            const motivo = datosMotivosParo[x].motivoParo;
+            const id = datosMotivosParo[x].id;
+
+            // Creamos el botón para editar
+            const $edit = $('<i class="fa fa-pencil IconEdit" title="Editar" aria-hidden="true"></i>')
+                .attr("idensql", id)
+                .attr("motivosparo", motivo);
+
+            // Creamos el botón para borrar
+            const $trash = $('<i class="fa fa-trash IconTrash" title="Eliminar" aria-hidden="true"></i>')
+                .attr("idensqltash", id);
+
+            rowsTablaMotivosparo.push([
+                cmEsc(motivo),
+                `<span class="cm-action">${$edit[0].outerHTML}</span>`,
+                `<span class="cm-action cm-action-danger">${$trash[0].outerHTML}</span>`
+            ]);
+        }
+
+        tableMotivosParo.rows.add(rowsTablaMotivosparo).draw();
+        rowsTablaMotivosparo = [];
+
+        const contador = document.getElementById("cmMotivosCount");
+        if (contador) {
+            contador.textContent = datosMotivosParo.length;
+        }
+    }
+
     //Funcion para obtener de la tabla los motivos de paro existentes
     function ObtenerMotivosParo() {
         //armamos los datos que enviaremos al controler
@@ -240,34 +328,8 @@ $(function () {
                 datosMotivosParo = DataJson.datosMotivosParo
 
                 //Dibujamos la tabla de motivos de paro
-                for (x = 0; x < datosMotivosParo.length; x++) {
-                    // Creamos el ícono/botón para editar
-                    let IconComentarios = `<i class="fa fa-pencil IconEdit" idensql = "${datosMotivosParo[x].id}"
-                        motivosparo = "${datosMotivosParo[x].motivoParo}"></i>`;
+                pintarMotivos(datosMotivosParo);
 
-                    //Creamos el icono para borrar el registro
-                    let TrashIcon = `<i class="bi bi-trash-fill IconTrash" idensqltash = "${datosMotivosParo[x].id}"></i>`;
-
-                    rowsTablaMotivosparo.push([
-                        datosMotivosParo[x].motivoParo,
-                        IconComentarios,
-                        TrashIcon
-                    ])
-                }
-                //Dibujamos la tabla con los datos
-                tableMotivosParo.rows.add(rowsTablaMotivosparo).draw();
-
-                //limpiamos los rows para que esten listos para la siguiente consulta
-                rowsTablaMotivosparo = [];
-
-                //Si no existen registros mostramos el mensaje
-                if (datosMotivosParo.length == 0) {
-                    iziToast.error({
-                        position: "topRight",
-                        title: `NO SE ENCONTRARON MOTIVOS DE PARO`,
-                        message: `<p>No existen motivos de paro</p>`,
-                    });
-                }
                 //Si el api devolvio un error, lo mostramos
             } else {
                 console.log("Error desde el api, no se establecio la comunicacion o devolvio un error Funcion: ObtenerMotivosParo, motivo: ", jsonData.data)
@@ -319,34 +381,8 @@ $(function () {
                 datosMotivosParo = DataJson.datosMotivosParo
 
                 //Dibujamos la tabla de motivos de paro
-                for (x = 0; x < datosMotivosParo.length; x++) {
-                    // Creamos el ícono/botón para editar
-                    let IconComentarios = `<i class="fa fa-pencil IconEdit" idensql = "${datosMotivosParo[x].id}"
-                        motivosparo = "${datosMotivosParo[x].motivoParo}"></i>`;
+                pintarMotivos(datosMotivosParo);
 
-                    //Creamos el icono para borrar el registro
-                    let TrashIcon = `<i class="bi bi-trash-fill IconTrash" idensqltash = "${datosMotivosParo[x].id}"></i>`;
-
-                    rowsTablaMotivosparo.push([
-                        datosMotivosParo[x].motivoParo,
-                        IconComentarios,
-                        TrashIcon
-                    ])
-                }
-                //Dibujamos la tabla con los datos
-                tableMotivosParo.rows.add(rowsTablaMotivosparo).draw();
-
-                //limpiamos los rows para que esten listos para la siguiente consulta
-                rowsTablaMotivosparo = [];
-
-                //Si no existen registros mostramos el mensaje
-                if (datosMotivosParo.length == 0) {
-                    iziToast.error({
-                        position: "topRight",
-                        title: `NO SE ENCONTRARON MOTIVOS DE PARO`,
-                        message: `<p>No existen motivos de paro</p>`,
-                    });
-                }
                 //mostramos el mensaje de succes
                 iziToast.success({
                     position: "topRight",
@@ -543,7 +579,8 @@ $(function () {
 
         //Btn cerrar modal
         $(document).on("click", ".cerrarModal", function () {
-            //limpiamos los formularios
+            //cerramos el modal y limpiamos los formularios
+            $(this).closest(".modal").modal("hide");
             LimpiarFormularios();
         });
 
@@ -572,7 +609,7 @@ $(function () {
         //Btn Motivos de Paro (mostrar modal)
         $(document).on("click", "#BtnModalMotivosDeParo", function () {
             //Limpiamos la tabla de registros pasados
-            tableMotivosParo.clear().draw;
+            tableMotivosParo.clear().draw();
             //obtenemos los motivos de paro y llenamos la tabla antes de mostrar el modal
             ObtenerMotivosParo();
 
@@ -605,7 +642,7 @@ $(function () {
                 //Ocultamos el modal de agregar motivo de paro
                 $("#AddMotivosPAroModal").modal('hide'); // oculta el modal de agregar motivo
                 //Limpiamos la tabla para volver a generarla despues con el nuevo motivo agregado
-                tableMotivosParo.clear().draw;
+                tableMotivosParo.clear().draw();
                 //Enviamos los datos para agregar el nuevo motivo
                 ActionsMotivosParo(AccionAdd, MotivoAdd, IdAdd)
             }
@@ -645,7 +682,7 @@ $(function () {
                 // Ocultamos el modal "Editar Motivos de paro"
                 $("#UpdateMotivosPAroModal").modal("hide");
                 //Limpiamos la tabla para volver a generarla despues con el nuevo motivo editado
-                tableMotivosParo.clear().draw;
+                tableMotivosParo.clear().draw();
                 //Enviamos los datos para agregar el nuevo motivo
                 ActionsMotivosParo(AccionEdit, MotivoEdit, IdEdit)
             }
@@ -658,7 +695,7 @@ $(function () {
             let MotivoDelete = "Any"; //No se ocupa, solo lo rellenamos para el procedure
             let IdDelete = $(this).attr("idensqltash");
             //Limpiamos la tabla para volver a generarla despues con el nuevo motivo editado
-            tableMotivosParo.clear().draw;
+            tableMotivosParo.clear().draw();
             //Borramos el regisgtro 
             ActionsMotivosParo(AccionDelete, MotivoDelete, IdDelete)
         });
