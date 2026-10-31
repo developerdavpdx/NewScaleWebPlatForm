@@ -10,6 +10,7 @@
     /Molinos/CatalogosMolino           (commit 5e2db62)
     /Molinos/CatalogosArticulosMolino  (commit bd96096)
     /Molinos/CatalogosMolinerosMolino  (commit 841386a)
+    /Molinos/ReporteMolinos            (commit c702b92)
 - PUSH PENDIENTE: la rama tiene commits sin subir (ver seccion 8).
   La credencial de GitHub (Git Credential Manager) caduco el 30/10/2026.
   Para subir:
@@ -18,7 +19,6 @@
   y completar el login con la cuenta developerdavpdx.
 - Siguientes vistas con estilo heredado (ver seccion 7):
     /Molinos/ConcentradoDeInventariosMolino
-    /Molinos/ReporteMolinos
 - Pendiente aparte: commit del fix en el repositorio de la Web API
   (C:\Paradox\PTM\DEVELOPMENT\NEWSCALE\NewScaleWebApi) y limpieza del
   .gitignore (ver seccion 8).
@@ -78,12 +78,18 @@ Reglas:
   Mostrando X a Y de Z registros, paginacion Primero/Anterior/...).
 - Modales: sistema comun en Styles/Modales.css (header con degradado
   azul, body, footer con Cancelar/Confirmar).
-- Iconos: el layout carga Font Awesome 4.7 (Content/font-awesome.min.css).
-  Usar SOLO nombres de FA4 (fa-clock-o, fa-bar-chart, fa-tachometer,
-  fa-balance-scale, fa-info-circle, fa-calendar, fa-times, fa-save,
-  fa-refresh). Los nombres de FA5/FA6 (fa-clock, fa-chart-column,
-  fa-gauge-high, fa-weight-scale, fa-circle-info, fa-calendar-day,
-  fa-xmark, fa-floppy-disk) no existen en esa hoja y se ven en blanco.
+- Iconos: el layout carga Content/font-awesome.min.css (FA 4.7) PERO
+  tambien Scripts/all.min.js (Font Awesome 5 por JavaScript), que
+  reemplaza cada <i class="fa ..."> por un <svg> con el icono de FA5.
+  Por eso el nombre debe existir en FA5: los terminados en "-o"
+  (fa-clock-o, fa-file-pdf-o, fa-comment-o, etc.) NO existen y se ven
+  como un cuadro con "?" (clase g.missing). Ver seccion 6, "Iconos -o".
+  Nombres seguros (existen en FA5 y en FA4): fa-clock, fa-calendar,
+  fa-comment, fa-comments, fa-history, fa-bar-chart, fa-line-chart,
+  fa-tachometer, fa-balance-scale, fa-info-circle, fa-times, fa-check,
+  fa-save, fa-refresh, fa-pencil, fa-plus, fa-search, fa-trash, fa-ban,
+  fa-users, fa-user-plus, fa-cubes, fa-tags, fa-list, fa-file-excel,
+  fa-file-pdf, fa-file-text, fa-dot-circle, fa-exclamation-triangle.
 
 
 4. VISTAS REDISENADAS (terminadas y verificadas)
@@ -351,6 +357,40 @@ Reglas:
      - El boton Actualizar (#cmRefresh) reutiliza ObtenerDatosMolineros
        sin refrescar la pagina.
      - Iconos Font Awesome 4.7.
+
+[OK] Reporte Molinos
+     - PTM/Views/Molinos/ReporteMolinos.cshtml
+     - PTM/Styles/Molinos/ReporteMolinos/ReporteMolinos.css (reescrito,
+       scopeado .rm-page / .rm-modal)
+     - PTM/Scripts/Molinos/ReporteMolinos.js
+     - Header con barra azul, subtitulo y dos pills (fecha consultada y
+       turno). Se actualizan al buscar.
+     - 2 tarjetas: "Resumen por molino" y "Historial de registros", cada
+       una con su pill "N registros", su fila de filtros (fecha, "al",
+       turno y Buscar), el buscador de DataTables en la cabecera y los
+       botones Excel / PDF.
+     - Tablas con header #eef4fb, borde inferior azul y sin sombra; la
+       columna "Objetivo de Prod." se resalta en azul claro (la clase la
+       sigue poniendo el JS) y las filas desactivadas quedan en gris
+       claro con texto tenue.
+     - Las 2 tablas usan DataTables en espanol ("Mostrar N registros",
+       "Sin registros para mostrar", paginacion Primero/Anterior/...).
+     - Scroll horizontal solo dentro de la tarjeta (la tabla del
+       historial mide 1320px); la pagina no desborda.
+     - Se conservaron todos los IDs y funciones que usa el JS
+       (FechaInicioReprMolinoConcentrado, FechafinReprMolinoConcentrado,
+       InputturnoMolinosConcentrado, SearcReporteMolinosConcentrado,
+       InputTurnoSearchMolinoConcentrado, DescargarExcelConcentrado,
+       DescargarPDFConcentrado, TablaReportesMolinoConcentrado,
+       TableReporMolConcentrado, los equivalentes de Histori, los 4
+       modales y sus inputs).
+     - OJO: los encabezados "Coment. y Edit." y "Borrar" NO se deben
+       renombrar: el JS los usa para omitir esas columnas en el Excel y
+       el PDF.
+     - Los 4 modales se migraron a Modales.css: Comentarios y edicion,
+       Motivo de la edicion, Registro desactivado y Eliminar registro.
+     - El folio del registro se muestra como pill dentro del titulo de
+       cada modal.
 
 
 
@@ -900,17 +940,86 @@ Reglas:
     modal. Ahora se delega en .cm-action y se leen los data-* del icono
     interno.
 
+- Iconos "-o" que se veian como "?" (RESUELTO 30/10/2026):
+    El layout carga Scripts/all.min.js (Font Awesome 5 por JavaScript),
+    que convierte los <i class="fa ..."> en <svg>. La auditoria anterior
+    se hizo contra Content/font-awesome.min.css (FA 4.7) y por eso dio
+    por buenos nombres que FA5 no tiene: los terminados en "-o" se
+    dibujaban como un cuadro con signo de interrogacion (g.missing).
+    Se probaron los 66 iconos del portal contra el FA5 que carga el
+    navegador y solo 8 fallaban. Se reemplazaron en TODAS las vistas y
+    scripts (solo nombres de clase, sin tocar ids ni logica):
+        fa-clock-o       -> fa-clock
+        fa-comment-o     -> fa-comment
+        fa-comments-o    -> fa-comments
+        fa-dot-circle-o  -> fa-dot-circle
+        fa-file-excel-o  -> fa-file-excel
+        fa-file-pdf-o    -> fa-file-pdf
+        fa-file-text-o   -> fa-file-text
+        fa-floppy-o      -> fa-save
+    Archivos: Anillos, AsignacionLineaCorrugado, DatosMaestrosCorrugado,
+    DetallesFO, Flejes, HistorialPedidas, Inicio, Molinos/Index,
+    Molinos/Ingresos, Molinos/DashboardMolinos, Molinos/ReporteMolinos,
+    ProdTerminadoINY, ProductoTerminado, ReciboScrap, Reportes, Scrap,
+    ScrapIny, Taras y Scripts/Molinos/CatalogosMolino.js.
+    Verificado en el navegador: Inicio, Taras y Dashboard Molinos ya no
+    tienen ningun svg con g.missing.
+
+- Reporte Molinos / atributos con mayusculas que llegaban vacios:
+    Font Awesome 5 convierte los iconos en <svg> y en SVG los atributos
+    se guardan en minusculas. El modal de comentarios leia
+    .attr("folioValue"), .attr("horasPAroRegistro"), etc., asi que
+    mostraba folio "undefined" y los campos vacios. Ahora se leen en
+    minusculas (foliovalue, motivosparoproduccion, comentarioedicion,
+    comentariosproduccion, pesoproduccion, horasparoregistro,
+    foliovaluedelete, comentarioedicionfiladesactivada, foliotrash).
+    El comentario del registro desactivado ahora se pinta con .val().
+
+- Reporte Molinos / recargar duplicaba filas:
+    recargarPagina() llamaba clear().draw sin parentesis en las dos
+    tablas. Ahora limpia con clear().draw() y reinicia los arreglos de
+    filas antes de volver a consultar.
+
+- Reporte Molinos / validacion de fecha:
+    Los dos buscadores comparaban la variable global FechaFinFiltro (que
+    siempre trae la fecha de hoy) en lugar del input, asi que la
+    peticion se disparaba con la fecha vacia. Ahora validan
+    FechaInicioSearchConcentrado / FechaInicioSearchHistori y cortan con
+    return.
+
+- Reporte Molinos / errores de la API:
+    Si la API fallaba, el controlador devuelve {status, data:"Error..."}
+    y el JSON.parse reventaba con un error tecnico. Ahora se valida el
+    status y el catch muestra la causa real.
+
+- Reporte Molinos / modales y avisos:
+    .cerrarModal ahora oculta el modal (antes solo limpiaba campos) y el
+    clic fuera solo cierra cuando cae en el fondo (.modal). Se quitaron
+    los dos toasts de "no hay datos": la tabla ya muestra el estado
+    vacio "Sin registros para mostrar".
+
+- Reporte Molinos / fechas y NaN:
+    La fecha del historial se mostraba como "2026-10-30    12:34Hrs";
+    ahora usa dd/mm/aaaa HH:mm. "Horas Reales" ya no da NaN cuando falta
+    horasProgramadas u horasParo.
+
+- Reporte Molinos / id duplicado en el encabezado:
+    #FolioEditModalComentsHistori se repetia en los modales de
+    Comentarios y de Motivo de la edicion. El segundo ahora es
+    #FolioUpdateModalComentsHistori y el JS copia el folio al abrirlo.
+
 
 
 7. PENDIENTES / SIGUIENTES VISTAS
 ------------------------------------------------------------------------
 - Vistas del menu que siguen con estilo heredado:
     /Molinos/ConcentradoDeInventariosMolino
-    /Molinos/ReporteMolinos
 - Catalogos de Articulos (Molinos) quedo redisenado el 30/10/2026
   (ver seccion 4); falta la revision visual del usuario.
 - Catalogos de Molineros (Operadores de molino) quedo redisenado y
   validado el 30/10/2026 (ver secciones 4 y 9).
+- Reporte Molinos quedo redisenado y validado el 30/10/2026 (ver
+  secciones 4 y 9).
 - Codigos y Lineas las ajusto el usuario por su cuenta; no se
   documentan en este archivo.
 - Correos (modal global) quedo documentado en las secciones 5, 6, 9 y 10.
@@ -964,6 +1073,8 @@ Notas:
     d2b0a20  docs: registrar el commit de Catalogos de Articulos
     841386a  feat(ui): redisenar Catalogos de Molineros
              (operadores de molino)
+    3bbdd57  fix(ui): iconos Font Awesome 5 que se veian en blanco
+    c702b92  feat(ui): redisenar Reporte Molinos
     y los commits de documentacion posteriores.
 - PUSH PENDIENTE: Git Credential Manager pide reautenticacion (la
   credencial caduco el 30/10/2026). Ejecutar `git push` y completar el
@@ -1065,6 +1176,33 @@ Abrir con IIS Express en https://localhost:44390 y revisar:
       precargados; cierra con Cerrar y libera el scroll.
     - Eliminar: abre con el aviso amarillo; hoy solo prueba de cierre
       (no borrar operadores reales).
+    - Sin errores en consola.
+
+  Reporte Molinos         /Molinos/ReporteMolinos
+    - Carga sola con la fecha de hoy y el turno actual. Header con
+      barra azul, subtitulo y pills Fecha / Turno; 2 tarjetas con su
+      pill "N registros".
+    - OJO: hoy no hay datos para el 30/10/2026; para ver filas usar
+      Fecha = 01/01/2025, Al = 30/10/2026 y Turno =
+      "Seleccionar..." y Buscar en cada tarjeta (65 registros en el
+      resumen y 745 en el historial con la planta 1).
+    - Cada tarjeta tiene su fila de filtros, el buscador "Numero de
+      molino" en la cabecera y los botones Excel / PDF.
+    - Tablas: header #eef4fb sin sombra, columna "Objetivo de Prod."
+      resaltada en azul claro, fechas dd/mm/aaaa HH:mm y paginacion en
+      espanol. El scroll horizontal vive dentro de la tarjeta.
+    - Con fecha vacia, Buscar solo muestra el aviso y NO dispara la
+      peticion (probar en la tarjeta de resumen).
+    - Comentarios (icono de la columna "Coment. y Edit."): abre con el
+      folio en el titulo, motivos, comentarios, horas de paro y peso.
+      Actualizar abre el modal de Motivo (con el mismo folio); Cerrar
+      NO guarda.
+    - Eliminar (icono de papelera): abre el modal con el aviso amarillo.
+      No dar Eliminar si no se quiere desactivar el registro.
+    - Todos los modales cierran con la X, con Cerrar y con clic fuera,
+      liberando el scroll.
+    - Los iconos de Excel, PDF, comentarios, papelera y reloj deben
+      verse bien (ya no salen como "?").
     - Sin errores en consola.
 
   Datos Maestros          /DatosMaestros/Index
@@ -1428,6 +1566,12 @@ Abrir con IIS Express en https://localhost:44390 y revisar:
   sesion de AdmMolinos de la planta 1. Devuelve 9 operadores; se
   probaron los 3 modales (solo abrir/cerrar), el buscador y Actualizar
   sin duplicar filas y sin errores de consola.
+
+- Reporte Molinos: validado en navegador el 30/10/2026 con la planta 1.
+  No hay registros para el 30/10/2026; con el rango 01/01/2025 a
+  30/10/2026 y turno "Seleccionar..." devuelve 65 filas en el resumen y
+  745 en el historial. Se probaron los 4 modales (solo abrir/cerrar),
+  la validacion de fecha vacia y el scroll horizontal interno.
 
 - Entorno de ejecucion (30/10/2026):
     Portal: https://localhost:44390  (IIS Express, sitio PTM)
