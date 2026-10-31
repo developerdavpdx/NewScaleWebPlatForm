@@ -9,7 +9,7 @@
 - Ultimas vistas redisenadas:
     /Molinos/CatalogosMolino           (commit 5e2db62)
     /Molinos/CatalogosArticulosMolino  (commit bd96096)
-- PUSH PENDIENTE: la rama esta 4 commits adelante de origin.
+- PUSH PENDIENTE: la rama tiene commits sin subir (ver seccion 8).
   La credencial de GitHub (Git Credential Manager) caduco el 30/10/2026.
   Para subir:
       cd C:\Paradox\PTM\DEVELOPMENT\NEWSCALE\NewScaleWebPlatForm
@@ -903,11 +903,14 @@ Notas:
              documentacion
     ea4582f  docs: registrar commits del checkpoint
     a9d4614  chore(build): completar snapshot ejecutable de la rama
-  Sin subir (PUSH PENDIENTE):
+  Sin subir (PUSH PENDIENTE): el detalle exacto se obtiene con
+      git log --oneline origin/rediseno-ui..HEAD
+  Al 30/10/2026 incluye:
     5e2db62  feat(ui): redisenar Catalogos de Molinos
     34c6655  docs: registrar el commit de Catalogos de Molinos
     bd96096  feat(ui): redisenar Catalogos de Articulos de Molinos
     d2b0a20  docs: registrar el commit de Catalogos de Articulos
+    y los commits de documentacion posteriores.
 - PUSH PENDIENTE: Git Credential Manager pide reautenticacion (la
   credencial caduco el 30/10/2026). Ejecutar `git push` y completar el
   login con la cuenta developerdavpdx. No usar GIT_TERMINAL_PROMPT=0
