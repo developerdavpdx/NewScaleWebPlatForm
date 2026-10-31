@@ -1,135 +1,123 @@
-﻿
-@{
-    ViewBag.Title = "Index";
+﻿@{
+    ViewBag.Title = "Pesaje de Molinos";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<style>
-    .titleHeader {
-        background-color: #075DA5;
-        color: white;
-        font-size: 22px;
-        text-align: center;
-        height: 50px;
-        font-weight: bolder;
-    }
+<link href="~/Styles/PesajeMolino/PesajeMolinoStyles.css?v=@System.IO.File.GetLastWriteTime(Server.MapPath("~/Styles/PesajeMolino/PesajeMolinoStyles.css")).Ticks" rel="stylesheet" />
 
-    .containerTable {
-        background-color: white;
-    }
+<div class="pm-page">
 
-    .card-header {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background-color: #075DA5;
-        color: white;
-    }
-</style>
-
-<div class="totalDesglose" id="totalDesglose">
-    <div class="card">
-        <div class="card-header">
-            <h2>INFORMACIÓN DE PRODUCCIÓN</h2>
+    <div class="pm-header">
+        <div>
+            <h2 class="pm-title">Pesaje de molinos</h2>
+            <p class="pm-subtitle">Registra el scrap molido de la planta a partir del envío de producción.</p>
         </div>
-        <div class="card-body">
-            <div class="form-group row">
-                <label for="staticIDAnterior" id="staticIDAnterior" class="col-sm-2 col-form-label">Id Producción</label>
-                <div class="col-sm-9">
-                    <div class="input-group">
-                        <input type="number" class="form-control" id="inputIdAnterior">
-                        <span class="input-group-btn">
-                            <button class="btn btn-primary" id="btn-busqueda" type="button" onclick="buscarIdAnterior()"><i class="fa fa-search" aria-hidden="true"></i></button>
-                        </span>
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-6">
-                    <label>Operador PT</label>
-                    <input class="form-control" id="inputOperadorPT" disabled />
-                </div>
-                <div class="col-6">
-                    <label>Turno</label>
-                    <input class="form-control" id="inputTurnoPT" disabled />
-                </div>
-                <div class="col-6">
-                    <label>Peso</label>
-                    <input class="form-control" id="inputPesoPT" disabled />
-                </div>
-                <div class="col-6">
-                    <label>Fecha Envío</label>
-                    <input class="form-control" id="inputFechaPT" disabled />
-                </div>
-            </div>
+        <div class="pm-tools">
+            <span class="pm-pill">
+                <i class="fa fa-clock" aria-hidden="true"></i>
+                Turno <b id="pmTurno">--</b>
+            </span>
+            <span class="pm-pill">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <b id="pmFecha">--</b>
+            </span>
         </div>
     </div>
-</div>
 
-<br />
+    @* ================= INFORMACION DE PRODUCCION ================= *@
+    <section class="pm-card" id="totalDesglose">
+        <div class="pm-card-header">
+            <i class="fa fa-search" aria-hidden="true"></i>
+            <h5>Información de producción</h5>
+        </div>
 
-<div class="container titleHeader">
-    <h2>PESAJE DE MOLINOS</h2>
-</div>
-<br />
-<div class="container containerTable" style="display: grid; grid-auto-flow: column; grid-template-columns: 0% 50% 50%; padding: 3%">
-    <div class="col-8">
-        <form id="formularioEnvioScrap">
-            <div class="form-group row" style="display: none" id="divIdAntMolido">
-                <label for="staticIDAnterior" id="staticIdAntMolido" class="col-sm-2 col-form-label">Id Molido Scrap</label>
-                <div class="col-sm-10">
-                    <input type="text" class="form-control" id="inputIdAntMolido">
+        <div class="pm-card-body">
+            <div class="pm-search-row">
+                <label for="inputIdAnterior" id="staticIDAnterior" class="pm-label">Id Producción</label>
+                <input type="number" class="pm-input" id="inputIdAnterior" placeholder="Ej. 1024" />
+                <button class="pm-btn pm-btn-primary" id="btn-busqueda" type="button" onclick="buscarIdAnterior()">
+                    <i class="fa fa-search" aria-hidden="true"></i>
+                    Buscar
+                </button>
+            </div>
+
+            <div class="pm-grid-4">
+                <div class="pm-field">
+                    <label class="pm-label" for="inputOperadorPT">Operador PT</label>
+                    <input class="pm-input" id="inputOperadorPT" disabled />
+                </div>
+                <div class="pm-field">
+                    <label class="pm-label" for="inputTurnoPT">Turno</label>
+                    <input class="pm-input" id="inputTurnoPT" disabled />
+                </div>
+                <div class="pm-field">
+                    <label class="pm-label" for="inputPesoPT">Peso</label>
+                    <input class="pm-input" id="inputPesoPT" disabled />
+                </div>
+                <div class="pm-field">
+                    <label class="pm-label" for="inputFechaPT">Fecha Envío</label>
+                    <input class="pm-input" id="inputFechaPT" disabled />
                 </div>
             </div>
-            <div class="form-group row">
-                <label for="staticOperador" class="col-sm-2 col-form-label">Operador</label>
-                <div class="col-sm-10">
-                    <input type="text" class="form-control" id="staticOperador" value="@Session["Name"]" disabled>
-                </div>
+        </div>
+    </section>
+
+    @* ================= PESAJE ================= *@
+    <div class="pm-grid">
+        <section class="pm-card">
+            <div class="pm-card-header">
+                <i class="fa fa-balance-scale" aria-hidden="true"></i>
+                <h5>Pesaje de molinos</h5>
             </div>
-            <div class="form-group row">
-                <label for="staticEmail" class="col-sm-2 col-form-label">Código de Artículo</label>
-                <div class="col-sm-10">
-                    <input type="text" class="form-control" id="staticCodigo" onchange="escrituraTicket(this)">
+
+            <form id="formularioEnvioScrap" class="pm-form">
+                <div class="pm-field pm-hidden" id="divIdAntMolido">
+                    <label for="inputIdAntMolido" id="staticIdAntMolido" class="pm-label">Id Molido Scrap</label>
+                    <input type="text" class="pm-input" id="inputIdAntMolido" />
                 </div>
-            </div>
-            <div class="form-group row">
-                <label for="staticItemName" class="col-sm-2 col-form-label">Nombre del Código</label>
-                <div class="col-sm-10">
-                    <input type="text" class="form-control" id="staticItemName" @*onchange="escrituraTicket(this)"*@>
+
+                <div class="pm-field">
+                    <label for="staticOperador" class="pm-label">Operador</label>
+                    <input type="text" class="pm-input" id="staticOperador" value="@Session["Name"]" disabled>
                 </div>
-            </div>
-            <div class="form-group row">
-                <label for="staticEmail" class="col-sm-1 col-form-label">Peso</label>
-                <div class="col-sm-5">
-                    <input type="number" class="form-control" id="staticPeso" onchange="escrituraTicket(this)">
+
+                <div class="pm-field">
+                    <label for="staticCodigo" class="pm-label">Código de Artículo</label>
+                    <input type="text" class="pm-input" id="staticCodigo" onchange="escrituraTicket(this)">
                 </div>
-                <label for="staticUnidad" class="col-sm-1 col-form-label">Unidad</label>
-                <div class="col-sm-5">
-                    <input type="text" pattern="[A-Za-z]+" class="form-control" id="staticUnidad" value="KG" disabled>
+
+                <div class="pm-field pm-field-full">
+                    <label for="staticItemName" class="pm-label">Nombre del Código</label>
+                    <input type="text" class="pm-input" id="staticItemName" @*onchange="escrituraTicket(this)"*@>
                 </div>
-            </div>
-            <div class="form-group row">
-                <label for="staticEmail" class="col-sm-2 col-form-label">Proceso</label>
-                <div class="col-sm-10">
-                    <select class="form-control" id="staticProceso" onchange="escrituraTicket(this)">
+
+                <div class="pm-field">
+                    <label for="staticPeso" class="pm-label">Peso</label>
+                    <input type="number" class="pm-input" id="staticPeso" onchange="escrituraTicket(this)">
+                </div>
+                <div class="pm-field">
+                    <label for="staticUnidad" class="pm-label">Unidad</label>
+                    <input type="text" pattern="[A-Za-z]+" class="pm-input" id="staticUnidad" value="KG" disabled>
+                </div>
+
+                <div class="pm-field">
+                    <label for="staticProceso" class="pm-label">Proceso</label>
+                    <select class="pm-input" id="staticProceso" onchange="escrituraTicket(this)">
                         <option selected value="">Seleccione...</option>
                         <option value="PPVC">PPVC</option>
                         <option value="INY">INY</option>
                     </select>
                 </div>
-            </div>
-            <div class="form-group row">
-                <label for="staticFamilia" class="col-sm-2 col-form-label">Familia</label>
-                <div class="col-sm-10">
-                    <input class="form-control" id="selectFamilia" type="text" onchange="escrituraTicket(this)"/>
+
+                <div class="pm-field">
+                    <label for="selectFamilia" class="pm-label">Familia</label>
+                    <input class="pm-input" id="selectFamilia" type="text" onchange="escrituraTicket(this)" />
                 </div>
-            </div>
-            <div class="form-group row">
-                <label for="staticTipo" class="col-sm-2 col-form-label">Tipo</label>
-                <div class="col-sm-10">
+
+                <div class="pm-field">
+                    <label for="selectTipo" class="pm-label">Tipo</label>
                     @*Esto lo voy a meter a la base de datos*@
-                    <select class="form-control" id="selectTipo">
+                    <select class="pm-input" id="selectTipo">
                         <option value="0" selected>Seleccione...</option>
                         <option value="1">Bueno</option>
                         <option value="2">Quemado/Contaminado</option>
@@ -138,11 +126,10 @@
                         <option value="6">Colada</option>
                     </select>
                 </div>
-            </div>
-            <div class="form-group row">
-                <label for="staticEmail" class="col-sm-2 col-form-label">Sub Familia</label>
-                <div class="col-sm-10">
-                    <select class="form-control" id="selecteSFamilia" onchange="escrituraTicket(this)">
+
+                <div class="pm-field">
+                    <label for="selecteSFamilia" class="pm-label">Sub Familia</label>
+                    <select class="pm-input" id="selecteSFamilia" onchange="escrituraTicket(this)">
                         <option value="0" selected>Seleccione...</option>
                         <option value="1">Scrap</option>
                         <option value="2">Viruta</option>
@@ -152,17 +139,29 @@
                         <option value="6">Compuesto Virgen en Saco</option>
                     </select>
                 </div>
-            </div>
-        </form>
-        <div class="d-flex flex-row justify-content-end mt-5">
-            <button onclick="limpiarFormulario()" class="btn btn-primary border-0 p-3 btn-lg" style="background-color:#51b5e1;">Limpiar</button>
-            <button id="confirmarBtn" class="btn btn-primary border-0 p-3 btn-lg" style="background-color:#51b5e1; margin-left:20px;" onclick="agregarScrap()">Confirmar</button>
-        </div>
-    </div>
-    <div class="col-4 p-3" id="ticketMolinos" style="display:flex; max-width: 100%">
+            </form>
 
+            <div class="pm-actions">
+                <button type="button" onclick="limpiarFormulario()" class="pm-btn pm-btn-outline">
+                    <i class="fa fa-eraser" aria-hidden="true"></i>
+                    Limpiar
+                </button>
+                <button id="confirmarBtn" type="button" class="pm-btn pm-btn-primary" onclick="agregarScrap()">
+                    <i class="fa fa-check" aria-hidden="true"></i>
+                    Confirmar
+                </button>
+            </div>
+        </section>
+
+        <section class="pm-card pm-ticket-card">
+            <div class="pm-card-header">
+                <i class="fa fa-ticket" aria-hidden="true"></i>
+                <h5>Vista previa del ticket</h5>
+            </div>
+
+            <div class="pm-ticket-body" id="ticketMolinos"></div>
+        </section>
     </div>
 </div>
 
-<script src="~/Scripts/PesajeMolinosJS/PesajeMolinosJS.js"></script>
-
+<script src="~/Scripts/PesajeMolinosJS/PesajeMolinosJS.js?v=@System.IO.File.GetLastWriteTime(Server.MapPath("~/Scripts/PesajeMolinosJS/PesajeMolinosJS.js")).Ticks"></script>

@@ -1,4 +1,4 @@
-﻿const loader = document.getElementById('loaderDiv')
+const loader = document.getElementById('loaderDiv')
 let nextIdScrap;
 let staticCodigo;
 let inputIdAnterior = document.getElementById("inputIdAnterior")
@@ -27,9 +27,26 @@ staticUnidad.addEventListener("keydown", function (event) {
 
 $(document).ready(async () => {
     loader.style.display = "flex"
+
+    //pintamos los pills del encabezado
+    actualizarPills()
+
     await ObtenerSiguienteIdScrap()
     peticionTicketMolinos()
 })
+
+//pinta turno y fecha en el encabezado
+function actualizarPills() {
+    const turnoActual = obtenerTurno()
+    const ahora = new Date()
+    const fecha = String(ahora.getDate()).padStart(2, '0') + '/' +
+        String(ahora.getMonth() + 1).padStart(2, '0') + '/' + ahora.getFullYear()
+
+    const pillTurno = document.getElementById('pmTurno')
+    const pillFecha = document.getElementById('pmFecha')
+    if (pillTurno) { pillTurno.textContent = turnoActual }
+    if (pillFecha) { pillFecha.textContent = fecha }
+}
 
 function buscarIdAnterior() {
     loader.style.display = "flex"
@@ -58,11 +75,20 @@ function buscarIdAnterior() {
 
             loader.style.display = "none"
         } else {
-            console.log("entra a if")
+            iziToast.info({
+                position: "topRight",
+                title: `SIN INFORMACIÓN`,
+                message: `<p>No se encontró el envío de producción con ese id.</p>`,
+            })
             loader.style.display = "none"
         }
     }).catch((error) => {
-        console.log(error)
+        console.error("Error en buscarIdAnterior:", error)
+        iziToast.error({
+            position: "topRight",
+            title: `NO SE PUDO CONSULTAR EL ID`,
+            message: `<p>Motivo: ${error}</p>`,
+        })
         loader.style.display = "none"
     })
 }
@@ -91,9 +117,20 @@ function peticionTicketMolinos() {
             document.getElementById("ticketMolinos").innerHTML = newHtmlTicket
             loader.style.display = "none"
         } else {
+            iziToast.error({
+                position: "topRight",
+                title: `NO SE OBTUVO EL TICKET`,
+                message: `<p>No se pudo cargar la vista previa del ticket.</p>`,
+            })
             loader.style.display = "none"
         }
     }).catch((error) => {
+        console.error("Error en peticionTicketMolinos:", error)
+        iziToast.error({
+            position: "topRight",
+            title: `NO SE OBTUVO EL TICKET`,
+            message: `<p>Motivo: ${error}</p>`,
+        })
         loader.style.display = "none"
     })
 }
@@ -112,8 +149,14 @@ function agregarScrap() {
     let selecteSFamilia = document.getElementById("selecteSFamilia")
     selecteSFamilia = selecteSFamilia.options[selecteSFamilia.selectedIndex].textContent
 
-    if (staticProceso == '' || inputIdAnterior == '' || staticOperador == '' || staticCodigo == '' || staticPeso == '' || staticUnidad == '' ||
-        proceso == '' || selectFamilia == '' || selectFamilia == '' || selecteSFamilia == '' || selectTipo == '') {
+    //valores reales de los selects (para validar que si se eligio una opcion)
+    const valorProceso = document.getElementById("staticProceso").value
+    const valorTipo = document.getElementById("selectTipo").value
+    const valorSubFamilia = document.getElementById("selecteSFamilia").value
+
+    if (inputIdAnterior == '' || staticOperador == '' || staticCodigo == '' || staticPeso == '' || staticUnidad == '' ||
+        valorProceso == '' || selectFamilia == '' || valorTipo == '' || valorTipo == '0' ||
+        valorSubFamilia == '' || valorSubFamilia == '0') {
         iziToast.error({
             position: "topRight",
             title: `Ha surgido un error`,
@@ -205,8 +248,14 @@ function agregarRemolido() {
     let selecteSFamilia = document.getElementById("selecteSFamilia")
     selecteSFamilia = selecteSFamilia.options[selecteSFamilia.selectedIndex].textContent
 
-    if (staticProceso == '' || inputIdAntMolido == '' || staticOperador == '' || staticCodigo == '' || staticPeso == '' || staticUnidad == '' ||
-        staticUnidad == '' || selectFamilia == '' || selectFamilia == '' || selecteSFamilia == '' || selectTipo == '') {
+    //valores reales de los selects (para validar que si se eligio una opcion)
+    const valorProceso = document.getElementById("staticProceso").value
+    const valorTipo = document.getElementById("selectTipo").value
+    const valorSubFamilia = document.getElementById("selecteSFamilia").value
+
+    if (inputIdAntMolido == '' || staticOperador == '' || staticCodigo == '' || staticPeso == '' || staticUnidad == '' ||
+        valorProceso == '' || selectFamilia == '' || valorTipo == '' || valorTipo == '0' ||
+        valorSubFamilia == '' || valorSubFamilia == '0') {
         iziToast.error({
             position: "topRight",
             title: `Ha surgido un error`,
@@ -308,27 +357,34 @@ function ConvertDate(dateTime) {
 
 function escrituraTicket(element) {
     var idElement = element.id
-    console.log(idElement)
     switch (idElement) {
         case "staticCodigo":
             let itemCode = document.getElementById("staticCodigo").value
-            document.getElementById('itemSap').textContent = itemCode
+            setTextoSiExiste('itemSap', itemCode)
             break;
         case "selectFamilia":
             let Familia = document.getElementById("selectFamilia").value
-            document.getElementById("familiaSap").textContent = Familia
+            setTextoSiExiste('familiaSap', Familia)
             break;
         case "selecteSFamilia":
             let inputStaticSFam = document.getElementById("selecteSFamilia")
             let SubFamilia = inputStaticSFam.options[inputStaticSFam.selectedIndex].textContent
-            document.getElementById("subFamilia").textContent = SubFamilia
+            setTextoSiExiste('subFamilia', SubFamilia)
             break;
         case "staticPeso":
             let peso = document.getElementById("staticPeso").value
-            document.getElementById("pesoTicket").textContent = peso
+            setTextoSiExiste('pesoTicket', peso)
             break;
         default:
             break;
+    }
+}
+
+//el ticket se inyecta despues; evitamos errores si el nodo aun no existe
+function setTextoSiExiste(id, valor) {
+    const el = document.getElementById(id)
+    if (el) {
+        el.textContent = valor
     }
 }
 
@@ -371,7 +427,7 @@ miInput.addEventListener('input', () => {
             console.log(linea)
             let codigoSAP = codigo.slice(2, codigo.length)
             miInput.value = codigoSAP
-            document.getElementById('itemSap').textContent = codigoSAP
+            setTextoSiExiste('itemSap', codigoSAP)
             ObtenerPeso(codigoSAP)
         }
     }, doneTypingInterval)
@@ -397,11 +453,11 @@ function ObtenerPeso(codigoSAP) {
             let pesoInput = document.getElementById("staticPeso")
             if (pesoInput.value != '') {
                 pesoInput.value = data.response
-                document.getElementById("pesoTicket").textContent = data.response
+                setTextoSiExiste('pesoTicket', data.response)
             } else {
                 pesoInput.value = ''
                 pesoInput.value = data.response
-                document.getElementById("pesoTicket").textContent = data.response
+                setTextoSiExiste('pesoTicket', data.response)
             }
             $("#staticCodigo").blur()
             peticionObtenerInfoName(codigoSAP)
@@ -451,7 +507,7 @@ function peticionObtenerInfoName(codigoSAP) {
                 staticFamilia.value = splitName[4]
             } else {
                 staticFamilia.value = splitName[3]
-                document.getElementById("familiaSap").textContent = splitName[3]
+                setTextoSiExiste('familiaSap', splitName[3])
             }
 
             if (staticFamilia.value == '') {
