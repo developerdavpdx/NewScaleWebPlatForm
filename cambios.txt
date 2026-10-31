@@ -21,14 +21,13 @@
     /Operador/PesajePTCorrugados       (commit b730caf)
     /Operador/EnvioScrapCorrugados     (commit 5bcbe79)
     /Operador/ReimpresionesCorrugados  (commit b10b81b)
-- PUSH PENDIENTE: la rama tiene commits sin subir (ver seccion 8).
-  La credencial de GitHub (Git Credential Manager) caduco el 30/10/2026.
-  Para subir:
-      cd C:\Paradox\PTM\DEVELOPMENT\NEWSCALE\NewScaleWebPlatForm
-      git push
-  y completar el login con la cuenta developerdavpdx.
-- YA NO QUEDAN VISTAS DEL MENU CON ESTILO HEREDADO. Modulos Molinos y
-  Operador de Corrugado quedaron completos.
+    /PesajeMolinos/Index               (commit ff3cc94)
+    /PesajePt/Index                    (commit b564254)
+- RAMA AL DIA EN ORIGIN: rediseno-ui publicada hasta el commit 05f92af
+  (31/10/2026). El push se hizo con la cuenta developerdavpdx despues de
+  renovar la credencial en Git Credential Manager.
+- YA NO QUEDAN VISTAS DEL MENU CON ESTILO HEREDADO. Modulos Molinos,
+  Operador de Corrugado, Pesaje de Molinos y Pesaje PT completos.
 - Pendiente aparte: el endpoint FilterTickets2 no existe en la Web API
   (ver seccion 6); el filtro de Reimpresiones se resolvio en el navegador.
 - Pendiente aparte: commit del fix en el repositorio de la Web API
@@ -1469,9 +1468,8 @@ Notas:
              documentacion
     ea4582f  docs: registrar commits del checkpoint
     a9d4614  chore(build): completar snapshot ejecutable de la rama
-  Sin subir (PUSH PENDIENTE): el detalle exacto se obtiene con
-      git log --oneline origin/rediseno-ui..HEAD
-  Al 30/10/2026 incluye:
+  Publicado en origin/rediseno-ui (push del 31/10/2026, commit 05f92af).
+  Incluye:
     5e2db62  feat(ui): redisenar Catalogos de Molinos
     34c6655  docs: registrar el commit de Catalogos de Molinos
     bd96096  feat(ui): redisenar Catalogos de Articulos de Molinos
@@ -1490,10 +1488,10 @@ Notas:
     ff3cc94  feat(ui): redisenar Pesaje de Molinos
     b564254  feat(ui): redisenar Pesaje PT (PVC/INY)
     y los commits de documentacion posteriores.
-- PUSH PENDIENTE: Git Credential Manager pide reautenticacion (la
-  credencial caduco el 30/10/2026). Ejecutar `git push` y completar el
-  login con la cuenta developerdavpdx. No usar GIT_TERMINAL_PROMPT=0
-  porque cancela el login.
+- PUSH: RESUELTO el 31/10/2026. Se renovo la credencial de GitHub
+  (cuenta developerdavpdx) con Git Credential Manager y se subio la
+  rama. `git status -sb` reporta rediseno-ui...origin/rediseno-ui sin
+  diferencias.
 - main NO se toca hasta que el usuario apruebe la revision visual.
   Para volver: git checkout main
 - Se commitearon las vistas de las secciones 4 y 5, las carpetas
