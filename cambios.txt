@@ -15,15 +15,17 @@
     /Operador/DashboardCorrugados      (commit 239d71d)
     /Operador/PesajePTCorrugados       (commit b730caf)
     /Operador/EnvioScrapCorrugados     (commit 5bcbe79)
+    /Operador/ReimpresionesCorrugados  (commit b10b81b)
 - PUSH PENDIENTE: la rama tiene commits sin subir (ver seccion 8).
   La credencial de GitHub (Git Credential Manager) caduco el 30/10/2026.
   Para subir:
       cd C:\Paradox\PTM\DEVELOPMENT\NEWSCALE\NewScaleWebPlatForm
       git push
   y completar el login con la cuenta developerdavpdx.
-- El menu de Molinos ya no tiene vistas heredadas. Falta 1 del
-  modulo Operador de Corrugado (ver seccion 7):
-      /Operador/ReimpresionesCorrugados
+- YA NO QUEDAN VISTAS DEL MENU CON ESTILO HEREDADO. Modulos Molinos y
+  Operador de Corrugado quedaron completos.
+- Pendiente aparte: el endpoint FilterTickets2 no existe en la Web API
+  (ver seccion 6); el filtro de Reimpresiones se resolvio en el navegador.
 - Pendiente aparte: commit del fix en el repositorio de la Web API
   (C:\Paradox\PTM\DEVELOPMENT\NEWSCALE\NewScaleWebApi) y limpieza del
   .gitignore (ver seccion 8).
@@ -495,6 +497,29 @@ Reglas:
        Activar_Desactivar, InputForm).
      - El escaneo, la confirmacion (jquery-confirm), el guardado y la
        impresion ZPL NO se modificaron.
+
+[OK] Reimpresiones Corrugados (Operador)
+     - PTM/Views/Operador/ReimpresionesCorrugados.cshtml
+     - PTM/Styles/Operador/Corrugado/Reimpresion/ReimpresionOperadorCorrugado.css
+       (reescrito, scopeado .rp-page / .rp-modal)
+     - PTM/Scripts/Operadores/Corrugado/Reimpresion/ReimpresionCorrugados.js
+     - Header con barra azul, subtitulo y pill "N tickets".
+     - Tarjeta "Filtros" (Fecha inicio / al / fin, Turno, Folio y boton
+       Buscar) y tarjeta "Tickets registrados" con la tabla Folio, Orden
+       Fabricacion, Codigo, Nombre y Accion (boton Reimprimir).
+     - DataTables en espanol, estado vacio "Sin tickets para mostrar" y
+       contador en el pill del encabezado.
+     - Modal de vista previa migrado a Modales.css: al abrir muestra
+       "Generando vista previa...", luego la imagen del ticket (labelary)
+       o el mensaje de error dentro del modal (ya no hay alert()).
+     - Se conservaron los ids y clases que usa el JS (fechaInicioInp,
+       fechaFinInp, turnoInp, folioInp, searchTickets, tableTickets,
+       TicketModal, modal-ticket-body, BtnPrintModal,
+       btnReimprimirTicket).
+     - OJO: la impresion directa sigue deshabilitada. El handler de
+       BtnPrintModal antes lanzaba alert("print") y la llamada a
+       Imprimir(ZplPritn) esta comentada; ahora muestra un aviso de que
+       la reimpresion no esta habilitada.
 
 
 
@@ -1217,14 +1242,51 @@ Reglas:
 - Envio Scrap Corrugados / markup sin uso:
     Se quito el div vacio #modalCortesSierraAlert (no lo usaba el JS).
 
+- Reimpresiones Corrugados / filtro roto (404):
+    El JS llamaba a /api/InfoTickets/FilterTickets2, pero ese endpoint
+    NO existe en la Web API (InfoTicketsController solo tiene
+    GetTickets, GetTickets2, GetTicketByLinea, GetTicketById,
+    GetPrintTicketById, getTicketTemplate* y UpdateTicketById). Cada
+    busqueda devolvia 404. Ahora la vista guarda los tickets de
+    GetTickets2 en memoria (ticketsCache) y filtra en el navegador por
+    folio (coincidencia parcial), turno (1/2) y rango de fechas
+    (fechaPesaje). Si mas adelante se agrega el endpoint, se puede
+    volver a la consulta al servidor.
+
+- Reimpresiones Corrugados / boton "Reimpresion" mal formado:
+    El HTML generado era <buton> (sin "t"), asi que no era un boton
+    real. Ahora es <button type="button"> con estilo .rp-action y los
+    mismos atributos que usa el JS (class btnReimprimirTicket y value).
+
+- Reimpresiones Corrugados / modal con Bootstrap 5:
+    PreviewTicket abria el modal con new bootstrap.Modal (API de
+    Bootstrap 5) mientras el resto del portal usa el plugin de jQuery.
+    Ahora usa $('#TicketModal').modal('show') y los botones
+    data-dismiss/cerrarModal.
+
+- Reimpresiones Corrugados / vista previa:
+    Si labelary o la API fallaban, salia un alert() nativo. Ahora el
+    modal se abre con "Generando vista previa...", valida el status de
+    labelary y, si algo falla, muestra el mensaje dentro del modal y un
+    toast. Tambien se valida que el ticket exista y los pesos pasan por
+    Number(...)||0 para no reventar en toFixed.
+
+- Reimpresiones Corrugados / nombre codificado:
+    decodeURIComponent podia lanzar si el nombre traia un "%" suelto.
+    Ahora usa rpDecode() con try/catch y se aplica igual en la carga
+    inicial y en el filtro.
+
+- Reimpresiones Corrugados / recarga y errores:
+    La tabla no se limpiaba al recargar, el catch de la carga inicial no
+    avisaba nada y el for usaba una x global. Corregido con
+    pintarTickets(), toast de error y let.
+
 
 
 7. PENDIENTES / SIGUIENTES VISTAS
 ------------------------------------------------------------------------
-- Vistas del menu con estilo heredado que quedan (modulo Operador
-  de Corrugado):
-    /Operador/ReimpresionesCorrugados
-  Usa titleHeader y su hoja Operador/Corrugado/Reimpresion/*.
+- Vistas del menu con estilo heredado: NINGUNA.
+  Modulos Molinos y Operador de Corrugado completos al 30/10/2026.
 - Molinos ya no tiene vistas heredadas: las 3 ultimas
   (CatalogosMolineros, ReporteMolinos y ConcentradoDeInventarios)
   quedaron redisenadas el 30/10/2026.
@@ -1233,6 +1295,8 @@ Reglas:
 - Pesaje PT Corrugados (Operador) quedo redisenado y validado el
   30/10/2026 (ver secciones 4 y 9).
 - Envio Scrap Corrugados (Operador) quedo redisenado y validado el
+  30/10/2026 (ver secciones 4 y 9).
+- Reimpresiones Corrugados (Operador) quedo redisenado y validado el
   30/10/2026 (ver secciones 4 y 9).
 - Catalogos de Articulos (Molinos) quedo redisenado el 30/10/2026
   (ver seccion 4); falta la revision visual del usuario.
@@ -1302,6 +1366,7 @@ Notas:
     239d71d  feat(ui): redisenar Dashboard de Corrugados (Operador)
     b730caf  feat(ui): redisenar Pesaje PT de Corrugados (Operador)
     5bcbe79  feat(ui): redisenar Envio Scrap de Corrugados (Operador)
+    b10b81b  feat(ui): redisenar Reimpresiones de Corrugados (Operador)
     y los commits de documentacion posteriores.
 - PUSH PENDIENTE: Git Credential Manager pide reautenticacion (la
   credencial caduco el 30/10/2026). Ejecutar `git push` y completar el
@@ -1523,6 +1588,33 @@ Abrir con IIS Express en https://localhost:44390 y revisar:
       pide confirmación con jquery-confirm (se autoconfirma a los 10 s).
     - Con el switch apagado, Confirmar envía directo. NO probar con
       báscula real si no se quiere registrar scrap.
+    - Sin scroll horizontal y sin errores en consola.
+
+  Reimpresiones Corrugados  /Operador/ReimpresionesCorrugados
+    - Carga sola. Header "REIMPRESIÓN DE TICKETS", subtítulo y pill
+      "N tickets".
+    - Tarjeta Filtros (Fecha inicio / al / fin, Turno, Folio y Buscar) y
+      tarjeta Tickets registrados con la tabla y el botón Reimprimir por
+      fila.
+    - OJO: hoy la API responde "No se encuentran tickets en este
+      momento" para Corrugado, así que la tabla sale vacía con
+      "Sin tickets para mostrar" y el pill en 0. Es el dato real.
+    - Para validar el diseño con filas, en la consola:
+        ticketsCache = [
+          { idTicket: 1, folio: '1302251', ordenFabricacion: 'OF-1042', itemCode: 'P1PVC11', itemName: 'TUBO PVC 110 MM', turno: 1, fechaPesaje: '2026-10-01T08:15:00' },
+          { idTicket: 2, folio: '1302252', ordenFabricacion: 'OF-1043', itemCode: 'P1PVC12', itemName: 'TUBO PVC 160 MM', turno: 2, fechaPesaje: '2026-10-02T18:40:00' }
+        ];
+        document.getElementById('searchTickets').click();
+    - Filtros: el folio busca por coincidencia parcial; el turno 1/2
+      desactiva "hasta" y filtra por turno; las fechas filtran por
+      fechaPesaje. Todo se resuelve en el navegador sobre lo que
+      devuelve GetTickets2 (el endpoint FilterTickets2 no existe en la
+      API).
+    - Reimprimir abre el modal con "Generando vista previa...". Con un id
+      inexistente se ve el estado de error dentro del modal (sin alert).
+      Con un ticket real e internet, se ve la imagen de labelary.
+    - El botón Confirmar del modal avisa que la impresión directa está
+      deshabilitada (Imprimir sigue comentado en el JS).
     - Sin scroll horizontal y sin errores en consola.
 
   Datos Maestros          /DatosMaestros/Index
@@ -1917,6 +2009,14 @@ Abrir con IIS Express en https://localhost:44390 y revisar:
   revisaron el formulario, el switch, el boton Limpiar y la vista previa
   del ticket con datos de muestra. Las lineas del select son las 4 de
   prueba (Linea 1..4).
+
+- Reimpresiones Corrugados: validado en navegador el 30/10/2026. La API
+  no devuelve tickets de Corrugado en este ambiente (GetTickets2
+  responde "No se encuentran tickets en este momento"), asi que la
+  tabla queda vacia. El filtro en el navegador se probo inyectando
+  tickets en ticketsCache (folio, turno y rango de fechas). El modal se
+  probo con un id inexistente para revisar el estado de error; no se
+  imprimio nada.
 
 - Entorno de ejecucion (30/10/2026):
     Portal: https://localhost:44390  (IIS Express, sitio PTM)
