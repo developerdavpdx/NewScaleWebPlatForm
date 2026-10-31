@@ -1,104 +1,205 @@
-﻿
-@{
-    ViewBag.Title = "Index";
+﻿@{
+    ViewBag.Title = "Pesaje de Producto Terminado";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<head>
-    <link href="~/Styles/PesajePt/PesajePtStyles.css" rel="stylesheet" />
-</head>
+<link href="~/Styles/PesajePt/PesajePtStyles.css?v=@System.IO.File.GetLastWriteTime(Server.MapPath("~/Styles/PesajePt/PesajePtStyles.css")).Ticks" rel="stylesheet" />
+<link href="~/Styles/Modales.css" rel="stylesheet" />
 
-<input type="hidden" value="@ViewBag.txttemplate" id="ivb">
-<div class="buttonSection" id="buttonSection">
+<div class="ppt-page">
 
-</div>
+    <input type="hidden" value="@ViewBag.txttemplate" id="ivb">
 
-<button id="boton-convertir" hidden></button>
-<div class="ticketDiv" id="ticketPDF" style="width: 270px; max-width: 270px; margin: auto; padding: 10px" hidden>
+    <div class="ppt-header">
+        <div>
+            <h2 class="ppt-title">Pesaje de producto terminado</h2>
+            <p class="ppt-subtitle">Escanea el código del atado para registrar el peso en la línea correspondiente.</p>
+        </div>
+        <div class="ppt-tools">
+            <span class="ppt-pill">
+                <i class="fa fa-clock" aria-hidden="true"></i>
+                Turno <b id="pptTurno">--</b>
+            </span>
+            <span class="ppt-pill">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <b id="pptFecha">--</b>
+            </span>
+        </div>
+    </div>
 
-</div>
+    @* ================= LINEAS ================= *@
+    <section class="ppt-card">
+        <div class="ppt-card-header">
+            <i class="fa fa-th" aria-hidden="true"></i>
+            <h5>Líneas de producción</h5>
+            <span class="ppt-pill ppt-pill-soft">
+                <i class="fa fa-list" aria-hidden="true"></i>
+                <b id="pptLineasCount">0</b> líneas
+            </span>
+        </div>
 
+        <div class="buttonSection" id="buttonSection">
+            <!-- Aquí se pintan las líneas -->
+        </div>
 
-<div class="modal fade" id="TicketModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <div class="modal-header" id="headerModalFlejes" style="color: white; background-color: #595959; font-size: 20px; height: 40px; display: flex; align-items: center; border-top-left-radius: 4px;">
-                @*<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>*@
-                <h4 class="modal-title" id="myModalLabel">Vista previa del ticket</h4>
-            </div>
-            <div class="modal-body" id="modal-ticket-body">
+        <div class="ppt-empty is-hidden" id="pptSinLineas">
+            <i class="fa fa-info-circle" aria-hidden="true"></i>
+            <span>No hay líneas asignadas para esta planta.</span>
+        </div>
+    </section>
 
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-info" onclick="Imprimir()">Confirmar</button>
+    @* ================= CONTENEDORES OCULTOS DEL TICKET ================= *@
+    <button id="boton-convertir" hidden></button>
+    <div class="ticketDiv" id="ticketPDF" hidden></div>
+
+    @* ================= MODAL VISTA PREVIA DEL TICKET ================= *@
+    <div class="modal fade ppt-modal" id="TicketModal" tabindex="-1" role="dialog" aria-labelledby="ticketPreviewLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content">
+
+                <div class="modal-header-custom">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="modal-icon-wrap">
+                            <i class="fa fa-ticket" aria-hidden="true"></i>
+                        </div>
+                        <div>
+                            <div class="modal-title-custom" id="ticketPreviewLabel">Vista previa del ticket</div>
+                            <div class="modal-subtitle-custom">Revisa el ticket antes de imprimirlo</div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close-custom cerrarModal" data-dismiss="modal" aria-label="Cerrar">
+                        <i class="fa fa-times" aria-hidden="true"></i>
+                    </button>
+                </div>
+
+                <div class="modal-body-custom ppt-preview-body" id="modal-ticket-body">
+                    <!-- Aquí se muestra la vista previa -->
+                </div>
+
+                <div class="modal-footer-custom">
+                    <button type="button" class="btn-modal-cancelar cerrarModal" data-dismiss="modal">
+                        <i class="fa fa-times" aria-hidden="true"></i>
+                        Cerrar
+                    </button>
+                    <button type="button" class="btn-modal-guardar" onclick="Imprimir()">
+                        <i class="fa fa-print" aria-hidden="true"></i>
+                        Confirmar
+                    </button>
+                </div>
             </div>
         </div>
     </div>
-</div>
 
-<div class="modal fade" id="EscaneoSKU" tabindex="-1" role="dialog" aria-labelledby="scanSKU">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <div class="modal-header" id="headerModalFlejes" style="color: white; background-color: #595959; font-size: 20px; height: 40px; display: flex; align-items: center; border-top-left-radius: 4px;">
-                @*<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>*@
-                <h4 class="modal-title" id="myModalLabel">Escanear Código del Item</h4>
-            </div>
-            <div class="modal-body">
-                <div class="row">
-                    <div class="col-12">
-                        <label style="font-size: 1.5rem">Código del Item</label>
-                        <input class="form-control" id="skuScan" required />
+    @* ================= MODAL ESCANEAR ITEM ================= *@
+    <div class="modal fade ppt-modal" id="EscaneoSKU" tabindex="-1" role="dialog" aria-labelledby="scanSKU" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+
+                <div class="modal-header-custom">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="modal-icon-wrap">
+                            <i class="fa fa-barcode" aria-hidden="true"></i>
+                        </div>
+                        <div>
+                            <div class="modal-title-custom" id="scanSKU">Escanear código del item</div>
+                            <div class="modal-subtitle-custom">Verifica que el código corresponda a la línea</div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close-custom cerrarModal" data-dismiss="modal" aria-label="Cerrar">
+                        <i class="fa fa-times" aria-hidden="true"></i>
+                    </button>
+                </div>
+
+                <div class="modal-body-custom">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label-custom" for="skuScan">Código del item</label>
+                            <input class="form-control-custom" id="skuScan" required />
+                        </div>
                     </div>
                 </div>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-info" id="cerrarScan" data-dismiss="modal" style="display: none"></button>
-                <button class="btn btn-info" id="abrirModalFine" data-toggle="modal" data-target="#TicketModal" style="display: none"></button>
-                <button class="btn btn-info" id="errorLimites" data-toggle="modal" data-target="#exampleModal" style="display: none"></button>
-                <button class="btn btn-info" id="errorSobrePeso" data-toggle="modal" data-target="#sobrePeso" style="display: none"></button>
-                <button class="btn btn-info" onclick="ValidarSkuLinea()">Confirmar</button>
-            </div>
-        </div>
-    </div>
-</div>
 
-<div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" style=" padding-top: 60px;">
-    <div class="modal-dialog modal-confirm" role="document">
-        <div class="modal-content">
-            <div class="modal-header" style="border-bottom:none;">
-                <div class="icon-box">
-                    <i class="fa fa-exclamation" aria-hidden="true" style="font-size: 58px; position: relative; top: 3px;"></i>
+                <div class="modal-footer-custom">
+                    <!-- Botones ocultos que usa el JS para abrir/cerrar modales -->
+                    <button class="btn btn-info" id="cerrarScan" data-dismiss="modal" style="display: none"></button>
+                    <button class="btn btn-info" id="abrirModalFine" data-toggle="modal" data-target="#TicketModal" style="display: none"></button>
+                    <button class="btn btn-info" id="errorLimites" data-toggle="modal" data-target="#exampleModal" style="display: none"></button>
+                    <button class="btn btn-info" id="errorSobrePeso" data-toggle="modal" data-target="#sobrePeso" style="display: none"></button>
+
+                    <button type="button" class="btn-modal-cancelar cerrarModal" data-dismiss="modal">
+                        <i class="fa fa-times" aria-hidden="true"></i>
+                        Cerrar
+                    </button>
+                    <button type="button" class="btn-modal-guardar" onclick="ValidarSkuLinea()">
+                        <i class="fa fa-check" aria-hidden="true"></i>
+                        Confirmar
+                    </button>
                 </div>
-                <h4 class="modal-title" id="myModalLabel" style="text-align: center; margin-top: 33px; font-size: 23px; color: #f8b15d; font-weight: bolder;">Alerta de Bajo Peso</h4>
-            </div>
-            <div class="modal-body text-center" style="padding: 1rem !important">
-                @*<h2>El sku <b id="itemCodeSKU"></b> esta fuera de los límites de peso. Favor mandar a verificar con calidad y enviar a molinos</h2>*@
-                <h2>Se está detectando un bajo peso en la línea <b id="lineModal"></b> con el código <b id="itemCodeModal"></b>. Favor de verificar.</h2>
-            </div>
-            <div class="modal-footer" style="border-top:none; display: flex; justify-content: center; width: 100%">
-                <button class="btn" id="CerrarModal" data-dismiss="modal" style="width: 45%">Cerrar</button>
             </div>
         </div>
     </div>
-</div>
 
-<div class="modal fade" id="sobrePeso" tabindex="-1" role="dialog" aria-labelledby="sobrePesoModalLabel" aria-hidden="true" style=" padding-top: 60px;">
-    <div class="modal-dialog modal-confirm" role="document">
-        <div class="modal-content">
-            <div class="modal-header" style="border-bottom:none;">
-                <div class="icon-box" style="background-color: #d73a3a">
-                    <i class="fa fa-exclamation" aria-hidden="true" style="font-size: 58px; position: relative; top: 3px;"></i>
+    @* ================= MODAL BAJO PESO ================= *@
+    <div class="modal fade ppt-modal" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="bajoPesoLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+
+                <div class="ppt-alert-head ppt-alert-bajo">
+                    <div class="ppt-alert-icon">
+                        <i class="fa fa-exclamation" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <h4 class="modal-title" id="bajoPesoLabel">Alerta de bajo peso</h4>
+                        <span class="ppt-alert-sub">Verifica el peso del atado</span>
+                    </div>
                 </div>
-                <h4 class="modal-title" id="myModalLabel" style="text-align: center; margin-top: 33px; font-size: 23px; color: #d73a3a; font-weight: bolder;">Alerta de Sobrepeso</h4>
+
+                <div class="modal-body-custom text-center">
+                    <h2 class="ppt-alert-text">
+                        Se está detectando un bajo peso en la línea <b id="lineModal"></b> con el código <b id="itemCodeModal"></b>. Favor de verificar.
+                    </h2>
+                </div>
+
+                <div class="modal-footer-custom footModalAlert">
+                    <button type="button" class="btn-modal-cancelar ppt-cerrar" data-dismiss="modal">
+                        <i class="fa fa-times" aria-hidden="true"></i>
+                        Cerrar
+                    </button>
+                </div>
             </div>
-            <div class="modal-body text-center" style="padding: 1rem !important">
-                <h2>Se está detectando un sobrepeso en la línea <b id="lineModalSP"></b> con el código <b id="itemCodeModalSP"></b>. Favor de verificar.</h2>
-            </div>
-            <div class="modal-footer" style="border-top:none; display: flex; justify-content: center; width: 100%">
-                <button class="btn" id="CerrarModal" data-dismiss="modal" style="width: 45%">Cerrar</button>
+        </div>
+    </div>
+
+    @* ================= MODAL SOBREPESO ================= *@
+    <div class="modal fade ppt-modal" id="sobrePeso" tabindex="-1" role="dialog" aria-labelledby="sobrePesoLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+
+                <div class="ppt-alert-head ppt-alert-sobre">
+                    <div class="ppt-alert-icon">
+                        <i class="fa fa-exclamation" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <h4 class="modal-title" id="sobrePesoLabel">Alerta de sobrepeso</h4>
+                        <span class="ppt-alert-sub">Verifica el peso del atado</span>
+                    </div>
+                </div>
+
+                <div class="modal-body-custom text-center">
+                    <h2 class="ppt-alert-text">
+                        Se está detectando un sobrepeso en la línea <b id="lineModalSP"></b> con el código <b id="itemCodeModalSP"></b>. Favor de verificar.
+                    </h2>
+                </div>
+
+                <div class="modal-footer-custom footModalAlert">
+                    <button type="button" class="btn-modal-cancelar ppt-cerrar" data-dismiss="modal">
+                        <i class="fa fa-times" aria-hidden="true"></i>
+                        Cerrar
+                    </button>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
-<script src="~/Scripts/PesajePtJS/PesajePtScripts.js"></script>
+<script src="~/Scripts/PesajePtJS/PesajePtScripts.js?v=@System.IO.File.GetLastWriteTime(Server.MapPath("~/Scripts/PesajePtJS/PesajePtScripts.js")).Ticks"></script>

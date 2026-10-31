@@ -1,82 +1,347 @@
-﻿.buttonSection .btn-info {
-    width: 49%;
-    padding: 3%;
-    margin-bottom: 5px;
-    height: 13rem;
+﻿/* ══════════════════════════════════════════════════════════════
+   Pesaje PT (PesajePt / Index)
+   Todo el bloque está scopeado bajo .ppt-page y .ppt-modal para no
+   filtrar reglas al resto de las vistas.
+   ══════════════════════════════════════════════════════════════ */
+
+/* El layout usa Bootstrap 4 JS con CSS 5, que no define .modal-open */
+body.modal-open {
+    overflow: hidden;
 }
 
-    .buttonSection .btn-info:nth-child(2n+1) {
-        margin-right: 0.5%;
+.ppt-page {
+    --ppt-primary: #0058A1;
+    --ppt-primary-dark: #004a8a;
+    --ppt-primary-soft: #eef4fb;
+    --ppt-border: #dbe3ec;
+    --ppt-border-soft: #edf0f3;
+    --ppt-text: #343a40;
+    --ppt-muted: #6b7a8c;
+    --ppt-radius: 12px;
+    --ppt-green: #1b7a3d;
+
+    padding: 1.5rem 1.5rem 2rem;
+    font-family: 'Nunito', sans-serif;
+    color: var(--ppt-text);
+}
+
+/* ── Encabezado ─────────────────────────────────────────────── */
+.ppt-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .85rem;
+    margin-bottom: 1.25rem;
+}
+
+.ppt-title {
+    margin: 0;
+    padding-left: .85rem;
+    border-left: 5px solid var(--ppt-primary);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--ppt-primary);
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    line-height: 1.2;
+}
+
+.ppt-subtitle {
+    margin: .35rem 0 0 .95rem;
+    font-size: .85rem;
+    color: var(--ppt-muted);
+}
+
+.ppt-tools {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    flex-wrap: wrap;
+    margin-left: auto;
+}
+
+.ppt-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    height: 38px;
+    padding: 0 .9rem;
+    border-radius: 999px;
+    background-color: var(--ppt-primary-soft);
+    color: var(--ppt-primary);
+    font-size: .82rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+    .ppt-pill i {
+        font-size: .8rem;
+        opacity: .85;
     }
 
-#btn-item {
-    font-size: 20px
-}
-
-td,
-th,
-tr,
-table {
-    border-top: 1px solid black;
-    border-collapse: collapse;
-}
-
-    td.columna1,
-    th.columna1 {
-        width: 75px;
-        max-width: 75px;
+    .ppt-pill b {
+        font-size: .95rem;
     }
 
-    td.columna2,
-    th.columna2 {
-        width: 75px;
-        max-width: 75px;
-        word-break: break-all;
+    .ppt-pill-soft {
+        margin-left: auto;
+        height: 30px;
+        padding: 0 .75rem;
+        background-color: #fff;
+        border: 1px solid var(--ppt-border);
+        font-size: .78rem;
     }
 
-.centrado {
-    text-align: center;
-    align-content: center;
+/* ── Tarjeta ────────────────────────────────────────────────── */
+.ppt-card {
+    background: #fff;
+    border-radius: var(--ppt-radius);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .08);
+    overflow: hidden;
+    margin-bottom: 1.25rem;
 }
 
-.ticket {
-    width: 155px;
-    max-width: 155px;
+.ppt-card-header {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .85rem 1.5rem;
+    background-color: var(--ppt-primary-soft);
+    border-bottom: 1px solid var(--ppt-border);
+}
+
+    .ppt-card-header i {
+        color: var(--ppt-primary);
+        font-size: .95rem;
+    }
+
+    .ppt-card-header h5 {
+        margin: 0;
+        font-size: .85rem;
+        font-weight: 700;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+        color: var(--ppt-primary);
+        white-space: nowrap;
+    }
+
+/* ── Lineas ─────────────────────────────────────────────────── */
+.ppt-page #buttonSection {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: .9rem;
+    padding: 1.25rem 1.5rem;
+}
+
+    .ppt-page #buttonSection:empty {
+        padding: 0;
+    }
+
+    .ppt-page #buttonSection .ppt-item {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: .45rem;
+        width: 100%;
+        height: auto;
+        padding: .85rem 1rem;
+        border-radius: 10px;
+        border: 1px solid var(--ppt-border);
+        background-color: #fff;
+        font-family: inherit;
+        font-size: .9rem;
+        text-align: left;
+        white-space: normal;
+        opacity: 1;
+    }
+
+.ppt-item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+}
+
+    .ppt-item-top b {
+        font-size: .95rem;
+        font-weight: 800;
+    }
+
+.ppt-estado {
+    display: inline-block;
+    padding: .1rem .55rem;
+    border-radius: 999px;
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+}
+
+.ppt-code {
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+    word-break: break-word;
+}
+
+/* Linea libre (btn-info) */
+.ppt-page .buttonSection .btn-info {
+    background-color: var(--ppt-primary-soft) !important;
+    border-color: #b9d4ef !important;
+    color: var(--ppt-primary) !important;
+}
+
+    .ppt-page .buttonSection .btn-info .ppt-estado {
+        background-color: #d8e6f6;
+        color: var(--ppt-primary);
+    }
+
+/* Linea asignada (btnAsignada) */
+.ppt-page .btnAsignada {
+    background-color: #f4f6f8 !important;
+    border-color: #d8dee5 !important;
+    color: #5c6670 !important;
+}
+
+    .ppt-page .btnAsignada .ppt-estado {
+        background-color: #e3e7eb;
+        color: #5c6670;
+    }
+
+/* ── Estado vacio ───────────────────────────────────────────── */
+.ppt-empty {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    margin: 0 1.5rem 1.5rem;
+    padding: .8rem 1rem;
+    border-radius: 10px;
+    border: 1px solid #d9e2ec;
+    background-color: #f7fafd;
+    color: var(--ppt-muted);
+    font-size: .86rem;
+}
+
+    .ppt-empty.is-hidden {
+        display: none;
+    }
+
+/* ── Contenedor del ticket (se captura con html2canvas) ─────── */
+.ppt-page #ticketPDF {
+    background: #fff;
+    width: 270px;
+    max-width: 270px;
     margin: auto;
+    padding: 10px;
 }
 
-#PtmTicket {
-    max-width: inherit;
-    width: inherit;
+/* ── Modales ────────────────────────────────────────────────── */
+.ppt-modal {
+    font-family: 'Nunito', sans-serif;
 }
 
-.btnAsignada {
-    margin-right: 0.5%;
-    width: 49%;
-    padding: 3%;
-    margin-bottom: 5px;
-    background-color: #80808099;
-    color: white;
-}
-
-    .btnAsignada:hover {
-        background-color: #808080c4;
-        color: white;
+    .ppt-modal .modal-content {
+        border: none;
     }
 
-.modal-confirm .icon-box {
+.ppt-modal .ppt-preview-body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 220px;
+    padding: 1.5rem !important;
+    background-color: #f7fafd;
+}
+
+    .ppt-modal .ppt-preview-body img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 6px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, .14);
+        background: #fff;
+    }
+
+/* Cabecera de las alertas de peso */
+.ppt-modal .ppt-alert-head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem 1.75rem;
     color: #fff;
-    position: absolute;
-    margin: 0 auto;
-    left: 0;
-    right: 0;
-    top: -53px;
-    width: 95px;
-    height: 95px;
+}
+
+.ppt-modal .ppt-alert-bajo {
+    background: linear-gradient(135deg, #b26a00 0%, #e0a03a 100%);
+}
+
+.ppt-modal .ppt-alert-sobre {
+    background: linear-gradient(135deg, #ad0b00 0%, #e05252 100%);
+}
+
+.ppt-modal .ppt-alert-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
     border-radius: 50%;
-    z-index: 9;
-    background: #f8b15d;
-    padding: 15px;
-    text-align: center;
-    box-shadow: 0px 2px 2px rgba(0, 0, 0, 0.1);
+    background: rgba(255, 255, 255, .18);
+    border: 2px solid rgba(255, 255, 255, .3);
+    flex-shrink: 0;
+}
+
+    .ppt-modal .ppt-alert-icon i,
+    .ppt-modal .ppt-alert-icon svg {
+        font-size: 1.6rem;
+        color: #fff;
+    }
+
+.ppt-modal .ppt-alert-head .modal-title {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #fff !important;
+}
+
+.ppt-modal .ppt-alert-sub {
+    font-size: .78rem;
+    color: rgba(255, 255, 255, .8);
+}
+
+.ppt-modal .ppt-alert-text {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.7;
+    color: var(--ppt-text);
+}
+
+    .ppt-modal .ppt-alert-text b {
+        color: var(--ppt-primary);
+    }
+
+.ppt-modal .footModalAlert {
+    justify-content: center;
+}
+
+.ppt-modal .ppt-cerrar {
+    min-width: 180px;
+    justify-content: center;
+}
+
+/* ── Responsive ─────────────────────────────────────────────── */
+@media (max-width: 767px) {
+    .ppt-page {
+        padding: 1rem;
+    }
+
+    .ppt-tools {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .ppt-card-header {
+        flex-wrap: wrap;
+    }
 }

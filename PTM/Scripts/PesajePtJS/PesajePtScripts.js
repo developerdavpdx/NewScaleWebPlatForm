@@ -14,28 +14,77 @@ let elementoAConvertir = document.getElementById("ticketPDF")
 let txttickettemplate2
 
 $(document).ready(() => {
-    let obj = JSON.parse($("#ivb").val());
-    txttickettemplate2 = obj.response;
-    //txttickettemplate = obj.response;
-    fetch("/PesajePt/GetNumberOfLinies").then((response) => {
+    actualizarPillsPpt()
+
+    let obj = null
+    try {
+        obj = JSON.parse($("#ivb").val())
+    } catch (e) {
+        obj = null
+    }
+    txttickettemplate2 = (obj && obj.response) ? obj.response : "";
+
+    //el controlador espera POST con la planta (antes se llamaba con GET y respondia 404)
+    const plantaPpt = localStorage.planta == '335' ? '2' : '1';
+
+    fetch("/PesajePt/GetNumberOfLinies", {
+        method: "POST",
+        headers: {
+            'Content-Type': 'application/json;charset=utf-8'
+        },
+        body: JSON.stringify({ planta: plantaPpt })
+    }).then((response) => {
         return response.ok ? response.json() : Promise.reject(response)
     }).then((jsonData) => {
-        console.log(jsonData)
         if (jsonData.status == 200) {
             let numLineas = JSON.parse(jsonData.data)
-            console.log(numLineas)
-            for (x = 0; x < numLineas.response.length; x++) {
-                let claseBtn;
-                let item
-                numLineas.response[x].asignado ? claseBtn = "btnAsignada" : claseBtn = "btn-info"
-                numLineas.response[x].itemCodeLinea ? item = `${numLineas.response[x].itemCodeLinea}` : item = ''
+            const lineas = (numLineas && numLineas.response) ? numLineas.response : []
+
+            $("#buttonSection").empty()
+
+            for (let x = 0; x < lineas.length; x++) {
+                const asignada = !!lineas[x].asignado
+                const claseBtn = asignada ? "btnAsignada" : "btn-info"
+                const item = lineas[x].itemCodeLinea ? lineas[x].itemCodeLinea : ""
+                const numLinea = lineas[x].numLinea || (x + 1)
+
                 $("#buttonSection").append(`
-                        <button class="btn ${claseBtn}" id="btn-item" data-linea-id="${x + 1}" disabled>Línea ${x + 1} <br /> ${item}</button>
+                        <button type="button" class="btn ${claseBtn} ppt-item" data-linea-id="${numLinea}" disabled>
+                            <span class="ppt-item-top">
+                                <b>Línea ${numLinea}</b>
+                                <span class="ppt-estado">${asignada ? "Asignada" : "Libre"}</span>
+                            </span>
+                            <span class="ppt-code">${item}</span>
+                        </button>
                     `)
             }
+
+            //contador y estado vacio
+            $("#pptLineasCount").text(lineas.length)
+            $("#pptSinLineas").toggleClass("is-hidden", lineas.length > 0)
         }
+    }).catch((error) => {
+        console.error("Error en GetNumberOfLinies:", error)
+        iziToast.error({
+            position: "topRight",
+            title: `NO SE OBTUVIERON LAS LÍNEAS`,
+            message: `<p>Motivo: ${error}</p>`,
+        })
+        $("#pptSinLineas").removeClass("is-hidden")
     })
 })
+
+//pinta turno y fecha en el encabezado
+function actualizarPillsPpt() {
+    const ahora = new Date()
+    const fecha = String(ahora.getDate()).padStart(2, '0') + '/' +
+        String(ahora.getMonth() + 1).padStart(2, '0') + '/' + ahora.getFullYear()
+
+    const pillTurno = document.getElementById('pptTurno')
+    const pillFecha = document.getElementById('pptFecha')
+    if (pillTurno) { pillTurno.textContent = turno }
+    if (pillFecha) { pillFecha.textContent = fecha }
+}
 
 document.addEventListener("keypress", function (e) {
     ObtenerInfoCodigo(e)
