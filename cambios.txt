@@ -556,6 +556,24 @@ Reglas:
     Se limpio/redujo (antes 12,000+ lineas). Sigue forzando
     .nav-link { color: #fff !important }, por lo que los tabs requieren
     overrides con !important en cada vista.
+    Tambien define el boton .btn-menu-toggle y los estados
+    body.menu-oculto (escritorio) / body.menu-abierto (pantallas chicas)
+    para ocultar y mostrar el menu lateral (ver seccion 6).
+
+- Menu lateral (ocultar / mostrar)
+    - Boton #btnToggleMenu en el topbar (icono fa-bars), visible en
+      cualquier tamano. Tambien responde el #sidebarToggle que vive
+      dentro del menu (solo se ve en pantallas chicas).
+    - Escritorio: al ocultar, el menu se desliza a la izquierda
+      (transform) y #content-wrapper pasa a margin-left: 0, asi que la
+      vista ocupa todo el ancho. El estado se guarda en localStorage
+      ("menuOculto") y se aplica antes de pintar (script inline en el
+      body) para que no parpadee.
+    - Pantallas chicas (<= 991px): el contenido ocupa todo el ancho y el
+      menu se abre encima con fondo oscuro (.sidebar-overlay). Se cierra
+      al tocar el fondo o al navegar.
+    - Al alternar se dispara un resize para que Highcharts reajuste las
+      graficas.
 
 - PTM/Styles/Flje.css
     NO se edita. Sus reglas globales de thead/th/td se neutralizan
@@ -1281,6 +1299,18 @@ Reglas:
     avisaba nada y el for usaba una x global. Corregido con
     pintarTickets(), toast de error y let.
 
+- Menu lateral / boton para ocultarlo:
+    El layout ya tenia un #sidebarToggle y la clase .sidebar-hidden,
+    pero el boton solo se mostraba en pantallas <= 768px, no tenia
+    handler en escritorio y el contenido conservaba margin-left: 19.5rem
+    (al ocultar el menu quedaba un hueco). Ahora:
+      - boton en el topbar (#btnToggleMenu) siempre visible;
+      - body.menu-oculto desliza el menu y pone margin-left: 0;
+      - en <= 991px el menu se abre encima con overlay;
+      - el estado se guarda en localStorage y se aplica antes de pintar.
+    Se reemplazo la logica de .sidebar-hidden (que usaba display:none y
+    no ajustaba el contenido) por clases en el body.
+
 
 
 7. PENDIENTES / SIGUIENTES VISTAS
@@ -1367,6 +1397,7 @@ Notas:
     b730caf  feat(ui): redisenar Pesaje PT de Corrugados (Operador)
     5bcbe79  feat(ui): redisenar Envio Scrap de Corrugados (Operador)
     b10b81b  feat(ui): redisenar Reimpresiones de Corrugados (Operador)
+    8bdb57d  feat(ui): boton para ocultar y mostrar el menu lateral
     y los commits de documentacion posteriores.
 - PUSH PENDIENTE: Git Credential Manager pide reautenticacion (la
   credencial caduco el 30/10/2026). Ejecutar `git push` y completar el
@@ -1616,6 +1647,16 @@ Abrir con IIS Express en https://localhost:44390 y revisar:
     - El botón Confirmar del modal avisa que la impresión directa está
       deshabilitada (Imprimir sigue comentado en el JS).
     - Sin scroll horizontal y sin errores en consola.
+
+  Menu lateral (aplica a todo el portal)
+    - El botón de hamburguesa del topbar (a la izquierda, junto a la
+      campana) oculta el menú: la vista pasa a ocupar todo el ancho.
+    - Volver a pulsarlo lo muestra. El estado se recuerda entre páginas
+      y sesiones del navegador (localStorage "menuOculto"), así que al
+      recargar no hay parpadeo.
+    - En pantallas angostas el menú se abre encima del contenido con un
+      fondo oscuro; se cierra al tocar el fondo o al elegir una opción.
+    - Al ocultarlo, las gráficas de Highcharts se reajustan solas.
 
   Datos Maestros          /DatosMaestros/Index
     - Carga sola. Revisar que la tabla use header claro y que
@@ -2017,6 +2058,13 @@ Abrir con IIS Express en https://localhost:44390 y revisar:
   tickets en ticketsCache (folio, turno y rango de fechas). El modal se
   probo con un id inexistente para revisar el estado de error; no se
   imprimio nada.
+
+- Menu lateral: validado el 30/10/2026 con una pagina de prueba local
+  (el sitio estaba detenido). Con 1022px de ancho: al ocultar, el
+  contenido paso de 695px a 1007px, margin-left de 312px a 0 y el menu
+  se traslado fuera de pantalla; el estado se guardo en localStorage y
+  al recargar arranco oculto sin parpadeo. Falta la revision visual
+  dentro del portal cuando este levantado IIS Express.
 
 - Entorno de ejecucion (30/10/2026):
     Portal: https://localhost:44390  (IIS Express, sitio PTM)
