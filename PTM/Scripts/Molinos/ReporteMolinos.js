@@ -1,4 +1,4 @@
-﻿
+
 const loader = document.getElementById('loaderDiv')
 let planta;
 let turno;
@@ -15,6 +15,42 @@ let day = String(FechaActual.getDate()).padStart(2, '0');
 let FechaInicioFiltro = `${year}-${month}-${day}`;
 let FechaFinFiltro = `${year}-${month}-${day}`;
 let Histori; //usaremos el mismo procedure para filtrar los historiales y el concentrado, con esta variable indicamos si sera el historial o el concenctrado
+
+//escapamos el texto que venga del api antes de pintarlo en la tabla
+function rmEsc(valor) {
+    if (valor === null || valor === undefined) {
+        return "";
+    }
+    return String(valor).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+}
+
+//la api devuelve la fecha como ISO; la mostramos como dd/mm/aaaa HH:mm
+function rmFechaHora(valor) {
+    if (!valor) {
+        return "";
+    }
+    const texto = String(valor).replace("T", " ");
+    const partes = texto.split(" ");
+    const fecha = (partes[0] || "").split("-");
+    const hora = (partes[1] || "").slice(0, 5);
+    if (fecha.length !== 3) {
+        return texto.slice(0, 19);
+    }
+    const fechaFormateada = fecha[2] + "/" + fecha[1] + "/" + fecha[0];
+    return hora ? fechaFormateada + " " + hora : fechaFormateada;
+}
+
+//pintamos una fecha dd/mm/aaaa en los pills del encabezado
+function rmFechaCorta(valor) {
+    if (!valor) {
+        return "--";
+    }
+    const partes = String(valor).split("-");
+    return partes.length === 3 ? partes[2] + "/" + partes[1] + "/" + partes[0] : valor;
+}
+
 
 $(function () {
 
@@ -75,28 +111,36 @@ $(function () {
             return response.ok ? response.json() : Promise.reject(response)
         })
             .then((jsonData) => {
+                //el controlador devuelve {status, data}: si el api fallo, data trae el texto del error
+                if (jsonData.status != 200) {
+                    throw new Error(typeof jsonData.data === "string" ? jsonData.data : "HTTP " + jsonData.status);
+                }
                 // revisamos que los datos devueltos sean válidos
                 //console.log(jsonData);
                 let DataJson = JSON.parse(jsonData.data)
-                datosReporteMolinos = DataJson.datosMolinosReporte
+                datosReporteMolinos = (DataJson && DataJson.datosMolinosReporte) ? DataJson.datosMolinosReporte : []
 
                 //Dibujamos la tabla de Concentrado
                 if (Histori == 0) {
                     
                     for (x = 0; x < datosReporteMolinos.length; x++) {
 
-                        //Calculamos las horas programadas menos las horas de paro
-                        var HorasReales = datosReporteMolinos[x].horasProgramadas - datosReporteMolinos[x].horasParo;
+                        //Calculamos las horas programadas menos las horas de paro (evitamos NaN si falta un dato)
+                        const horasProgramadas = datosReporteMolinos[x].horasProgramadas;
+                        const horasParo = datosReporteMolinos[x].horasParo;
+                        const HorasReales = (horasProgramadas == null || horasParo == null)
+                            ? ""
+                            : (Number(horasProgramadas) - Number(horasParo));
 
                         rowsTablaConcentrado.push([
                             datosReporteMolinos[x].molino,
-                            datosReporteMolinos[x].nombreMolino,
+                            rmEsc(datosReporteMolinos[x].nombreMolino),
                             datosReporteMolinos[x].objetivoDeProduccion,
-                            datosReporteMolinos[x].codigo,
-                            datosReporteMolinos[x].descripcion,
+                            rmEsc(datosReporteMolinos[x].codigo),
+                            rmEsc(datosReporteMolinos[x].descripcion),
                             datosReporteMolinos[x].pesoTotal,
-                            datosReporteMolinos[x].horasProgramadas,
-                            datosReporteMolinos[x].horasParo,
+                            horasProgramadas,
+                            horasParo,
                             HorasReales,
                         ])
                     }
@@ -108,15 +152,6 @@ $(function () {
                     }
                     //limpiamos los rows para que esten listos para la siguiente consulta
                     rowsTablaConcentrado = [];
-
-                    //Si no existen registros mostramos el mensaje
-                    if (datosReporteMolinos.length == 0) {
-                        iziToast.info({
-                            position: "topRight",
-                            title: `NO SE ENCONTRARON DATOS DE TABLA PRINCIPAL`,
-                            message: `<p>No existen registros con los filtros seleccionados</p>`,
-                        });
-                    }
                 }
 
                 //Dibujamos la tabla de Historial
@@ -130,38 +165,38 @@ $(function () {
                         if (datosReporteMolinos[x].registroActivo == 0) {
                             //si la fila esta desactivada creamos el boton de comentarios con la clase IconComentDesactivado, para abrir un modal diferente (el de comentarios del porque se desactivo el registro)
                             // Creamos el ícono/botón de comentarios con el comentario del porque se desactivo
-                            IconComentarios = `<i class="bi bi-chat-text-fill IconComentDesactivado"
-                            folioValueDelete = "${datosReporteMolinos[x].folio}"
-                            comentarioEdicionFilaDesactivada = "${datosReporteMolinos[x].comentariosEdiciones}"></i>`;
+                            IconComentarios = `<span class="rm-action-muted" title="Registro desactivado"><i class="fa fa-comment IconComentDesactivado"
+                            folioValueDelete="${rmEsc(datosReporteMolinos[x].folio)}"
+                            comentarioEdicionFilaDesactivada="${rmEsc(datosReporteMolinos[x].comentariosEdiciones)}" aria-hidden="true"></i></span>`;
 
                             //creamos el icono/boton "trash" simple para incertarlo
-                            IconDelete = `<i class="bi bi-trash"></i>`;
+                            IconDelete = `<span class="rm-action-muted" title="Sin acciones"><i class="fa fa-trash" aria-hidden="true"></i></span>`;
                         } else {
                             //si la fila no esta desactivada
                             // Creamos el ícono/botón  con los comentarios y valores de cada registro (lo usaremos abrir el modal de coment)
-                            IconComentarios = `<i class="bi bi-chat-text-fill IconComent" folioValue = "${datosReporteMolinos[x].folio}"
-                            motivosParoProduccion = "${datosReporteMolinos[x].motivosParo}"
-                            comentarioEdicion = "${datosReporteMolinos[x].comentariosEdiciones}"
-                            comentariosProduccion = "${datosReporteMolinos[x].comentariosParo}"
-                            PesoProduccion = "${datosReporteMolinos[x].pesoTotal}"
-                            horasPAroRegistro = "${datosReporteMolinos[x].horasParo}"></i>`;
+                            IconComentarios = `<span class="rm-action" title="Comentarios y edición"><i class="fa fa-comment IconComent" folioValue="${rmEsc(datosReporteMolinos[x].folio)}"
+                            motivosParoProduccion="${rmEsc(datosReporteMolinos[x].motivosParo)}"
+                            comentarioEdicion="${rmEsc(datosReporteMolinos[x].comentariosEdiciones)}"
+                            comentariosProduccion="${rmEsc(datosReporteMolinos[x].comentariosParo)}"
+                            PesoProduccion="${rmEsc(datosReporteMolinos[x].pesoTotal)}"
+                            horasPAroRegistro="${rmEsc(datosReporteMolinos[x].horasParo)}" aria-hidden="true"></i></span>`;
 
                             //creamos el icono/boton "trash" para borrar los registros
-                            IconDelete = `<i class="bi bi-trash Icontrash" folioTrash = "${datosReporteMolinos[x].folio}"></i>`;
+                            IconDelete = `<span class="rm-action rm-action-danger" title="Eliminar registro"><i class="fa fa-trash Icontrash" folioTrash="${rmEsc(datosReporteMolinos[x].folio)}" aria-hidden="true"></i></span>`;
 
                         }
 
-                        //cambiamos la fecha al formato correcto
-                        var fechaFormato = datosReporteMolinos[x].fechaPesaje.replace('T', '    ').slice(0, 19) + 'Hrs';
+                        //cambiamos la fecha al formato correcto (dd/mm/aaaa HH:mm)
+                        var fechaFormato = rmFechaHora(datosReporteMolinos[x].fechaPesaje);
 
                         rowsTablaHistori.push([
                             datosReporteMolinos[x].molino,
-                            datosReporteMolinos[x].nombreMolino,
+                            rmEsc(datosReporteMolinos[x].nombreMolino),
                             fechaFormato,
-                            datosReporteMolinos[x].operador,
+                            rmEsc(datosReporteMolinos[x].operador),
                             datosReporteMolinos[x].objetivoDeProduccion,
-                            datosReporteMolinos[x].codigo,
-                            datosReporteMolinos[x].descripcion,
+                            rmEsc(datosReporteMolinos[x].codigo),
+                            rmEsc(datosReporteMolinos[x].descripcion),
                             datosReporteMolinos[x].pesoTotal,
                             datosReporteMolinos[x].horasProgramadas,
                             datosReporteMolinos[x].horasParo,
@@ -191,15 +226,6 @@ $(function () {
 
                     //limpiamos los rows para que esten listos para la siguiente consulta
                     rowsTablaHistori = [];
-
-                    //Si no existen registros mostramos el mensaje
-                    if (datosReporteMolinos.length == 0) {
-                        iziToast.info({
-                            position: "topRight",
-                            title: `NO SE ENCONTRARON DATOS DE HISTORIAL`,
-                            message: `<p>No existen registros con los filtros seleccionados</p>`,
-                        });
-                    }
                 }
 
                 loader.style.display = "none";
@@ -313,9 +339,11 @@ $(function () {
     };
     function recargarPagina() {
         //Limpiamos las tablas para asegurarnos de que no tenga registros pasados
-        tableReporteMolinoConcentrado.clear().draw
-        tableReporteMolinoistori.clear().draw
+        tableReporteMolinoConcentrado.clear().draw();
+        tableReporteMolinoistori.clear().draw();
         //limpiamos los rows para asegurar que no haya datos pasados
+        rowsTablaConcentrado = [];
+        rowsTablaHistori = [];
 
         $('.modal').modal('hide'); //cerramos cualquier modal abierto
         //recargamos la pagina de histori para traer los datos actualizados
@@ -326,14 +354,39 @@ $(function () {
         ObtenerDatosReporteMolinos(planta, FechaInicioSearchConcentrado, FechaFinSearchConcentrado, turnoConcentrado, Histori)
     }
     function ConfigureTables() {
+        const idiomaTablas = {
+            search: "Buscar:",
+            lengthMenu: "Mostrar _MENU_ registros",
+            info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+            infoEmpty: "Sin registros",
+            infoFiltered: "(filtrado de _MAX_ registros)",
+            zeroRecords: "No se encontraron registros con los filtros seleccionados",
+            emptyTable: "Sin registros para mostrar",
+            paginate: {
+                first: "Primero",
+                previous: "Anterior",
+                next: "Siguiente",
+                last: "Último"
+            }
+        };
+
         //(Concentrado)
         tableReporteMolinoConcentrado = $("#TablaReportesMolinoConcentrado").DataTable({
             ordering: false,
-            responsive: true,
+            responsive: false,
+            autoWidth: false,
             paging: true,
             searching: true,
             info: false,
             lengthChange: true,
+            language: idiomaTablas,
+            drawCallback: function () {
+                const total = this.api().rows({ search: 'applied' }).count();
+                const contador = document.getElementById('rmCountConcentrado');
+                if (contador) {
+                    contador.textContent = total;
+                }
+            }
         });
         //movemos el search de la tabla Concentrado a la posicion correcta
         const searchBoxConcentrado = $('#TablaReportesMolinoConcentrado_filter');
@@ -353,15 +406,25 @@ $(function () {
         //(Historial)
         tableReporteMolinoistori = $("#TablaReportesMolinoHisotri").DataTable({
             ordering: false,
-            responsive: true,
+            responsive: false,
+            autoWidth: false,
             paging: true,
             searching: true,
             info: false,
             lengthChange: true, //permite seleccionar el numero de entradas
+            language: idiomaTablas,
+            drawCallback: function () {
+                const total = this.api().rows({ search: 'applied' }).count();
+                const contador = document.getElementById('rmCountHistorial');
+                if (contador) {
+                    contador.textContent = total;
+                }
+            },
             //verifica el campo registroActivo para saber si la fila ha sido desactivada, de ser el caso, le agregamos la clase filaDesactivada (para modificar la fila en css y donde se requiera)
             createdRow: function (row, data, dataIndex) {
                 // dataIndex es el índice en datosReporteMolinos
-                if (datosReporteMolinos[dataIndex].registroActivo === 0) {
+                const registro = datosReporteMolinos ? datosReporteMolinos[dataIndex] : null;
+                if (registro && registro.registroActivo === 0) {
                     $(row).addClass("filaDesactivada");
                 }
             },
@@ -516,6 +579,22 @@ $(function () {
     }
 
     //ACTIONS
+    //pinta los pills del encabezado con la fecha y el turno consultados
+    function rmPintarPills(fecha, turnoValor) {
+        const fechaPill = document.getElementById('rmFechaPill');
+        if (fechaPill) {
+            fechaPill.textContent = rmFechaCorta(fecha);
+        }
+        const turnoPill = document.getElementById('rmTurnoPill');
+        if (turnoPill) {
+            turnoPill.textContent = turnoValor == '1' ? '1 (5:45 a 17:44)'
+                : turnoValor == '2' ? '2 (17:45 a 5:44)'
+                    : turnoValor == '3' ? 'Scrap del día'
+                        : 'Todos';
+        }
+    }
+    rmPintarPills(FechaInicioFiltro, turno);
+
     //Btn Search (Concentrado)
     $(document).on("click", "#SearcReporteMolinosConcentrado", function () {
         //obtenemos los datos a enviar
@@ -525,33 +604,36 @@ $(function () {
         Histori = 0 //indicamos que buscamos el Concentrado de informacion en el procedure
 
         //validamos que los campos no esten vacios
-        if (FechaFinFiltro == "") {
+        if (FechaInicioSearchConcentrado == "") {
             iziToast.error({
                 position: "topRight",
                 title: `CAMPOS VACIOS`,
                 message: `<p>Seleccione la fecha de inicio</p>`,
             });
-        } else {
-            //Limpiamos la tabla y los datos de las lineas
-            tableReporteMolinoConcentrado.clear().draw()
-            rowsTablaConcentrado = [];
-
-            //si el turno es 1, 2 0 3, asignamos la fechafin correspondiente, si no hay turno, nos aseguramos de que se seleccionen ambas fechas
-            if (turnoConcentrado == "1" || turnoConcentrado == "2" || turnoConcentrado == "3") {
-                FechaFinSearchConcentrado = FechaInicioSearchConcentrado
-            } else {
-                if (FechaFinSearchConcentrado == "") {
-                    iziToast.error({
-                        position: "topRight",
-                        title: `CAMPOS VACIOS`,
-                        message: `<p>Seleccione la fecha de inicio y fecha fin</p>`,
-                    });
-                    return
-                }
-            }
-            //Es la misma funcion para buscar y en default
-            ObtenerDatosReporteMolinos(planta, FechaInicioSearchConcentrado, FechaFinSearchConcentrado, turnoConcentrado, Histori)
+            return;
         }
+        //si el turno es 1, 2 0 3, asignamos la fechafin correspondiente, si no hay turno, nos aseguramos de que se seleccionen ambas fechas
+        if (turnoConcentrado == "1" || turnoConcentrado == "2" || turnoConcentrado == "3") {
+            FechaFinSearchConcentrado = FechaInicioSearchConcentrado
+        } else {
+            if (FechaFinSearchConcentrado == "") {
+                iziToast.error({
+                    position: "topRight",
+                    title: `CAMPOS VACIOS`,
+                    message: `<p>Seleccione la fecha de inicio y fecha fin</p>`,
+                });
+                return
+            }
+        }
+
+        //Limpiamos la tabla y los datos de las lineas
+        tableReporteMolinoConcentrado.clear().draw()
+        rowsTablaConcentrado = [];
+
+        rmPintarPills(FechaInicioSearchConcentrado, turnoConcentrado);
+
+        //Es la misma funcion para buscar y en default
+        ObtenerDatosReporteMolinos(planta, FechaInicioSearchConcentrado, FechaFinSearchConcentrado, turnoConcentrado, Histori)
     });
     //Btn Search (Historial)
     $(document).on("click", "#SearcReporteMolinosHistori", function () {
@@ -562,44 +644,47 @@ $(function () {
         Histori = 1 //indicamos que buscamos el historial en el procedure
 
         //validamos que los campos no esten vacios
-        if (FechaFinFiltro == "") {
+        if (FechaInicioSearchHistori == "") {
             iziToast.error({
                 position: "topRight",
                 title: `CAMPOS VACIOS`,
                 message: `<p>Seleccione la fecha de inicio</p>`,
             });
-        } else {
-            //Limpiamos la tabla y los datos de las lineas
-            tableReporteMolinoistori.clear().draw()
-            rowsTablaHistori = [];
-
-            //si el turno es 1, 2 o 3, asignamos la fechafin correspondiente, si no hay turno, nos aseguramos de que se seleccionen ambas fechas
-            if (turnSearchHistori == "1" || turnSearchHistori == "2" || turnSearchHistori == "3") {
-                FechaFinSearchHistori = FechaInicioSearchHistori
-            } else {
-                if (FechaFinSearchHistori == "") {
-                    iziToast.error({
-                        position: "topRight",
-                        title: `CAMPOS VACIOS`,
-                        message: `<p>Seleccione la fecha de inicio y fecha fin</p>`,
-                    });
-                    return
-                }
-            }
-            //Es la misma funcion para buscar y en default
-            ObtenerDatosReporteMolinos(planta, FechaInicioSearchHistori, FechaFinSearchHistori, turnSearchHistori, Histori)
+            return;
         }
+        //si el turno es 1, 2 o 3, asignamos la fechafin correspondiente, si no hay turno, nos aseguramos de que se seleccionen ambas fechas
+        if (turnSearchHistori == "1" || turnSearchHistori == "2" || turnSearchHistori == "3") {
+            FechaFinSearchHistori = FechaInicioSearchHistori
+        } else {
+            if (FechaFinSearchHistori == "") {
+                iziToast.error({
+                    position: "topRight",
+                    title: `CAMPOS VACIOS`,
+                    message: `<p>Seleccione la fecha de inicio y fecha fin</p>`,
+                });
+                return
+            }
+        }
+
+        //Limpiamos la tabla y los datos de las lineas
+        tableReporteMolinoistori.clear().draw()
+        rowsTablaHistori = [];
+
+        rmPintarPills(FechaInicioSearchHistori, turnSearchHistori);
+
+        //Es la misma funcion para buscar y en default
+        ObtenerDatosReporteMolinos(planta, FechaInicioSearchHistori, FechaFinSearchHistori, turnSearchHistori, Histori)
     });
 
     //Btn Comentarios Histori (mostramos los comentarios y Edicion del registro seleccionado)
     $(document).on("click", ".IconComent", function () {
         // Obtener los valores del icono que fue clickeado
-        let FolioRegistroModal = "\u00A0" + $(this).attr("folioValue"); //"\u00A0" representa un espacio o caracter de espacio
-        let MotivosPAroProduccion = $(this).attr("motivosParoProduccion");
-        let ComentarioEdicion = $(this).attr("comentarioEdicion");
-        let HorasParo = $(this).attr("horasPAroRegistro");
-        let ComentariosProduccion = $(this).attr("comentariosProduccion");
-        let PesoProduccion = $(this).attr("PesoProduccion");
+        let FolioRegistroModal = "\u00A0" + $(this).attr("foliovalue"); //"\u00A0" representa un espacio o caracter de espacio
+        let MotivosPAroProduccion = $(this).attr("motivosparoproduccion");
+        let ComentarioEdicion = $(this).attr("comentarioedicion");
+        let HorasParo = $(this).attr("horasparoregistro");
+        let ComentariosProduccion = $(this).attr("comentariosproduccion");
+        let PesoProduccion = $(this).attr("pesoproduccion");
 
         //si el campo viene como null, lo ponemos como "" para fines visuales
         if (MotivosPAroProduccion == "null") {
@@ -639,6 +724,8 @@ $(function () {
 
         //ocultamos el modal de comentarios
         $("#ModalComentarios").modal('hide');
+        //copiamos el folio al modal de actualizacion antes de mostrarlo
+        $("#FolioUpdateModalComentsHistori").text($("#FolioEditModalComentsHistori").text());
         // Mostramos el modal de actualizacion
         $("#ModalUpdateHorasParo").modal('show');
     });
@@ -816,12 +903,12 @@ $(function () {
     //Btn Comentarios en fila desactivada
     $(document).on("click", ".IconComentDesactivado", function () {
         // Obtener los valores del icono que fue clickeado
-        let FolioRegistroDeleteModal = "\u00A0" + $(this).attr("folioValueDelete"); //"\u00A0" representa un espacio o caracter de espacio
-        let ComentariosProduccion = $(this).attr("comentarioEdicionFilaDesactivada");
+        let FolioRegistroDeleteModal = "\u00A0" + $(this).attr("foliovaluedelete"); //"\u00A0" representa un espacio o caracter de espacio
+        let ComentariosProduccion = $(this).attr("comentarioedicionfiladesactivada");
 
         //añanimos los datos al modal
         $("#FolioEditModalComentsDesactivado").text(FolioRegistroDeleteModal);
-        $("#InputComentRegistroDesactivado").text(ComentariosProduccion);
+        $("#InputComentRegistroDesactivado").val(ComentariosProduccion == "null" ? "" : ComentariosProduccion);
 
         // Mostrar el modal
         $("#ModalComentsRegistroDesactivado").modal('show');
@@ -830,7 +917,7 @@ $(function () {
     //Btn "trash", borrar registro (abrir modal)
     $(document).on("click", ".Icontrash", function () {
         // Obtener los valores del icono que fue clickeado
-        let FolioRegistroDeleteModal = "\u00A0" + $(this).attr("folioTrash"); //"\u00A0" representa un espacio o caracter de espacio
+        let FolioRegistroDeleteModal = "\u00A0" + $(this).attr("foliotrash"); //"\u00A0" representa un espacio o caracter de espacio
 
         //añanimos los datos al modal
         $("#FolioModalComentsHistoriBorrar").text(FolioRegistroDeleteModal);
@@ -895,14 +982,18 @@ $(function () {
             EvitarLetras(e)
     });
 
+    //cerramos el modal con la X o con el boton Cerrar
+    $(document).on("click", ".cerrarModal", function () {
+        $(this).closest(".modal").modal("hide");
+        LimpiarForm();
+    });
+
     //si hacemos click fuera de los modals, nos aseguramos de cerrarlos y limpiarlos
     $(document).on("click", function (event) {
-        // Buscamos cualquier modal que esté visible
-        $(".modal:visible").each(function () {
-            if (!$(event.target).closest(".modal-content").length) {
-                $(this).modal("hide"); // Cierramos el modal visible
-                LimpiarForm();
-            }
-        });
+        //solo cerramos cuando el clic cae en el fondo del modal
+        if ($(event.target).hasClass("modal")) {
+            $(event.target).modal("hide");
+            LimpiarForm();
+        }
     });
 });

@@ -1,218 +1,556 @@
-﻿.titleHeader {
-    background-color: #075DA5;
-    color: white;
-    font-size: 22px;
-    text-align: center;
-    height: 50px;
-    font-weight: bolder;
+﻿/* ══════════════════════════════════════════════════════════════
+   Reportes de Molinos (Molinos / ReporteMolinos)
+   Todo el bloque está scopeado bajo .rm-page y .rm-modal para no
+   filtrar reglas al resto de las vistas.
+   ══════════════════════════════════════════════════════════════ */
+
+/* El layout usa Bootstrap 4 JS con CSS 5, que no define .modal-open */
+body.modal-open {
+    overflow: hidden;
 }
 
-.containerTitle {
-    background-color: white;
+.rm-page {
+    --rm-primary: #0058A1;
+    --rm-primary-dark: #004a8a;
+    --rm-primary-soft: #eef4fb;
+    --rm-border: #dbe3ec;
+    --rm-border-soft: #edf0f3;
+    --rm-text: #343a40;
+    --rm-muted: #6b7a8c;
+    --rm-radius: 12px;
+    --rm-red: #ad0b00;
+    --rm-green: #1b7a3d;
+
+    padding: 1.5rem 1.5rem 2rem;
+    font-family: 'Nunito', sans-serif;
+    color: var(--rm-text);
 }
 
-.containerFilters {
-    background-color: white;
-}
-
-tbody tr {
-    text-align: center
-}
-
-.btn-details {
-    width: 100%
-}
-
-#ActualizarHorasParoModalComentHistori, #ActualizarHorasParoModalUpdateHorasParoHistori {
-    background-color: #00986c;
-    color: white;
-}
-/*Agrega un color de fondo diferente a las filas pares*/
-#TableReporMolHistori tr:nth-child(odd) {
-    background-color: #d1fcff73;
-}
-#TableReporMolHistori tr {
-    box-shadow: inset 0 5px 8px -7px rgba(0,0,0,0.5) !important;
-}
-#TableReporMolConcentrado tr:nth-child(odd) {
-    background-color: #d1fcff73;
-}
-#TableReporMolConcentrado tr {
-    box-shadow: inset 0 5px 8px -7px rgba(0,0,0,0.5) !important;
-}
-
-.card-header {
+/* ── Encabezado ─────────────────────────────────────────────── */
+.rm-header {
     display: flex;
     align-items: center;
-    justify-content: center;
-    background-color: #075DA5;
-    color: white;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .85rem;
+    margin-bottom: 1.25rem;
 }
 
-.totalBodyScrap tr td {
-    padding: 8px 10px;
-    background-color: #d1fcff73;
-    box-shadow: inset 0 5px 8px -7px rgba(0,0,0,0.5);
+.rm-title {
+    margin: 0;
+    padding-left: .85rem;
+    border-left: 5px solid var(--rm-primary);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--rm-primary);
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    line-height: 1.2;
 }
 
-#searchHistori {
+.rm-subtitle {
+    margin: .35rem 0 0 .95rem;
+    font-size: .85rem;
+    color: var(--rm-muted);
+}
+
+.rm-tools {
     display: flex;
     align-items: center;
-    justify-content: center;
-    cursor: pointer
+    gap: .6rem;
+    flex-wrap: wrap;
+    margin-left: auto;
 }
 
-#TablaReportesMolinoHisotriHisotri th,
-#TablaReportesMolinoHisotriHisotri td {
-    white-space: nowrap; /* Evita que el texto se divida en varias líneas */
-    text-align: center;
-}
-
-#TablaReportesMolinoHisotriHisotri th {
-    width: auto;
-}
-
-#TablaReportesMolinoHisotriHisotri td {
-    padding: 8px; /* Añade un poco de espacio dentro de las celdas */
-}
-
-    /* Ajuste específico para la columna de Fecha */
-    #TablaReportesMolinoHisotri th:nth-child(3),
-    #TablaReportesMolinoHisotri td:nth-child(3) {
-        width: 150px; /* Aumenta el ancho para que la fecha tenga espacio */
-    }
-
-    /* Ajuste específico para la columna de Horas programadas */
-    #TablaReportesMolinoHisotri th:nth-child(7),
-    #TablaReportesMolinoHisotri td:nth-child(7) {
-        width: 50px; /* Reduce el ancho para esta columna */
-    }
-
-/* agregamos un fondo diferente a las filas impares en la tabla */
-#TableReporMol tr:nth-child(odd) {
-    background-color: #d1fcff73 !important;
-}
-
-
-/*Activamos el scrol horizontal en la tabla si se requiere*/
-.table-responsive {
-    overflow-x: auto;
-}
-
-.form-filter {
-    display: block;
-    width: 100%;
-    padding: .375rem .75rem;
-    font-size: 16px;
-    font-weight: 400;
-    line-height: 1.5;
-    color: #6e707e;
-    background-color: #fff;
-    border: 1px solid #d1d3e2;
-    border-radius: .35rem;
-    transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
-}
-
-.form-group label {
+.rm-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    height: 38px;
+    padding: 0 .9rem;
+    border-radius: 999px;
+    background-color: var(--rm-primary-soft);
+    color: var(--rm-primary);
+    font-size: .82rem;
     font-weight: 600;
-    color: #6e707e;
-    margin-bottom: 0.5rem;
+    white-space: nowrap;
 }
 
-#searchHistori i {
+    .rm-pill i {
+        font-size: .8rem;
+        opacity: .85;
+    }
+
+    .rm-pill b {
+        font-size: .95rem;
+    }
+
+    .rm-pill-soft {
+        margin-left: auto;
+        height: 30px;
+        padding: 0 .75rem;
+        background-color: #fff;
+        border: 1px solid var(--rm-border);
+        font-size: .78rem;
+    }
+
+/* ── Botones ────────────────────────────────────────────────── */
+.rm-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    height: 38px;
+    padding: .45rem 1.05rem;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: #fff;
+    font-family: inherit;
+    font-size: .82rem;
+    font-weight: 600;
+    white-space: nowrap;
     cursor: pointer;
-    color: #6e707e;
+    transition: background-color .2s, color .2s, border-color .2s, box-shadow .2s;
 }
 
-/*MODAL DE COMENTARIOS*/
-.TitulosModalComents{
-    font-size: 24px;
-}
-.ContentModalComents{
-    font-size: 21px;
-}
-
-.scrollateral {
-    overflow-x: auto;
-    width: 100%;
-    padding-top: 0px
-}
-
-/*Elementos Search de las tablas*/
-#TablaReportesMolinoConcentrado_filter {
-    display: block;
-    width: 100%;
-    padding: .375rem .75rem;
-    font-size: 16px;
-    font-weight: 400;
-    line-height: 1.5;
-    color: #6e707e;
-    background-color: #fff;
-    border: 1px solid #d1d3e2;
-    border-radius: .35rem;
-    transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
-    width: 100%
-}
-    #TablaReportesMolinoConcentrado_filter input {
-        width: 100%;
-        border: 1px solid #C1C2CE;
+    .rm-btn:focus-visible {
         outline: none;
+        box-shadow: 0 0 0 .15rem rgba(0, 88, 161, .25);
     }
 
-#TablaReportesMolinoHisotri_filter {
-    display: block;
-    width: 100%;
-    padding: .375rem .75rem;
-    font-size: 16px;
-    font-weight: 400;
-    line-height: 1.5;
-    color: #6e707e;
-    background-color: #fff;
-    border: 1px solid #d1d3e2;
-    border-radius: .35rem;
-    transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
-    width: 100%
+.rm-btn-primary {
+    background: var(--rm-primary);
+    border-color: var(--rm-primary);
+    color: #fff;
 }
 
-    #TablaReportesMolinoHisotri_filter input {
+    .rm-btn-primary:hover {
+        background: var(--rm-primary-dark);
+        border-color: var(--rm-primary-dark);
+        color: #fff;
+    }
+
+.rm-btn-outline {
+    border-color: var(--rm-primary);
+    color: var(--rm-primary);
+}
+
+    .rm-btn-outline:hover {
+        background: var(--rm-primary);
+        color: #fff;
+    }
+
+/* ── Tarjetas ───────────────────────────────────────────────── */
+.rm-card {
+    background: #fff;
+    border-radius: var(--rm-radius);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .08);
+    overflow: hidden;
+    margin-bottom: 1.25rem;
+}
+
+.rm-card-header {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .85rem 1.5rem;
+    background-color: var(--rm-primary-soft);
+    border-bottom: 1px solid var(--rm-border);
+}
+
+    .rm-card-header i {
+        color: var(--rm-primary);
+        font-size: .95rem;
+    }
+
+    .rm-card-header h5 {
+        margin: 0;
+        font-size: .85rem;
+        font-weight: 700;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+        color: var(--rm-primary);
+        white-space: nowrap;
+    }
+
+/* ── Filtros ────────────────────────────────────────────────── */
+.rm-filters {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: .75rem;
+    padding: 1.1rem 1.5rem .75rem;
+}
+
+.rm-field {
+    display: flex;
+    flex-direction: column;
+    gap: .3rem;
+    min-width: 0;
+}
+
+    .rm-field > label {
+        margin: 0;
+        font-size: .74rem;
+        font-weight: 700;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+        color: var(--rm-muted);
+    }
+
+    .rm-field input.form-filter,
+    .rm-field select.form-filter {
+        display: block;
         width: 100%;
-        border: 1px solid #C1C2CE;
-        outline: none
+        min-width: 150px;
+        height: 38px;
+        padding: .3rem .7rem;
+        border: 1px solid #ced4da;
+        border-radius: 8px;
+        background-color: #fff;
+        font-family: inherit;
+        font-size: .84rem;
+        color: var(--rm-text);
+        outline: none;
+        transition: border-color .2s, box-shadow .2s;
     }
 
-/*Elemento "show entries" de las tablas*/
-.dataTables_length select {
-    border: 1px solid #d1d3e2 !important;
-}
-/*Asignamos un color diferente a la columna para resaltarla*/
-.ColumnDifTableConcentrado {
-    background-color: #be5f5f !important;
-    color: white;
-    box-shadow: inset 0 5px 8px -7px rgba(0,0,0,0.5) !important;
+    .rm-field select.form-filter {
+        min-width: 250px;
+    }
+
+        .rm-field input.form-filter:focus,
+        .rm-field select.form-filter:focus {
+            border-color: var(--rm-primary);
+            box-shadow: 0 0 0 .15rem rgba(0, 88, 161, .2);
+        }
+
+        .rm-field input.form-filter:disabled {
+            background-color: #eef2f6;
+            color: var(--rm-muted);
+            cursor: not-allowed;
+        }
+
+.rm-sep {
+    padding-bottom: .55rem;
+    font-size: .82rem;
+    font-weight: 600;
+    color: var(--rm-muted);
 }
 
-#InputComentEditModalComentsHistori {
-    width: 89%;
-    min-height: 101px;
+.rm-field-btn {
+    margin-left: auto;
 }
 
-#InputComentRegistroDesactivado{
-    width: 94%;
-}
-/*Las columnas que han sido desactivadas ("Borradas"), las resaltamos con color diferente*/
-.filaDesactivada {
-    background-color: #3D1E21 !important; /* Color del Fondo */
-    color: #D3D4D6; /* color de las letras */
-}
-
-/*Campos de los Search de la tabla*/
-#DivCampoSearchTablaConcentrado, #DivCampoSearchTablaHistorial {
-    margin-left: 14%;
-    padding-top: 1%;
+/* ── Barra de búsqueda y exportaciones ──────────────────────── */
+.rm-table-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .75rem;
+    padding: .5rem 1.5rem .9rem;
 }
 
-@media (min-width: 1024px) and (max-width: 1424px) {
-    #DivCampoSearchTablaConcentrado, #DivCampoSearchTablaHistorial {
-        margin-left: 7%; /* Ajuste para este rango de resolución */
+.rm-search {
+    flex: 1 1 260px;
+    max-width: 340px;
+}
+
+    .rm-search .dataTables_filter {
+        margin: 0;
+        width: 100%;
+        font-size: .8rem;
+        font-weight: 600;
+        color: var(--rm-muted);
+    }
+
+        .rm-search .dataTables_filter label {
+            display: flex;
+            align-items: center;
+            gap: .45rem;
+            margin: 0;
+            width: 100%;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .rm-search .dataTables_filter input {
+            flex: 1 1 auto;
+            width: 100%;
+            height: 34px;
+            padding: .2rem .6rem;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            background-color: #fff;
+            color: var(--rm-text);
+            outline: none;
+        }
+
+            .rm-search .dataTables_filter input:focus {
+                border-color: var(--rm-primary);
+                box-shadow: 0 0 0 .15rem rgba(0, 88, 161, .2);
+            }
+
+.rm-export {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin-left: auto;
+}
+
+/* ── Tablas ─────────────────────────────────────────────────── */
+.rm-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.rm-page .dataTables_wrapper {
+    width: 100%;
+    padding: 0;
+}
+
+.rm-page .rm-table {
+    width: 100% !important;
+    min-width: 980px;
+    margin-bottom: 0;
+    border-collapse: collapse !important;
+    border-spacing: 0;
+}
+
+.rm-page .rm-table-histori {
+    min-width: 1320px;
+}
+
+    /* Neutraliza las reglas globales de Styles/Flje.css */
+    .rm-page .rm-table thead,
+    .rm-page .rm-table thead tr {
+        box-shadow: none !important;
+    }
+
+    .rm-page .rm-table thead th {
+        background-color: var(--rm-primary-soft) !important;
+        color: var(--rm-primary) !important;
+        font-size: .74rem;
+        font-weight: 700;
+        text-align: center;
+        vertical-align: middle;
+        padding: .75rem .6rem;
+        border: none;
+        border-bottom: 2px solid var(--rm-primary) !important;
+        box-shadow: none !important;
+        white-space: nowrap;
+        text-transform: uppercase;
+        letter-spacing: .03em;
+    }
+
+    .rm-page .rm-table tbody td {
+        text-align: center;
+        vertical-align: middle;
+        padding: .6rem .6rem;
+        font-size: .84rem;
+        color: var(--rm-text);
+        border-top: 1px solid var(--rm-border-soft);
+        border-bottom: none;
+        box-shadow: none !important;
+    }
+
+        .rm-page .rm-table tbody td:nth-child(1) {
+            font-weight: 700;
+            color: var(--rm-primary);
+        }
+
+    /* Descripción a la izquierda para que se lea mejor */
+    .rm-page #TablaReportesMolinoConcentrado tbody td:nth-child(5),
+    .rm-page #TablaReportesMolinoHisotri tbody td:nth-child(2),
+    .rm-page #TablaReportesMolinoHisotri tbody td:nth-child(4),
+    .rm-page #TablaReportesMolinoHisotri tbody td:nth-child(7) {
+        text-align: left;
+    }
+
+    .rm-page .rm-table tbody td:nth-child(3),
+    .rm-page .rm-table tbody td:nth-child(5),
+    .rm-page .rm-table tbody td:nth-child(6),
+    .rm-page .rm-table tbody td:nth-child(9),
+    .rm-page .rm-table-histori tbody td:nth-child(11),
+    .rm-page .rm-table-histori tbody td:nth-child(12),
+    .rm-page .rm-table-histori tbody td:nth-child(13) {
+        white-space: nowrap;
+    }
+
+    /* Nombre del molino en una sola linea */
+    .rm-page #TablaReportesMolinoConcentrado tbody td:nth-child(2),
+    .rm-page #TablaReportesMolinoHisotri tbody td:nth-child(2) {
+        white-space: nowrap;
+    }
+
+    .rm-page .rm-table tbody tr:hover > * {
+        background-color: #f3f8fd !important;
+        box-shadow: none !important;
+    }
+
+    /* Columna de objetivo de producción (la marca el JS) */
+    .rm-page .ColumnDifTableConcentrado {
+        background-color: #e3eefb !important;
+        color: var(--rm-primary) !important;
+        font-weight: 700;
+        box-shadow: none !important;
+    }
+
+    /* Filas desactivadas ("borradas") */
+    .rm-page .rm-table tbody tr.filaDesactivada > * {
+        background-color: #f6f7f9 !important;
+        color: #98a2b3 !important;
+        font-style: italic;
+    }
+
+/* ── Acciones por fila (comentarios / borrar) ───────────────── */
+.rm-page .rm-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    background-color: #eef4fb;
+    color: var(--rm-primary);
+    cursor: pointer;
+    transition: background-color .2s, color .2s;
+}
+
+    .rm-page .rm-action:hover {
+        background-color: var(--rm-primary);
+        color: #fff;
+    }
+
+.rm-page .rm-action-danger {
+    background-color: #fdecec;
+    color: var(--rm-red);
+}
+
+    .rm-page .rm-action-danger:hover {
+        background-color: var(--rm-red);
+        color: #fff;
+    }
+
+.rm-page .rm-action-muted {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    background-color: #f1f3f5;
+    color: #adb5bd;
+    cursor: default;
+}
+
+/* ── DataTables: largo de página y paginación ───────────────── */
+.rm-page .dataTables_length {
+    padding: .75rem 1.5rem .35rem;
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--rm-muted);
+}
+
+    .rm-page .dataTables_length select {
+        height: 32px;
+        margin: 0 .25rem;
+        padding: .15rem .4rem;
+        border: 1px solid #ced4da !important;
+        border-radius: 6px;
+        background-color: #fff;
+        color: var(--rm-text);
+    }
+
+.rm-page .dataTables_paginate {
+    padding: .35rem 1.5rem 1rem;
+    font-size: .8rem;
+}
+
+    .rm-page .dataTables_paginate .paginate_button {
+        padding: .25rem .6rem;
+        margin-left: 2px;
+        border-radius: 6px;
+        color: var(--rm-primary) !important;
+        cursor: pointer;
+    }
+
+        .rm-page .dataTables_paginate .paginate_button.current,
+        .rm-page .dataTables_paginate .paginate_button.current:hover {
+            background: var(--rm-primary) !important;
+            border-color: var(--rm-primary) !important;
+            color: #fff !important;
+        }
+
+        .rm-page .dataTables_paginate .paginate_button.disabled,
+        .rm-page .dataTables_paginate .paginate_button.disabled:hover {
+            color: #b6c1cd !important;
+            cursor: default;
+        }
+
+/* ── Modales ────────────────────────────────────────────────── */
+/* Los modales viven fuera de .rm-page: repetimos las variables. */
+.rm-modal {
+    --rm-primary: #0058A1;
+    font-family: 'Nunito', sans-serif;
+}
+
+    .rm-modal .modal-content {
+        border: none;
+    }
+
+    .rm-modal .rm-folio {
+        display: inline-block;
+        margin-left: .35rem;
+        padding: .05rem .55rem;
+        border-radius: 999px;
+        background-color: rgba(255, 255, 255, .18);
+        border: 1px solid rgba(255, 255, 255, .3);
+        font-size: .8rem;
+        font-weight: 700;
+        vertical-align: middle;
+    }
+
+    .rm-modal textarea.form-control-custom {
+        resize: vertical;
+        min-height: 70px;
+    }
+
+/* ── Responsive ─────────────────────────────────────────────── */
+@media (max-width: 991px) {
+    .rm-field-btn,
+    .rm-export {
+        margin-left: 0;
+    }
+
+    .rm-field,
+    .rm-field input.form-filter,
+    .rm-field select.form-filter {
+        width: 100%;
+    }
+
+    .rm-table-tools {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .rm-search {
+        max-width: none;
+    }
+}
+
+@media (max-width: 767px) {
+    .rm-page {
+        padding: 1rem;
+    }
+
+    .rm-tools {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .rm-card-header {
+        flex-wrap: wrap;
     }
 }
