@@ -1,7 +1,28 @@
 ========================================================================
  PTM NewScale - Contexto del proyecto y bitacora de cambios
- Ultima actualizacion: 29/10/2026
+ Ultima actualizacion: 30/10/2026
 ========================================================================
+
+ ESTADO ACTUAL PARA RETOMAR (30/10/2026)
+------------------------------------------------------------------------
+- Rama activa: rediseno-ui (main intacto en 15752fa).
+- Ultimas vistas redisenadas:
+    /Molinos/CatalogosMolino           (commit 5e2db62)
+    /Molinos/CatalogosArticulosMolino  (commit bd96096)
+- PUSH PENDIENTE: la rama esta 4 commits adelante de origin.
+  La credencial de GitHub (Git Credential Manager) caduco el 30/10/2026.
+  Para subir:
+      cd C:\Paradox\PTM\DEVELOPMENT\NEWSCALE\NewScaleWebPlatForm
+      git push
+  y completar el login con la cuenta developerdavpdx.
+- Siguientes vistas con estilo heredado (ver seccion 7):
+    /Molinos/CatalogosMolinerosMolino
+    /Molinos/ConcentradoDeInventariosMolino
+    /Molinos/ReporteMolinos
+- Pendiente aparte: commit del fix en el repositorio de la Web API
+  (C:\Paradox\PTM\DEVELOPMENT\NEWSCALE\NewScaleWebApi) y limpieza del
+  .gitignore (ver seccion 8).
+- Para validar una vista: seccion 9. Para el entorno: seccion 10.
 
 1. CONTEXTO GENERAL
 ------------------------------------------------------------------------
@@ -874,15 +895,23 @@ Notas:
 ------------------------------------------------------------------------
 - main queda intacto en 15752fa "Cambio de filtros de Scrap".
 - Rama del rediseno: rediseno-ui (creada el 29/10/2026).
-  Commits:
+  Ya en origin:
     1e0e0a7  feat(ui): infraestructura compartida del rediseno
     068e59a  feat(ui): rediseno de vistas y modulos
              Molinos/Corrugado/Operador
     22f1682  fix: correcciones tecnicas, iconos FA 4.7 y
              documentacion
-    + chore(build): completar snapshot ejecutable de la rama
+    ea4582f  docs: registrar commits del checkpoint
+    a9d4614  chore(build): completar snapshot ejecutable de la rama
+  Sin subir (PUSH PENDIENTE):
     5e2db62  feat(ui): redisenar Catalogos de Molinos
+    34c6655  docs: registrar el commit de Catalogos de Molinos
     bd96096  feat(ui): redisenar Catalogos de Articulos de Molinos
+    d2b0a20  docs: registrar el commit de Catalogos de Articulos
+- PUSH PENDIENTE: Git Credential Manager pide reautenticacion (la
+  credencial caduco el 30/10/2026). Ejecutar `git push` y completar el
+  login con la cuenta developerdavpdx. No usar GIT_TERMINAL_PROMPT=0
+  porque cancela el login.
 - main NO se toca hasta que el usuario apruebe la revision visual.
   Para volver: git checkout main
 - Se commitearon las vistas de las secciones 4 y 5, las carpetas
@@ -1319,5 +1348,13 @@ Abrir con IIS Express en https://localhost:44390 y revisar:
     El API se recompilo para aceptar Proceso (ProductTerminadoController,
     ISkuInfo/SkuInfoService, IGenericRepoSkuInfo/SkuInfoRepositorie).
     El badge "Actualizado" ya considera turno 1 y turno 2.
+
+- Entorno de ejecucion (30/10/2026):
+    Portal: https://localhost:44390  (IIS Express, sitio PTM)
+    API:    https://localhost:7227  (WebApiPtmHana.exe)
+  Si se lanza desde Visual Studio y los puertos estan ocupados, cerrar
+  antes los procesos iisexpress.exe / WebApiPtmHana.exe. La API debe
+  correr con working directory WebApiPtmHana y
+  ASPNETCORE_URLS=https://localhost:7227 (ver seccion 6).
 
 ========================================================================
