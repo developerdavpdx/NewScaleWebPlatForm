@@ -9,6 +9,7 @@
 - Ultimas vistas redisenadas:
     /Molinos/CatalogosMolino           (commit 5e2db62)
     /Molinos/CatalogosArticulosMolino  (commit bd96096)
+    /Molinos/CatalogosMolinerosMolino  (commit 841386a)
 - PUSH PENDIENTE: la rama tiene commits sin subir (ver seccion 8).
   La credencial de GitHub (Git Credential Manager) caduco el 30/10/2026.
   Para subir:
@@ -16,7 +17,6 @@
       git push
   y completar el login con la cuenta developerdavpdx.
 - Siguientes vistas con estilo heredado (ver seccion 7):
-    /Molinos/CatalogosMolinerosMolino
     /Molinos/ConcentradoDeInventariosMolino
     /Molinos/ReporteMolinos
 - Pendiente aparte: commit del fix en el repositorio de la Web API
@@ -326,6 +326,32 @@ Reglas:
        capitalizado).
      - Se reemplazo bi bi-trash-fill por fa fa-trash (FA 4.7).
      - Se conservaron todos los IDs y funciones que usa el JS.
+
+[OK] Catalogos de Molineros (Operadores de molino)
+     - PTM/Views/Molinos/CatalogosMolinerosMolino.cshtml
+     - PTM/Styles/Molinos/CatalogosMolineros/CatalogosMolinerosMolino.css
+       (reescrito, scopeado .cm-page / .cm-modal)
+     - PTM/Scripts/Molinos/CatalogosMolinerosMolino.js
+     - Header con barra azul, subtitulo, pill "N operadores" y botones
+       Actualizar, Eliminar y Agregar operador.
+     - Tarjeta "Operadores registrados" con el buscador en la cabecera y
+       tabla: Codigo de usuario, Nombre (izquierda), Fecha de creacion
+       (dd/mm/aaaa), Activo (badge verde Si / rojo No) y Editar
+       (boton 30x30).
+     - DataTables en espanol, sin paginacion y estado vacio
+       "Sin operadores registrados".
+     - Los 3 modales se migraron a Modales.css (header degradado, icono,
+       subtitulo, inputs y footer). Se conservaron todos los IDs y
+       funciones que usa el JS (AddMolineroUser, RemoveMolineroUser,
+       TablaMolinerios, TableMolineros, IconEdit,
+       AgregarMolinerobtnfinish, EliminarMolinerobtnfinish,
+       EditMolinerobtnfinish, inputNombreMolinero, inputCodeMolinero,
+       inputCodigoRemoveMolinero, inputCodeEditMolinero,
+       inputActivoMolinero, inputNombreEditMolinero).
+     - El boton Actualizar (#cmRefresh) reutiliza ObtenerDatosMolineros
+       sin refrescar la pagina.
+     - Iconos Font Awesome 4.7.
+
 
 
 5. INFRAESTRUCTURA COMPARTIDA
@@ -849,16 +875,42 @@ Reglas:
           ASPNETCORE_URLS=https://localhost:7227; de lo contrario
           escucha en el puerto 5000.
 
+- Catalogos de Molineros / recargar duplicaba filas:
+    recargarTabla() llamaba tableMolineros.clear().draw (sin parentesis)
+    y ObtenerDatosMolineros empujaba filas sin limpiar la tabla. Agregar,
+    editar, eliminar o Actualizar dejaba los registros repetidos. Ahora
+    se limpia con clear().draw(), se reinicia rowsTabla y la carga
+    tambien limpia antes de pintar.
+
+- Catalogos de Molineros / modales que no cerraban:
+    .cerrarModal solo limpiaba el formulario (no ocultaba el modal) y el
+    handler de "clic fuera" cerraba cualquier modal visible en el mismo
+    clic que lo abria. Ahora .cerrarModal hace modal("hide") y el clic
+    fuera solo cierra cuando el evento cae en el fondo (.modal), como en
+    Ingresos. LimpiarForm tambien limpia el nombre del modal de edicion.
+
+- Catalogos de Molineros / fecha y contador:
+    La fecha se mostraba como 2025-02-13 (split del ISO). Ahora se pinta
+    dd/mm/aaaa con el helper cmFecha. Se agrego el helper cmEsc para
+    escapar codigo/nombre antes de inyectarlos en la tabla y el pill del
+    encabezado se actualiza con el total de operadores.
+
+- Catalogos de Molineros / clic en el boton de editar:
+    El handler estaba en el <i>; el area de 30x30 del boton no abria el
+    modal. Ahora se delega en .cm-action y se leen los data-* del icono
+    interno.
+
 
 
 7. PENDIENTES / SIGUIENTES VISTAS
 ------------------------------------------------------------------------
 - Vistas del menu que siguen con estilo heredado:
-    /Molinos/CatalogosMolinerosMolino
     /Molinos/ConcentradoDeInventariosMolino
     /Molinos/ReporteMolinos
 - Catalogos de Articulos (Molinos) quedo redisenado el 30/10/2026
   (ver seccion 4); falta la revision visual del usuario.
+- Catalogos de Molineros (Operadores de molino) quedo redisenado y
+  validado el 30/10/2026 (ver secciones 4 y 9).
 - Codigos y Lineas las ajusto el usuario por su cuenta; no se
   documentan en este archivo.
 - Correos (modal global) quedo documentado en las secciones 5, 6, 9 y 10.
@@ -910,6 +962,8 @@ Notas:
     34c6655  docs: registrar el commit de Catalogos de Molinos
     bd96096  feat(ui): redisenar Catalogos de Articulos de Molinos
     d2b0a20  docs: registrar el commit de Catalogos de Articulos
+    841386a  feat(ui): redisenar Catalogos de Molineros
+             (operadores de molino)
     y los commits de documentacion posteriores.
 - PUSH PENDIENTE: Git Credential Manager pide reautenticacion (la
   credencial caduco el 30/10/2026). Ejecutar `git push` y completar el
@@ -993,6 +1047,24 @@ Abrir con IIS Express en https://localhost:44390 y revisar:
     - Familias y Tipos de material: la tabla muestra cada registro una
       sola vez; cerrar y volver a abrir NO duplica filas.
     - Los modales cierran con la X, con Cerrar y con clic fuera.
+    - Sin errores en consola.
+
+  Catalogos de Molineros   /Molinos/CatalogosMolinerosMolino
+    - Carga sola. Header "OPERADORES DE MOLINO" con barra azul,
+      subtitulo, pill "N operadores" (hoy 9) y botones Actualizar,
+      Eliminar y Agregar operador.
+    - Tabla con Codigo de usuario, Nombre (izquierda), Fecha de creacion
+      dd/mm/aaaa, Activo en badge Si/No y boton Editar de 30x30.
+    - Buscador en espanol en la cabecera de la tarjeta: escribir "eloy"
+      deja solo ese operador.
+    - Actualizar recarga sin refrescar la pagina, apaga el loader y NO
+      duplica filas (el contador sigue en 9).
+    - Agregar operador: abre con header degradado; validar campos vacios
+      y el "Codigo existente" sin disparar la peticion. Cierra con la X.
+    - Editar (boton de la fila): abre con codigo, nombre y activo
+      precargados; cierra con Cerrar y libera el scroll.
+    - Eliminar: abre con el aviso amarillo; hoy solo prueba de cierre
+      (no borrar operadores reales).
     - Sin errores en consola.
 
   Datos Maestros          /DatosMaestros/Index
@@ -1351,6 +1423,11 @@ Abrir con IIS Express en https://localhost:44390 y revisar:
     El API se recompilo para aceptar Proceso (ProductTerminadoController,
     ISkuInfo/SkuInfoService, IGenericRepoSkuInfo/SkuInfoRepositorie).
     El badge "Actualizado" ya considera turno 1 y turno 2.
+
+- Catalogos de Molineros: validado en navegador el 30/10/2026 con la
+  sesion de AdmMolinos de la planta 1. Devuelve 9 operadores; se
+  probaron los 3 modales (solo abrir/cerrar), el buscador y Actualizar
+  sin duplicar filas y sin errores de consola.
 
 - Entorno de ejecucion (30/10/2026):
     Portal: https://localhost:44390  (IIS Express, sitio PTM)
