@@ -11,14 +11,15 @@
     /Molinos/CatalogosArticulosMolino  (commit bd96096)
     /Molinos/CatalogosMolinerosMolino  (commit 841386a)
     /Molinos/ReporteMolinos            (commit c702b92)
+    /Molinos/ConcentradoDeInventariosMolino (commit e695d57)
 - PUSH PENDIENTE: la rama tiene commits sin subir (ver seccion 8).
   La credencial de GitHub (Git Credential Manager) caduco el 30/10/2026.
   Para subir:
       cd C:\Paradox\PTM\DEVELOPMENT\NEWSCALE\NewScaleWebPlatForm
       git push
   y completar el login con la cuenta developerdavpdx.
-- Siguientes vistas con estilo heredado (ver seccion 7):
-    /Molinos/ConcentradoDeInventariosMolino
+- Con esto ya NO quedan vistas del menu con estilo heredado.
+  Queda pendiente la revision visual del usuario y el push.
 - Pendiente aparte: commit del fix en el repositorio de la Web API
   (C:\Paradox\PTM\DEVELOPMENT\NEWSCALE\NewScaleWebApi) y limpieza del
   .gitignore (ver seccion 8).
@@ -391,6 +392,33 @@ Reglas:
        Motivo de la edicion, Registro desactivado y Eliminar registro.
      - El folio del registro se muestra como pill dentro del titulo de
        cada modal.
+
+[OK] Concentrado de Inventarios (Molinos)
+     - PTM/Views/Molinos/ConcentradoDeInventariosMolino.cshtml
+     - PTM/Styles/Molinos/ConcentradoDeInventarios/ConcentradoDeInventarios.css
+       (reescrito, scopeado .ci-page)
+     - PTM/Scripts/Molinos/ConcentradoDeInventariosMolino.js
+     - Header con barra azul, subtitulo y pill "Planta N" (335 = 2).
+     - 3 tarjetas en una sola fila: Inventario inicial (con su boton
+       Actualizar), Entradas scrap (la mas ancha) y Produccion molinos.
+     - Tarjeta final "Inventario teorico" a todo lo ancho, con el total
+       en grande sobre fondo azul claro.
+     - Tablas con header #eef4fb, borde inferior azul, sin sombra y
+       filas alternas tenues; scroll horizontal dentro de cada tarjeta.
+     - El ancho de la rejilla se decide con container queries (según el
+       ancho real de la vista, no del viewport): 3 columnas desde 860px
+       utiles y 1 columna por debajo.
+     - Los inputs de PPVC conservan el formateo de comas al escribir
+       (.ppvc-input / .InputDin) y ahora miden 32px de alto.
+     - Se conservaron los ids y clases que usa el JS (TableInvInicial,
+       TableEntradasScrap, TableProduccionMolinos,
+       TableInventarioTeoricoMolinos, BtnUpdateConcentradoInv,
+       ppvc-input, InputDin, RowsConcentradoInv, RowsDetallesInv,
+       RowsResumenInv, RowTotal).
+     - Los 4 DataTables quedaron con idioma en espanol y estado vacio.
+     - OJO: la vista es un prototipo con datos FIJOS en el JS (no
+       consulta la API) y el boton BtnUpdateConcentradoInv no tiene
+       handler. Queda igual que antes.
 
 
 
@@ -1008,18 +1036,41 @@ Reglas:
     Comentarios y de Motivo de la edicion. El segundo ahora es
     #FolioUpdateModalComentsHistori y el JS copia el folio al abrirlo.
 
+- Concentrado de Inventarios / CSS global heredado:
+    La hoja anterior traia reglas sin scope (.col-md-4 al 25%,
+    .card-header azul oscuro, label a 1.5rem) que se filtraban a otras
+    vistas cuando se cargaba la pagina. Ahora todo vive dentro de
+    .ci-page.
+
+- Concentrado de Inventarios / codigo muerto:
+    El JS traia una copia de ObtenerDatosReporteMolinos y un handler de
+    #SearcReporteMolinos que usaban variables que no existen (urlApi,
+    tableReporteMolino, rowsTabla) y elementos que no estan en la vista,
+    asi que no podian ejecutarse. Se eliminaron para no confundir con la
+    vista Reporte Molinos, que si consulta la API.
+
+- Concentrado de Inventarios / ancho de la rejilla:
+    Las media queries no sirven aqui porque el ancho util lo define el
+    menu lateral. Con @container (min-width: 860px) sobre .ci-page la
+    rejilla pasa a 3 columnas solo cuando de verdad caben; si no, apila
+    las tarjetas.
+
 
 
 7. PENDIENTES / SIGUIENTES VISTAS
 ------------------------------------------------------------------------
-- Vistas del menu que siguen con estilo heredado:
-    /Molinos/ConcentradoDeInventariosMolino
+- Vistas del menu que siguen con estilo heredado: NINGUNA.
+  Las 3 ultimas de Molinos (CatalogosMolineros, ReporteMolinos y
+  ConcentradoDeInventarios) quedaron redisenadas el 30/10/2026.
 - Catalogos de Articulos (Molinos) quedo redisenado el 30/10/2026
   (ver seccion 4); falta la revision visual del usuario.
 - Catalogos de Molineros (Operadores de molino) quedo redisenado y
   validado el 30/10/2026 (ver secciones 4 y 9).
 - Reporte Molinos quedo redisenado y validado el 30/10/2026 (ver
   secciones 4 y 9).
+- Concentrado de Inventarios quedo redisenado el 30/10/2026 (ver
+  secciones 4 y 9); falta la revision visual del usuario. Sigue siendo
+  un prototipo con datos fijos.
 - Codigos y Lineas las ajusto el usuario por su cuenta; no se
   documentan en este archivo.
 - Correos (modal global) quedo documentado en las secciones 5, 6, 9 y 10.
@@ -1075,6 +1126,7 @@ Notas:
              (operadores de molino)
     3bbdd57  fix(ui): iconos Font Awesome 5 que se veian en blanco
     c702b92  feat(ui): redisenar Reporte Molinos
+    e695d57  feat(ui): redisenar Concentrado de Inventarios
     y los commits de documentacion posteriores.
 - PUSH PENDIENTE: Git Credential Manager pide reautenticacion (la
   credencial caduco el 30/10/2026). Ejecutar `git push` y completar el
@@ -1203,6 +1255,21 @@ Abrir con IIS Express en https://localhost:44390 y revisar:
       liberando el scroll.
     - Los iconos de Excel, PDF, comentarios, papelera y reloj deben
       verse bien (ya no salen como "?").
+    - Sin errores en consola.
+
+  Concentrado de Inventarios  /Molinos/ConcentradoDeInventariosMolino
+    - Carga sola. Header "CONCENTRADO DE INVENTARIOS" con barra azul,
+      subtitulo y pill "Planta 1" (o 2 si la sesion es 335).
+    - En pantallas anchas se ven 3 tarjetas en fila: Inventario inicial,
+      Entradas scrap y Produccion molinos; debajo, a todo lo ancho,
+      Inventario teorico con el total en grande y centrado.
+    - En pantallas angostas (menos de ~860px utiles) las tarjetas se
+      apilan y cada tabla conserva su scroll horizontal.
+    - Inventario inicial: los 3 inputs (5,300 / 17,000 / 4,739) aceptan
+      numeros y se reformatean con comas al escribir.
+    - El boton Actualizar (#BtnUpdateConcentradoInv) se ve en el footer
+      de la tarjeta, pero NO hace nada: la vista es un prototipo con
+      datos fijos en el JS y aun no consulta la API.
     - Sin errores en consola.
 
   Datos Maestros          /DatosMaestros/Index
@@ -1572,6 +1639,12 @@ Abrir con IIS Express en https://localhost:44390 y revisar:
   30/10/2026 y turno "Seleccionar..." devuelve 65 filas en el resumen y
   745 en el historial. Se probaron los 4 modales (solo abrir/cerrar),
   la validacion de fecha vacia y el scroll horizontal interno.
+
+- Concentrado de Inventarios: validado en navegador el 30/10/2026. La
+  vista no consulta la API: muestra datos fijos (5,300 / 17,000 / 4,739
+  en inventario inicial; 283,760 de inventario teorico). Se probo el
+  formateo de comas en los inputs y la rejilla con container queries
+  (1 columna en ventana angosta, 3 columnas a partir de 860px utiles).
 
 - Entorno de ejecucion (30/10/2026):
     Portal: https://localhost:44390  (IIS Express, sitio PTM)
