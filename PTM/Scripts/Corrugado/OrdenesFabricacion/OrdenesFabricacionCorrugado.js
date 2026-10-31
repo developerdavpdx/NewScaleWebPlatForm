@@ -57,7 +57,7 @@ $(document).ready(function () {
             iziToast.error({
                 position: "topRight",
                 title: `Error al obtener las ordenes de fabricacion`,
-                message: `<p>Favor de verificar la conexión con el servidor</p>`,
+                message: `<p>Favor de verificar la conexiÃ³n con el servidor</p>`,
             });
 
             loader.style.display = 'none';

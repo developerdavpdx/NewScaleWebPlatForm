@@ -1,4 +1,4 @@
-@{
+﻿@{
     ViewBag.Title = "Dashboard molinos";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
@@ -11,7 +11,7 @@
     <div class="mol-header">
         <div>
             <h2 class="mol-title">Dashboard molinos</h2>
-            <p class="mol-subtitle">Estatus del d�a: volumen molido y kg/hora por molino.</p>
+            <p class="mol-subtitle">Estatus del día: volumen molido y kg/hora por molino.</p>
         </div>
         <div class="mol-tools">
             <span class="mol-pill">
@@ -58,15 +58,15 @@
     @* ================= ESTADO VACIO ================= *@
     <div class="mol-empty is-hidden" id="molEmpty">
         <i class="fa fa-info-circle" aria-hidden="true"></i>
-        <span>Sin informaci�n para el turno actual. Los indicadores se actualizar�n en cuanto haya registros de molienda.</span>
+        <span>Sin información para el turno actual. Los indicadores se actualizarán en cuanto haya registros de molienda.</span>
     </div>
 
     @* ================= GRAFICAS ================= *@
     <div class="mol-chart-card" id="molChartCard">
         <div class="mol-chart-head">
             <i class="fa fa-bar-chart" aria-hidden="true"></i>
-            <h5>Gr�ficas por molino</h5>
-            <span class="mol-chart-hint">Desliza o usa las flechas para cambiar de gr�fica</span>
+            <h5>Gráficas por molino</h5>
+            <span class="mol-chart-hint">Desliza o usa las flechas para cambiar de gráfica</span>
         </div>
 
         @* Carrusel: se conserva tal cual (mismas flechas, scrollbar y autoplay) *@
