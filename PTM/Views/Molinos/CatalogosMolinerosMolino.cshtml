@@ -1,139 +1,206 @@
 ﻿@using System.Text;
 
 @{
-    ViewBag.Title = "Index";
+    ViewBag.Title = "Operadores de molino";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<link href="~/Styles/MOLINOS/CatalogosMolineros/CatalogosMolinerosMolino.css" rel="stylesheet" />
+<link href="~/Styles/MOLINOS/CatalogosMolineros/CatalogosMolinerosMolino.css?v=@System.IO.File.GetLastWriteTime(Server.MapPath("~/Styles/MOLINOS/CatalogosMolineros/CatalogosMolinerosMolino.css")).Ticks" rel="stylesheet" />
+<link href="~/Styles/Modales.css" rel="stylesheet" />
 
-<br />
+<div class="cm-page">
 
-<!-- Content -->
-<div class="container-fluid">
-    <div class="contentContainer">
-        <div class="containerTitle p-4">
-            <div class="totalDesglose">
-                <div class="card">
-                    <div class="card-header">
-                        <h2>OPERADORES DE MOLINO</h2>
+    <div class="cm-header">
+        <div>
+            <h2 class="cm-title">Operadores de molino</h2>
+            <p class="cm-subtitle">Catálogo de operadores autorizados para registrar información de molinos.</p>
+        </div>
+        <div class="cm-tools">
+            <span class="cm-pill">
+                <i class="fa fa-users" aria-hidden="true"></i>
+                <b id="cmCount">0</b> operadores
+            </span>
+            <button type="button" class="cm-btn cm-btn-outline" id="cmRefresh">
+                <i class="fa fa-refresh" aria-hidden="true"></i>
+                Actualizar
+            </button>
+            <button type="button" class="cm-btn cm-btn-danger" id="RemoveMolineroUser">
+                <i class="fa fa-trash" aria-hidden="true"></i>
+                Eliminar
+            </button>
+            <button type="button" class="cm-btn cm-btn-primary" id="AddMolineroUser">
+                <i class="fa fa-plus" aria-hidden="true"></i>
+                Agregar operador
+            </button>
+        </div>
+    </div>
+
+    <section class="cm-card">
+        <div class="cm-card-header">
+            <i class="fa fa-users" aria-hidden="true"></i>
+            <h5>Operadores registrados</h5>
+            <div id="datatable-search-container"></div>
+        </div>
+
+        <table class="table cm-table" id="TablaMolinerios" style="width: 100%">
+            <thead>
+                <tr>
+                    <th>Código de usuario</th>
+                    <th class="text-start">Nombre</th>
+                    <th>Fecha de creación</th>
+                    <th>Activo</th>
+                    <th>Editar</th>
+                </tr>
+            </thead>
+            <tbody class="text-center totalBodyScrap" id="TableMolineros">
+            </tbody>
+        </table>
+    </section>
+</div>
+
+@* ================= MODAL AGREGAR OPERADOR ================= *@
+<div class="modal fade cm-modal" id="agregarMolineroModal" tabindex="-1" role="dialog" aria-labelledby="agregarMolineroLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+
+            <div class="modal-header-custom">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="modal-icon-wrap">
+                        <i class="fa fa-user-plus" aria-hidden="true"></i>
                     </div>
-                    <div class="card-body">
-                        <!-- Contenedor Flex para los botones y el campo de búsqueda -->
-                        <div class="d-flex mb-3">
-                            <!-- Botones -->
-                            <div>
-                                <button id="AddMolineroUser" class="btn btn-success">Agregar</button>
-                                <button id="RemoveMolineroUser" class="btn btn-danger">Eliminar</button>
-                            </div>
-                            <!-- Contenedor para el Search de DataTables -->
-                            <div id="datatable-search-container" style="text-align: right;">
-                            </div>
-                        </div>
-
-                        <!-- Tabla -->
-                        <table class="text-center table-striped" id="TablaMolinerios" style="width: 100%">
-                            <thead>
-                                <tr>
-                                    <th>Código de usuario</th>
-                                    <th>Nombre</th>
-                                    <th>Fecha de cracion</th>
-                                    <th>Activo</th>
-                                    <th>Editar</th>
-                                </tr>
-                            </thead>
-                            <tbody class="text-center totalBodyScrap" id="TableMolineros">
-                            </tbody>
-                        </table>
+                    <div>
+                        <div class="modal-title-custom" id="agregarMolineroLabel">Agregar operador</div>
+                        <div class="modal-subtitle-custom">Se registrará en la planta actual</div>
                     </div>
                 </div>
+                <button type="button" class="btn-close-custom cerrarModal" data-dismiss="modal" aria-label="Cerrar">
+                    <i class="fa fa-times" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <div class="modal-body-custom">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label-custom" for="inputNombreMolinero">Nombre</label>
+                        <input id="inputNombreMolinero" class="form-control-custom" placeholder="Nombre completo" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-custom" for="inputCodeMolinero">Código de usuario</label>
+                        <input id="inputCodeMolinero" class="form-control-custom" placeholder="Solo letras y números" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer-custom">
+                <button type="button" class="btn-modal-cancelar cerrarModal" data-dismiss="modal">
+                    <i class="fa fa-times" aria-hidden="true"></i>
+                    Cerrar
+                </button>
+                <button type="button" id="AgregarMolinerobtnfinish" class="btn-modal-guardar success">
+                    <i class="fa fa-check" aria-hidden="true"></i>
+                    Agregar
+                </button>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Modal Agregar Molinero -->
-<div class="modal fade" id="agregarMolineroModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content" style="width: max-content">
-            <div class="modal-header" style="color: white; background-color: #595959; font-size: 20px; height: 40px; display: flex; align-items: center; border-top-left-radius: 4px;">
-                <h4 class="modal-title" id="myModalLabel">Agregar Operador</h4>
-            </div>
-            <div class="modal-body">
-                <div class="row">
-                    <div class="col-6">
-                        <label>Nombre</label>
-                        <input id="inputNombreMolinero" class="form-control" />
+@* ================= MODAL ELIMINAR OPERADOR ================= *@
+<div class="modal fade cm-modal" id="EliminarMolineroModal" tabindex="-1" role="dialog" aria-labelledby="eliminarMolineroLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+
+            <div class="modal-header-custom">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="modal-icon-wrap">
+                        <i class="fa fa-trash" aria-hidden="true"></i>
                     </div>
-                    <div class="col-6">
-                        <label>Código de usuario</label>
-                        <input id="inputCodeMolinero" class="form-control" style="width: 90%" />
+                    <div>
+                        <div class="modal-title-custom" id="eliminarMolineroLabel">Eliminar operador</div>
+                        <div class="modal-subtitle-custom">Esta acción no se puede deshacer</div>
                     </div>
                 </div>
+                <button type="button" class="btn-close-custom cerrarModal" data-dismiss="modal" aria-label="Cerrar">
+                    <i class="fa fa-times" aria-hidden="true"></i>
+                </button>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-danger cerrarModal" data-dismiss="modal">Cerrar</button>
-                <button id="AgregarMolinerobtnfinish" type="button" class="btn btn-success">Agregar</button>
-            </div>
-        </div>
-    </div>
-</div>
 
-<!-- Modal Eliminar Molinero -->
-<div class="modal fade" id="EliminarMolineroModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
-    <div class="modal-dialog" role="document" style="padding-left: 7rem">
-        <div class="modal-content" style="width: 20rem">
-            <div class="modal-header" style="color: white; background-color: #595959; font-size: 20px; height: 40px; display: flex; align-items: center; border-top-left-radius: 4px;">
-                <h4 class="modal-title" id="myModalLabel">Eliminar Operador</h4>
-            </div>
-            <div class="modal-body">
-                <div class="row">
+            <div class="modal-body-custom">
+                <div class="modal-banner-warning">
+                    <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+                    El operador se eliminará del catálogo de la planta actual.
+                </div>
+                <div class="row g-3">
                     <div class="col-12">
-                        <label>Código de usuario</label>
-                        <input id="inputCodigoRemoveMolinero" class="form-control" style="width: 90%" />
+                        <label class="form-label-custom" for="inputCodigoRemoveMolinero">Código de usuario</label>
+                        <input id="inputCodigoRemoveMolinero" class="form-control-custom" placeholder="Código registrado" />
                     </div>
                 </div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-danger cerrarModal" data-dismiss="modal">Cerrar</button>
-                <button id="EliminarMolinerobtnfinish" type="button" class="btn btn-success">Eliminar</button>
+
+            <div class="modal-footer-custom">
+                <button type="button" class="btn-modal-cancelar cerrarModal" data-dismiss="modal">
+                    <i class="fa fa-times" aria-hidden="true"></i>
+                    Cerrar
+                </button>
+                <button type="button" id="EliminarMolinerobtnfinish" class="btn-modal-guardar danger">
+                    <i class="fa fa-trash" aria-hidden="true"></i>
+                    Eliminar
+                </button>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Modal Editar Molinero -->
-<div class="modal fade" id="EditMolineroModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
-    <div class="modal-dialog" role="document" style="padding-left: 7rem">
-        <div class="modal-content" style="width: 86%">
-            <div class="modal-header" style="color: white; background-color: #595959; font-size: 20px; height: 40px; display: flex; align-items: center; border-top-left-radius: 4px;">
-                <h4 class="modal-title" id="myModalLabel">Editar Operador</h4>
-            </div>
-            <div class="modal-body">
-                <div class="row">
-                    <div class="col-7">
-                        <label>Código de usuario</label>
-                        <input id="inputCodeEditMolinero" class="form-control" />
+@* ================= MODAL EDITAR OPERADOR ================= *@
+<div class="modal fade cm-modal" id="EditMolineroModal" tabindex="-1" role="dialog" aria-labelledby="editarMolineroLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+
+            <div class="modal-header-custom">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="modal-icon-wrap">
+                        <i class="fa fa-pencil" aria-hidden="true"></i>
                     </div>
-                    <div class="col-5">
-                        <label>Activo</label>
-                        <select id="inputActivoMolinero" class="form-control" style="width: 70%;">
+                    <div>
+                        <div class="modal-title-custom" id="editarMolineroLabel">Editar operador</div>
+                        <div class="modal-subtitle-custom">Actualiza los datos del operador seleccionado</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close-custom cerrarModal" data-dismiss="modal" aria-label="Cerrar">
+                    <i class="fa fa-times" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <div class="modal-body-custom">
+                <div class="row g-3">
+                    <div class="col-md-7">
+                        <label class="form-label-custom" for="inputCodeEditMolinero">Código de usuario</label>
+                        <input id="inputCodeEditMolinero" class="form-control-custom" />
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label-custom" for="inputActivoMolinero">Activo</label>
+                        <select id="inputActivoMolinero" class="form-select-custom">
                             <option value="SI">Si</option>
                             <option value="NO">No</option>
-
                         </select>
                     </div>
-                </div>
-                <div class="row">
                     <div class="col-12">
-                        <label>Nombre</label>
-                        <input id="inputNombreEditMolinero" class="form-control"  style="width: 89%;"/>
+                        <label class="form-label-custom" for="inputNombreEditMolinero">Nombre</label>
+                        <input id="inputNombreEditMolinero" class="form-control-custom" />
                     </div>
                 </div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-danger cerrarModal" data-dismiss="modal">Cerrar</button>
-                <button id="EditMolinerobtnfinish" type="button" class="btn btn-success">Actualizar</button>
+
+            <div class="modal-footer-custom">
+                <button type="button" class="btn-modal-cancelar cerrarModal" data-dismiss="modal">
+                    <i class="fa fa-times" aria-hidden="true"></i>
+                    Cerrar
+                </button>
+                <button type="button" id="EditMolinerobtnfinish" class="btn-modal-guardar">
+                    <i class="fa fa-check" aria-hidden="true"></i>
+                    Actualizar
+                </button>
             </div>
         </div>
     </div>

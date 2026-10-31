@@ -6,6 +6,29 @@ let rowsTabla = [];
 let planta;
 let codigoanterior; //lo usamos para las actualizaciones de registro de los molineros
 
+//escapamos el texto para pintarlo seguro dentro de la tabla
+function cmEsc(valor) {
+    if (valor === null || valor === undefined) {
+        return "";
+    }
+    return String(valor).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+}
+
+//la api devuelve la fecha como ISO (2026-10-30T...), la mostramos como dd/mm/aaaa
+function cmFecha(valor) {
+    if (!valor) {
+        return "";
+    }
+    const soloFecha = String(valor).split("T")[0];
+    const partes = soloFecha.split("-");
+    if (partes.length !== 3) {
+        return soloFecha;
+    }
+    return partes[2] + "/" + partes[1] + "/" + partes[0];
+}
+
 $(function () {
 
     //obtenemos la planta
@@ -18,6 +41,24 @@ $(function () {
         paging: false,
         info: false,
         lengthChange: false,
+        autoWidth: false,
+        columnDefs: [
+            { targets: 1, className: "text-start" }
+        ],
+        language: {
+            search: "Buscar:",
+            info: "Mostrando _START_ a _END_ de _TOTAL_ operadores",
+            infoEmpty: "Sin operadores",
+            infoFiltered: "(filtrado de _MAX_ operadores)",
+            zeroRecords: "No se encontraron operadores",
+            emptyTable: "Sin operadores registrados",
+            paginate: {
+                first: "Primero",
+                previous: "Anterior",
+                next: "Siguiente",
+                last: "Último"
+            }
+        }
     });
 
     //movemos el search de la tabla de posicion para que este al mismo nivel que los botones de agregar/eliminar
@@ -47,19 +88,30 @@ $(function () {
             // revisamos que los datos devueltos sean válidos
             //console.log(jsonData);
             let DataJson = JSON.parse(jsonData.data)
-            datosMolinerosMolinos = DataJson.molinerosMolinos
+            datosMolinerosMolinos = (DataJson && DataJson.molinerosMolinos) ? DataJson.molinerosMolinos : []
 
-            for (x = 0; x < datosMolinerosMolinos.length; x++) {
+            //limpiamos la tabla para que al recargar no se dupliquen las filas
+            tableMolineros.clear();
+            rowsTabla = [];
 
-                let iconoEdit = `<i class="fa fa-pencil IconEdit" data-codigouser="${datosMolinerosMolinos[x].codigoUsuario}"
-                data-nombre="${datosMolinerosMolinos[x].nombre}"
-                data-activo="${datosMolinerosMolinos[x].activo}"></i>`;
+            for (let x = 0; x < datosMolinerosMolinos.length; x++) {
+
+                const molinero = datosMolinerosMolinos[x];
+                const activo = String(molinero.activo || "").toUpperCase() === "SI";
+                const badgeActivo = activo
+                    ? `<span class="cm-badge cm-badge-si">Si</span>`
+                    : `<span class="cm-badge cm-badge-no">No</span>`;
+
+                let iconoEdit = `<span class="cm-action"><i class="fa fa-pencil IconEdit" title="Editar"
+                data-codigouser="${cmEsc(molinero.codigoUsuario)}"
+                data-nombre="${cmEsc(molinero.nombre)}"
+                data-activo="${cmEsc(molinero.activo)}" aria-hidden="true"></i></span>`;
 
                 rowsTabla.push([
-                    datosMolinerosMolinos[x].codigoUsuario,
-                    datosMolinerosMolinos[x].nombre,
-                    datosMolinerosMolinos[x].fechaCreacion.split("T")[0], // Extrae solo la fecha
-                    datosMolinerosMolinos[x].activo,
+                    cmEsc(molinero.codigoUsuario),
+                    cmEsc(molinero.nombre),
+                    cmFecha(molinero.fechaCreacion),
+                    badgeActivo,
                     iconoEdit,
                 ])
             }
@@ -67,6 +119,12 @@ $(function () {
             tableMolineros.rows.add(rowsTabla).draw()
             //limpiamos las rows para que reciba nueva info al volver a llamar a la funcion
             rowsTabla = [];
+
+            //actualizamos el contador del encabezado
+            const contadorOperadores = document.getElementById("cmCount");
+            if (contadorOperadores) {
+                contadorOperadores.textContent = datosMolinerosMolinos.length;
+            }
 
             //Si no existen registros mostramos el mensaje
             if (datosMolinerosMolinos.length == 0) {
@@ -166,12 +224,14 @@ $(function () {
         //Modal Editar
         $('#inputCodeEditMolinero').val("");
         $('#inputActivoMolinero').val("");
+        $('#inputNombreEditMolinero').val("");
     }
 
     //recargamos la tabla para visualizar los cambios
     function recargarTabla() {
         //Limpiamos la tabla para asegurarnos de que no tenga registros pasados
-        tableMolineros.clear().draw
+        tableMolineros.clear().draw();
+        rowsTabla = [];
         $('.modal').modal('hide'); //cerramos cualquier modal abierto
         ObtenerDatosMolineros(planta);    
     }
@@ -282,26 +342,33 @@ $(function () {
 
         // Cerrar el modal, limpiamos los campos
         $(document).on("click", ".cerrarModal", function () {
+            $(this).closest(".modal").modal("hide");
             LimpiarForm();
+        });
+
+        // Btn Actualizar, recarga la tabla sin refrescar la pagina
+        $(document).on("click", "#cmRefresh", function () {
+            recargarTabla();
         });
 
         //si hacemos click fuera de los modals, nos aseguramos de cerrarlos y limpiarlos
         $(document).on("click", function (event) {
-            // Buscamos cualquier modal que esté visible
-            $(".modal:visible").each(function () {
-                if (!$(event.target).closest(".modal-content").length) {
-                    $(this).modal("hide"); // Cierramos el modal visible
-                    LimpiarForm();
-                }
-            });
+            //solo cerramos cuando el clic cae en el fondo del modal
+            if ($(event.target).hasClass("modal")) {
+                $(event.target).modal("hide");
+                LimpiarForm();
+            }
         });
 
         //abrimos el modal de edicion al hacer clic en los iconos de "IconEdit"
-        $(document).on("click", ".IconEdit", function () {
+        $(document).on("click", ".cm-action", function () {
+            //los data-* viven en el icono interno del boton
+            const $icono = $(this).find(".IconEdit");
+
             // Obtener los valores de los atributos data-*
-            let CodigoUserEdit = $(this).data("codigouser");
-            let ActivoEdit = $(this).data("activo");
-            let NombreEdit = $(this).data("nombre");
+            let CodigoUserEdit = $icono.data("codigouser");
+            let ActivoEdit = $icono.data("activo");
+            let NombreEdit = $icono.data("nombre");
 
             // Agregar los valores al modal antes de mostrarlo
             $("#inputCodeEditMolinero").val(CodigoUserEdit);
