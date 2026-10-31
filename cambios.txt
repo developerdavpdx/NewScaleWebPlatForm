@@ -14,15 +14,15 @@
     /Molinos/ConcentradoDeInventariosMolino (commit e695d57)
     /Operador/DashboardCorrugados      (commit 239d71d)
     /Operador/PesajePTCorrugados       (commit b730caf)
+    /Operador/EnvioScrapCorrugados     (commit 5bcbe79)
 - PUSH PENDIENTE: la rama tiene commits sin subir (ver seccion 8).
   La credencial de GitHub (Git Credential Manager) caduco el 30/10/2026.
   Para subir:
       cd C:\Paradox\PTM\DEVELOPMENT\NEWSCALE\NewScaleWebPlatForm
       git push
   y completar el login con la cuenta developerdavpdx.
-- El menu de Molinos ya no tiene vistas heredadas. Faltan 2 del
+- El menu de Molinos ya no tiene vistas heredadas. Falta 1 del
   modulo Operador de Corrugado (ver seccion 7):
-      /Operador/EnvioScrapCorrugados
       /Operador/ReimpresionesCorrugados
 - Pendiente aparte: commit del fix en el repositorio de la Web API
   (C:\Paradox\PTM\DEVELOPMENT\NEWSCALE\NewScaleWebApi) y limpieza del
@@ -474,6 +474,27 @@ Reglas:
        btnCerrarModalAlertPeso).
      - El escaneo (lectura de bascula, validacion del codigo, calculo de
        pesos, guardado e impresion ZPL) NO se modifico.
+
+[OK] Envio Scrap Corrugados (Operador)
+     - PTM/Views/Operador/EnvioScrapCorrugados.cshtml
+     - PTM/Styles/Operador/Corrugado/EnvioScrap/EnvioScrapOperadorCorrugado.css
+       (reescrito, scopeado .env-page)
+     - PTM/Scripts/Operadores/Corrugado/EnvioScrap/EnvioScrapCorrugados.js
+     - Header con barra azul, subtitulo, switch "Scrap sin cortes de
+       sierra" y el campo de bascula seleccionada.
+     - 2 tarjetas: "Datos del scrap" (formulario de 2 columnas con Linea,
+       Operador, Codigo, Peso, Proceso, Familia y Comentarios; footer con
+       Limpiar y Confirmar) y "Vista previa del ticket".
+     - La vista previa muestra un estado vacio ("Escanea un codigo...")
+       y el ticket con formato de recibo (300px, monoespaciado, bordes).
+     - Se conservaron todos los ids y clases que usa el JS
+       (SwitchScrapCortesSierra, BasculaAsigned, formularioEnvioScrap,
+       selectLinea, staticOperador, staticCodigo, staticPeso,
+       staticProceso, staticFamilia, comentariosArea, DivTicketPrevia,
+       los campos del ticket, ClearForm, BtnConfirmarScrap,
+       Activar_Desactivar, InputForm).
+     - El escaneo, la confirmacion (jquery-confirm), el guardado y la
+       impresion ZPL NO se modificaron.
 
 
 
@@ -1174,21 +1195,44 @@ Reglas:
     estado vacio. Tambien se corrigio el for con variable global (x sin
     declarar).
 
+- Envio Scrap Corrugados / CSS global de tablas:
+    La hoja traia reglas sin scope para td, th, tr y table
+    (border-top/collapse) que se aplicaban a CUALQUIER tabla del portal
+    con tal de que la pagina cargara el CSS. Ahora viven dentro de
+    .env-page .ticket.
+
+- Envio Scrap Corrugados / switch global:
+    input:checked + .slider estaba sin scope y podia afectar otros
+    switches con las mismas clases. Ahora es .env-page input:checked.
+
+- Envio Scrap Corrugados / vista previa:
+    El titulo "Vista Previa" quedaba siempre visible aunque el ticket
+    estuviera oculto. Ahora hay un estado vacio que se alterna con el
+    ticket cada vez que se escanea o se limpia el formulario.
+
+- Envio Scrap Corrugados / imagenes del ticket:
+    El ticket usaba rutas relativas ("../../images/..."). Ahora usa
+    ~/Images/LogoNWScale2.png y ~/Images/Paradox1.png.
+
+- Envio Scrap Corrugados / markup sin uso:
+    Se quito el div vacio #modalCortesSierraAlert (no lo usaba el JS).
+
 
 
 7. PENDIENTES / SIGUIENTES VISTAS
 ------------------------------------------------------------------------
 - Vistas del menu con estilo heredado que quedan (modulo Operador
   de Corrugado):
-    /Operador/EnvioScrapCorrugados
     /Operador/ReimpresionesCorrugados
-  Las 2 usan titleHeader y sus hojas Operador/Corrugado/*.
+  Usa titleHeader y su hoja Operador/Corrugado/Reimpresion/*.
 - Molinos ya no tiene vistas heredadas: las 3 ultimas
   (CatalogosMolineros, ReporteMolinos y ConcentradoDeInventarios)
   quedaron redisenadas el 30/10/2026.
 - Dashboard Corrugados (Operador) quedo redisenado y validado el
   30/10/2026 (ver secciones 4 y 9).
 - Pesaje PT Corrugados (Operador) quedo redisenado y validado el
+  30/10/2026 (ver secciones 4 y 9).
+- Envio Scrap Corrugados (Operador) quedo redisenado y validado el
   30/10/2026 (ver secciones 4 y 9).
 - Catalogos de Articulos (Molinos) quedo redisenado el 30/10/2026
   (ver seccion 4); falta la revision visual del usuario.
@@ -1257,6 +1301,7 @@ Notas:
     e695d57  feat(ui): redisenar Concentrado de Inventarios
     239d71d  feat(ui): redisenar Dashboard de Corrugados (Operador)
     b730caf  feat(ui): redisenar Pesaje PT de Corrugados (Operador)
+    5bcbe79  feat(ui): redisenar Envio Scrap de Corrugados (Operador)
     y los commits de documentacion posteriores.
 - PUSH PENDIENTE: Git Credential Manager pide reautenticacion (la
   credencial caduco el 30/10/2026). Ejecutar `git push` y completar el
@@ -1449,6 +1494,36 @@ Abrir con IIS Express en https://localhost:44390 y revisar:
     - Los modales cierran con la X, con Cerrar y con clic fuera,
       liberando el scroll.
     - Sin errores en consola.
+
+  Envío Scrap Corrugados  /Operador/EnvioScrapCorrugados
+    - Carga sola. Header "ENVÍO SCRAP", subtítulo, switch "Scrap sin
+      cortes de sierra" y el campo de báscula seleccionada (hoy vacío
+      porque no hay báscula elegida en esta sesión).
+    - Tarjeta "Datos del scrap" con el formulario en 2 columnas; los
+      campos aparecen deshabilitados hasta que se escanea un código.
+      "Operador" ya trae el usuario de la sesión.
+    - Select de Línea con Línea 1..4 (las de prueba de Corrugado).
+    - La tarjeta "Vista previa del ticket" muestra el estado vacío
+      "Escanea un código para ver la vista previa del ticket".
+    - Para revisar el diseño del ticket sin escanear (solo DOM), pegar
+      en la consola:
+        const t = (id, v) => document.getElementById(id).textContent = v;
+        t('FechaHoraTicketPreview','30-10-2026 18:42');
+        t('idTicketPreview','1024'); t('lineaTicketTicketPreview','1');
+        t('itemSapTicketPreview','P1PVC11'); t('TurnoTicketPreview','2');
+        t('OperadorTicketPreview','Operador1 Planta1');
+        t('pesoTicketPreview','235.4');
+        t('familiaSapTicketPreview','ALCANTARILLADO');
+        document.getElementById('DivTicketPrevia').removeAttribute('hidden');
+        document.getElementById('envTicketEmpty').classList.add('is-hidden');
+    - Limpiar vuelve a ocultar el ticket, muestra el estado vacío y
+      deshabilita los campos.
+    - El switch guarda su estado en localStorage
+      (estadoSwitchScrapCortesSierra). Con el switch activo, Confirmar
+      pide confirmación con jquery-confirm (se autoconfirma a los 10 s).
+    - Con el switch apagado, Confirmar envía directo. NO probar con
+      báscula real si no se quiere registrar scrap.
+    - Sin scroll horizontal y sin errores en consola.
 
   Datos Maestros          /DatosMaestros/Index
     - Carga sola. Revisar que la tabla use header claro y que
@@ -1836,6 +1911,12 @@ Abrir con IIS Express en https://localhost:44390 y revisar:
   el aviso y el select queda con la opcion por defecto. Se probaron el
   modal de atado incompleto (marca el check y cierra) y las dos alertas
   de peso (solo diseno: el mensaje lo arma el escaneo).
+
+- Envio Scrap Corrugados: validado en navegador el 30/10/2026 con la
+  planta 1. No se probo el guardado (no hay bascula ni scrap real): se
+  revisaron el formulario, el switch, el boton Limpiar y la vista previa
+  del ticket con datos de muestra. Las lineas del select son las 4 de
+  prueba (Linea 1..4).
 
 - Entorno de ejecucion (30/10/2026):
     Portal: https://localhost:44390  (IIS Express, sitio PTM)
