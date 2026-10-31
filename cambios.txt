@@ -12,14 +12,18 @@
     /Molinos/CatalogosMolinerosMolino  (commit 841386a)
     /Molinos/ReporteMolinos            (commit c702b92)
     /Molinos/ConcentradoDeInventariosMolino (commit e695d57)
+    /Operador/DashboardCorrugados      (commit 239d71d)
 - PUSH PENDIENTE: la rama tiene commits sin subir (ver seccion 8).
   La credencial de GitHub (Git Credential Manager) caduco el 30/10/2026.
   Para subir:
       cd C:\Paradox\PTM\DEVELOPMENT\NEWSCALE\NewScaleWebPlatForm
       git push
   y completar el login con la cuenta developerdavpdx.
-- Con esto ya NO quedan vistas del menu con estilo heredado.
-  Queda pendiente la revision visual del usuario y el push.
+- El menu de Molinos ya no tiene vistas heredadas. Faltan las 3 del
+  modulo Operador de Corrugado (ver seccion 7):
+      /Operador/PesajePTCorrugados
+      /Operador/EnvioScrapCorrugados
+      /Operador/ReimpresionesCorrugados
 - Pendiente aparte: commit del fix en el repositorio de la Web API
   (C:\Paradox\PTM\DEVELOPMENT\NEWSCALE\NewScaleWebApi) y limpieza del
   .gitignore (ver seccion 8).
@@ -419,6 +423,30 @@ Reglas:
      - OJO: la vista es un prototipo con datos FIJOS en el JS (no
        consulta la API) y el boton BtnUpdateConcentradoInv no tiene
        handler. Queda igual que antes.
+
+[OK] Dashboard Corrugados (Operador)
+     - PTM/Views/Operador/DashboardCorrugados.cshtml
+     - PTM/Styles/Operador/Corrugado/Dashboard/DashboardOperadorCorrugado.css
+       (reescrito, scopeado .corr-page)
+     - PTM/Scripts/Operadores/Corrugado/Dashboard/DashboardCorrugados.js
+     - Header con barra azul, subtitulo "Estatus del dia: turno N"
+       (id labelTurno) y pills de Fecha y Planta + boton Actualizar.
+     - 3 KPIs en tarjetas con color de acento: Volumen (kg, azul),
+       Sobrepeso (%, ambar) y Eficiencia (%, verde), con iconos FA 4.7.
+     - Aviso amarillo "Sin informacion para el turno actual" cuando
+       ninguna linea trae produccion ni indicadores; en ese caso el pill
+       muestra "0 lineas".
+     - Tarjeta "Graficas por linea" con el carrusel (Swiper) de 3
+       graficas: volumen (barras azules), sobrepeso (objetivo gris
+       punteado + real ambar) y eficiencia (barras verdes). Flechas,
+       scrollbar y autoplay de 5 s con pausa al pasar el mouse.
+     - Se conservaron ids y funciones que usa el JS (labelTurno,
+       volumenCorrugadosTitle, SobrepesoCorrugadosTitle,
+       EficienciaCorrugadosTitle, VolumenesCorrugados,
+       SobrepesoCorrugados, EficienciaCorrugados, swiperCorrugados,
+       CORRLINEAS, CORRVOLUMEN, NombresSkuCORR, etc.).
+     - El boton Actualizar recarga sin refrescar la pagina, apaga el
+       loader y NO duplica graficas.
 
 
 
@@ -1055,13 +1083,62 @@ Reglas:
     rejilla pasa a 3 columnas solo cuando de verdad caben; si no, apila
     las tarjetas.
 
+- .cshtml sin BOM UTF-8 (IMPORTANTE al editar):
+    Razor compila los .cshtml sin BOM con la codificacion ANSI del
+    sistema, asi que los acentos UTF-8 salen como "Ã" (ej. "ESTATUS DEL
+    DÃA"). Todos los .cshtml del proyecto estan guardados con BOM UTF-8;
+    al editar con scripts hay que conservarlo (UTF8Encoding($true)) o
+    volver a agregarlo. Paso con DashboardCorrugados al reescribir la
+    vista con PowerShell y se corrigio el 30/10/2026.
+
+- Dashboard Corrugados / carrusel con loop y graficas:
+    Swiper en loop:true clona los slides al inicializar, asi que los
+    clones quedaban vacios (las graficas se crean despues) y ademas se
+    repetian los ids de los contenedores. Se cambio a loop:false con
+    rewind:true (el autoplay sigue dando la vuelta) y, al terminar
+    CrearGraficos, se llama swiper.update() y slideTo(0,0) para que la
+    primera grafica quede visible y bien dimensionada.
+
+- Dashboard Corrugados / if (jsonData.status = 200):
+    Era una asignacion, no una comparacion: siempre entraba al success.
+    Ahora valida != 200 y lanza el error real.
+
+- Dashboard Corrugados / divisiones y datos:
+    Sobrepeso daba Infinity si el peso estandar era 0; eficiencia y
+    scrap tenian guardas incompletas. Todas las operaciones pasan por
+    Number(...) || 0 y solo dividen cuando el denominador es mayor a 0.
+    Tambien se quitaron las asignaciones a #SobrepesoObjCORRUGADOS y
+    #ScrapObjCORRUGADOS, ids que no existen en esta vista (eran de
+    Inicio).
+
+- Dashboard Corrugados / recargar:
+    No habia forma de refrescar sin recargar la pagina. Se agrego el
+    boton Actualizar (#corrRefresh): reinicia los acumuladores y los
+    arreglos, destruye las 3 instancias de Highcharts antes de
+    redibujar y apaga el loader cuando terminan los dos endpoints
+    (Promise.allSettled).
+
+- Dashboard Corrugados / aviso sin informacion:
+    GetDataGraph devuelve una fila de relleno (linea 0, codigos "N/A",
+    todo en cero), por eso la tabla "tenia 1 linea" sin produccion.
+    Ahora el pill y el aviso consideran solo lineas con volumen,
+    sobrepeso o eficiencia reales.
+
 
 
 7. PENDIENTES / SIGUIENTES VISTAS
 ------------------------------------------------------------------------
-- Vistas del menu que siguen con estilo heredado: NINGUNA.
-  Las 3 ultimas de Molinos (CatalogosMolineros, ReporteMolinos y
-  ConcentradoDeInventarios) quedaron redisenadas el 30/10/2026.
+- Vistas del menu con estilo heredado que quedan (modulo Operador
+  de Corrugado):
+    /Operador/PesajePTCorrugados
+    /Operador/EnvioScrapCorrugados
+    /Operador/ReimpresionesCorrugados
+  Las 3 usan titleHeader y sus hojas Operador/Corrugado/*.
+- Molinos ya no tiene vistas heredadas: las 3 ultimas
+  (CatalogosMolineros, ReporteMolinos y ConcentradoDeInventarios)
+  quedaron redisenadas el 30/10/2026.
+- Dashboard Corrugados (Operador) quedo redisenado y validado el
+  30/10/2026 (ver secciones 4 y 9).
 - Catalogos de Articulos (Molinos) quedo redisenado el 30/10/2026
   (ver seccion 4); falta la revision visual del usuario.
 - Catalogos de Molineros (Operadores de molino) quedo redisenado y
@@ -1127,6 +1204,7 @@ Notas:
     3bbdd57  fix(ui): iconos Font Awesome 5 que se veian en blanco
     c702b92  feat(ui): redisenar Reporte Molinos
     e695d57  feat(ui): redisenar Concentrado de Inventarios
+    239d71d  feat(ui): redisenar Dashboard de Corrugados (Operador)
     y los commits de documentacion posteriores.
 - PUSH PENDIENTE: Git Credential Manager pide reautenticacion (la
   credencial caduco el 30/10/2026). Ejecutar `git push` y completar el
@@ -1271,6 +1349,30 @@ Abrir con IIS Express en https://localhost:44390 y revisar:
       de la tarjeta, pero NO hace nada: la vista es un prototipo con
       datos fijos en el JS y aun no consulta la API.
     - Sin errores en consola.
+
+  Dashboard Corrugados    /Operador/DashboardCorrugados
+    - Carga sola. Header "ESTATUS DEL DÍA: TURNO N", subtítulo, pills de
+      Fecha y Planta y botón Actualizar.
+    - OJO con los acentos: si el header o las tarjetas muestran "Ã",
+      la vista se guardó sin BOM UTF-8 (ver sección 6).
+    - 3 KPIs en una fila (Volumen azul, Sobrepeso ámbar, Eficiencia
+      verde). Hoy GetDataGraph devuelve una fila de relleno en cero para
+      los turnos 1 y 2, así que los KPIs salen en 0.00 y el aviso
+      amarillo "Sin información para el turno actual" con "0 líneas" es
+      el dato real, no un fallo del diseño.
+    - Gráficas: carrusel con Volumen (barras azules), Sobrepeso
+      (objetivo gris punteado + real ámbar) y Eficiencia (barras verdes).
+      Flechas, scrollbar y autoplay de 5 s; el mouse encima pausa.
+      Para revisar el diseño con datos, en la consola:
+        const ch = id => Highcharts.charts.find(c => c && c.renderTo.id === id);
+        ch('VolumenesCorrugados').xAxis[0].setCategories(['L1','L2','L3','L4'], false);
+        ch('VolumenesCorrugados').series[0].setData([12500.5, 8300, 0, 15200.75], true);
+        ch('EficienciaCorrugados').xAxis[0].setCategories(['L1','L2','L3','L4'], false);
+        ch('EficienciaCorrugados').series[0].setData([91.2, 84.5, 0, 96.8], true);
+      (recargar después para volver a los datos reales).
+    - Actualizar: recarga sin refrescar, apaga el loader, no duplica
+      gráficas y regresa el carrusel a la primera.
+    - Sin scroll horizontal y sin errores en consola.
 
   Datos Maestros          /DatosMaestros/Index
     - Carga sola. Revisar que la tabla use header claro y que
@@ -1645,6 +1747,13 @@ Abrir con IIS Express en https://localhost:44390 y revisar:
   en inventario inicial; 283,760 de inventario teorico). Se probo el
   formateo de comas en los inputs y la rejilla con container queries
   (1 columna en ventana angosta, 3 columnas a partir de 860px utiles).
+
+- Dashboard Corrugados (Operador): validado en navegador el 30/10/2026
+  con la planta 1 y el turno 2. GetDataGraph devuelve hoy una sola fila
+  de relleno (linea 0, codigos "N/A", todo en cero), por eso la vista
+  muestra 0.00 y el aviso de sin informacion. Se probaron las 3
+  graficas con datos inyectados desde la consola, el boton Actualizar
+  (sin duplicar graficas) y el carrusel.
 
 - Entorno de ejecucion (30/10/2026):
     Portal: https://localhost:44390  (IIS Express, sitio PTM)
