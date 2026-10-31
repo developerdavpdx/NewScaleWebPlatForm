@@ -1,54 +1,130 @@
-﻿/*---------------------*/
-/*Div de bascula*/
-#DivBascula {
-    margin-right: 2rem;
+﻿/* ══════════════════════════════════════════════════════════════
+   Envío Scrap Corrugados (Operador / EnvioScrapCorrugados)
+   Todo el bloque está scopeado bajo .env-page para no filtrar reglas
+   al resto de las vistas (antes las reglas de table/td/th eran
+   globales y afectaban cualquier tabla del portal).
+   ══════════════════════════════════════════════════════════════ */
+
+.env-page {
+    --env-primary: #0058A1;
+    --env-primary-dark: #004a8a;
+    --env-primary-soft: #eef4fb;
+    --env-border: #dbe3ec;
+    --env-border-soft: #edf0f3;
+    --env-text: #343a40;
+    --env-muted: #6b7a8c;
+    --env-radius: 12px;
+    --env-green: #1b7a3d;
+
+    padding: 1.5rem 1.5rem 2rem;
+    font-family: 'Nunito', sans-serif;
+    color: var(--env-text);
 }
 
-/*Labels del switch y la bascula*/
-.LabelSwitchBascula {
-    margin-bottom: 6px;
-    font-weight: bold;
-    padding: 0; /*Eliminamos el padding que se agrega por la clase row*/
+/* ── Encabezado ─────────────────────────────────────────────── */
+.env-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .85rem;
+    margin-bottom: 1.25rem;
 }
 
-/*Stilos del switch de scrap sin cortes de cierra*/
-#DivSwitchScrap {
-    margin-left: 2rem;
+.env-title {
+    margin: 0;
+    padding-left: .85rem;
+    border-left: 5px solid var(--env-primary);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--env-primary);
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    line-height: 1.2;
 }
 
-.switch {
+.env-subtitle {
+    margin: .35rem 0 0 .95rem;
+    font-size: .85rem;
+    color: var(--env-muted);
+}
+
+.env-tools {
+    display: flex;
+    align-items: flex-end;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+    margin-left: auto;
+}
+
+/* ── Switch y báscula ───────────────────────────────────────── */
+.env-page .LabelSwitchBascula {
+    display: block;
+    margin: 0 0 .35rem;
+    padding: 0;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--env-muted);
+    white-space: nowrap;
+}
+
+.env-page #DivSwitchScrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.env-page #DivBascula {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.env-page #BasculaAsigned {
+    height: 34px;
+    min-width: 160px;
+    padding: .25rem .7rem;
+    border: 1px solid var(--env-border);
+    border-radius: 8px;
+    background-color: #f4f6f8;
+    font-family: inherit;
+    font-size: .84rem;
+    font-weight: 700;
+    color: var(--env-primary);
+    text-align: center;
+    opacity: 1;
+}
+
+/* Switch "scrap sin cortes de sierra" */
+.env-page .switch {
     position: relative;
     display: inline-block;
     width: 60px;
-    height: 34px;
+    height: 32px;
 }
 
-    /* Ocultar el checkbox original */
-    .switch input {
+    .env-page .switch input {
         opacity: 0;
         width: 0;
         height: 0;
     }
 
-/* Fondo del switch (cuando está apagado) */
-.slider {
+.env-page .slider {
     position: absolute;
     cursor: pointer;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    inset: 0;
     background-color: #ccc;
     transition: .4s;
     border-radius: 34px;
 }
 
-    /* El círculo interno del switch */
-    .slider:before {
+    .env-page .slider:before {
         position: absolute;
         content: "";
-        height: 26px;
-        width: 26px;
+        height: 24px;
+        width: 24px;
         left: 4px;
         bottom: 4px;
         background-color: white;
@@ -56,135 +132,325 @@
         border-radius: 50%;
     }
 
-/* Cuando el checkbox (switch) está marcado */
-input:checked + .slider {
-    background-color: #2196F3;
+.env-page input:checked + .slider {
+    background-color: var(--env-primary);
 }
 
-    /* Mover el círculo al otro lado cuando está marcado */
-    input:checked + .slider:before {
-        transform: translateX(26px);
+.env-page input:checked + .slider:before {
+    transform: translateX(28px);
+}
+
+/* ── Rejilla principal ──────────────────────────────────────── */
+.env-page #ContenedorPrincipal {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr);
+    gap: 1.25rem;
+    align-items: start;
+}
+
+/* ── Tarjetas ───────────────────────────────────────────────── */
+.env-card {
+    background: #fff;
+    border-radius: var(--env-radius);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .08);
+    overflow: hidden;
+    min-width: 0;
+}
+
+.env-card-header {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .85rem 1.5rem;
+    background-color: var(--env-primary-soft);
+    border-bottom: 1px solid var(--env-border);
+}
+
+    .env-card-header i {
+        color: var(--env-primary);
+        font-size: .95rem;
     }
 
-/*-----------*/
+    .env-card-header h5 {
+        margin: 0;
+        font-size: .85rem;
+        font-weight: 700;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+        color: var(--env-primary);
+        white-space: nowrap;
+    }
 
-/* Contenedor Principal */
-#ContenedorPrincipal {
-    display: flex;
-    gap: 2rem; /* espacio entre formulario y vista previa */
-    max-width: 100%;
-    padding: 1rem 2rem;
-    box-sizing: border-box;
+.env-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    height: 30px;
+    padding: 0 .75rem;
+    border-radius: 999px;
+    background-color: var(--env-primary-soft);
+    color: var(--env-primary);
+    font-size: .78rem;
+    font-weight: 600;
+    white-space: nowrap;
 }
 
-/* Vista previa ticket (del lado derecho) */
-#ticketScrap {
-    flex: 0 0 53%; /* ancho fijo de 55% */
-    background: white;
-    border-radius: 12px;
-    box-shadow: 0 5px 14px rgba(0,0,0,0.08);
+    .env-pill i {
+        font-size: .75rem;
+        opacity: .85;
+    }
+
+.env-pill-soft {
+    margin-left: auto;
+    background-color: #fff;
+    border: 1px solid var(--env-border);
 }
 
-/* Formulario de Scrap (del lado izquierdo)*/
-#formularioEnvioScrap {
-    flex: 0 0 45%; /* ancho fijo de 45% */
-    background: #f4f6f9;
-    border-radius: 12px;
-    box-shadow: 0 5px 14px rgba(0,0,0,0.08);
-    padding: 24px 28px;
+/* ── Formulario ─────────────────────────────────────────────── */
+.env-page #formularioEnvioScrap {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px 30px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.5rem;
+    padding: 1.35rem 1.5rem;
 }
-    /*Dividimos en columnas*/
-    #formularioEnvioScrap .InputForm {
+
+    .env-page #formularioEnvioScrap .InputForm {
         display: flex;
         flex-direction: column;
+        min-width: 0;
     }
+
         /* El último elemento (comentarios) abarca las dos columnas */
-        #formularioEnvioScrap .InputForm:last-child {
+        .env-page #formularioEnvioScrap .InputForm:last-child {
             grid-column: 1 / -1;
         }
 
-/*Etiquetas*/
-.LabelForm {
-    margin-bottom: 6px;
-    font-weight: bold;
+.env-page .LabelForm {
+    margin-bottom: .35rem;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--env-muted);
 }
 
-/*Divs de los inputs*/
-.InputForm {
-    width: 100%;
+.env-page #formularioEnvioScrap .form-control {
+    height: 38px;
+    padding: .3rem .7rem;
+    border: 1px solid #ced4da;
+    border-radius: 8px;
+    background-color: #fff;
+    font-family: inherit;
+    font-size: .84rem;
+    color: var(--env-text);
+    outline: none;
+    transition: border-color .2s, box-shadow .2s, background-color .2s;
 }
 
-/*-----*/
-
-/*Botones*/
-.Btns {
-    margin: 2rem 2rem;
+.env-page #formularioEnvioScrap textarea.form-control {
+    height: auto;
+    min-height: 74px;
+    resize: vertical;
 }
 
-
-/*---------------modal de confirmacion de scrap-------------------*/
-.my-custom-class .jconfirm-box {
-    background-color: #f5f5f5;
-    border-radius: 12px;
-    font-family: Arial, sans-serif;
-    color: #333;
+.env-page #formularioEnvioScrap .form-control:focus {
+    border-color: var(--env-primary);
+    box-shadow: 0 0 0 .15rem rgba(0, 88, 161, .2);
 }
 
-.my-custom-class .jconfirm-title {
-    font-weight: bold;
-    font-size: 20px;
-    color: #d9534f; /* color alerta */
+.env-page #formularioEnvioScrap .form-control:disabled {
+    background-color: #f2f5f8;
+    color: var(--env-muted);
+    cursor: not-allowed;
+    opacity: 1;
 }
 
-.my-custom-class .jconfirm-content {
-    font-size: 16px;
-    padding: 15px 10px;
+/* ── Botones ────────────────────────────────────────────────── */
+.env-page .env-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: .6rem;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--env-border-soft);
+    background-color: #fbfcfe;
+    margin: 0;
 }
 
-/*---------------Ticket de impresión-------------------*/
-
-
-.ticket {
-    font-size: 13px;
-    font-family: 'Times New Roman';
+.env-page .env-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    height: 38px;
+    padding: .45rem 1.15rem;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: #fff;
+    font-family: inherit;
+    font-size: .82rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .2s, color .2s, border-color .2s, box-shadow .2s;
 }
 
-td,
-th,
-tr,
-table {
-    border-top: 1px solid black;
-    border-collapse: collapse;
-}
-
-    td.columna1,
-    th.columna1 {
-        width: 125px;
-        max-width: 125px;
+    .env-page .env-btn:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 .15rem rgba(0, 88, 161, .25);
     }
 
-    td.columna2,
-    th.columna2 {
-        width: 125px;
-        max-width: 125px;
-        word-break: break-all;
+.env-page .env-btn-outline {
+    border-color: var(--env-primary);
+    color: var(--env-primary);
+}
+
+    .env-page .env-btn-outline:hover {
+        background: var(--env-primary);
+        color: #fff;
     }
 
-.centrado {
+.env-page .env-btn-primary {
+    background: var(--env-primary);
+    border-color: var(--env-primary);
+    color: #fff;
+}
+
+    .env-page .env-btn-primary:hover {
+        background: var(--env-primary-dark);
+        border-color: var(--env-primary-dark);
+        color: #fff;
+    }
+
+/* ── Vista previa del ticket ────────────────────────────────── */
+.env-page #ticketScrap {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+}
+
+.env-ticket-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .6rem;
+    flex: 1 1 auto;
+    margin: 1.5rem;
+    padding: 2.5rem 1rem;
+    border: 1px dashed var(--env-border);
+    border-radius: 10px;
+    background-color: #fbfcfe;
+    color: var(--env-muted);
+    font-size: .85rem;
     text-align: center;
-    align-content: center;
 }
 
-.ticket {
-    width: 250px;
-    max-width: 250px;
-    margin: auto;
+    .env-ticket-empty i {
+        font-size: 1.6rem;
+        color: #b6c1cd;
+    }
+
+    .env-ticket-empty.is-hidden {
+        display: none;
+    }
+
+.env-page #DivTicketPrevia {
+    margin: 1.25rem auto 1.5rem;
 }
 
-.img-ticket {
+/* ── Ticket ─────────────────────────────────────────────────── */
+.env-page .ticket {
+    width: 330px;
+    max-width: 330px;
+    padding: 14px 12px;
+    border: 1px solid var(--env-border);
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .06);
+    font-size: 12.5px;
+    font-family: 'Courier New', 'Times New Roman', monospace;
+    color: #1a1a1a;
+}
+
+    .env-page .ticket table {
+        width: 100%;
+        margin: 6px 0;
+        border-collapse: collapse;
+    }
+
+    .env-page .ticket th,
+    .env-page .ticket td {
+        padding: 3px 2px;
+        border-top: 1px solid #000;
+        vertical-align: top;
+    }
+
+    .env-page .ticket thead th {
+        border-top: none;
+        font-weight: 700;
+        text-align: left;
+    }
+
+    .env-page .ticket td.columna1,
+    .env-page .ticket th.columna1 {
+        width: 145px;
+        max-width: 145px;
+        white-space: nowrap;
+    }
+
+    .env-page .ticket td.columna2,
+    .env-page .ticket th.columna2 {
+        width: auto;
+        overflow-wrap: break-word;
+    }
+
+.env-page .centrado {
+    text-align: center;
+}
+
+.env-page .img-ticket {
     max-width: inherit;
     width: inherit;
+}
+
+.env-page .env-ticket-power {
+    margin: .75rem 0 0;
+    color: #8a8f95;
+    font-size: 10px;
+    letter-spacing: .05em;
+}
+
+/* ── Confirmación (jquery-confirm) ──────────────────────────── */
+.env-page .jconfirm-box {
+    border-radius: 12px;
+}
+
+/* ── Responsive ─────────────────────────────────────────────── */
+@media (max-width: 1199px) {
+    .env-page #ContenedorPrincipal {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 767px) {
+    .env-page {
+        padding: 1rem;
+    }
+
+    .env-page #formularioEnvioScrap {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .env-tools {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .env-page .env-actions {
+        flex-direction: column-reverse;
+    }
+
+    .env-page .env-btn {
+        width: 100%;
+    }
 }

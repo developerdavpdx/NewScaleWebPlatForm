@@ -233,6 +233,7 @@ $(document).ready(async () => {
 
         //Des-Ocultamos el preview
         $("#DivTicketPrevia").attr("hidden", false);
+        $("#envTicketEmpty").addClass("is-hidden");
 
         //devolvemos el default del id para un siguiente escaneo
         NextIdScrap = 0;
@@ -447,6 +448,7 @@ $(document).ready(async () => {
 
         //volvemos a ocultar el div de la vista previa
         $("#DivTicketPrevia").attr("hidden", true);
+        $("#envTicketEmpty").removeClass("is-hidden");
     }
 
     //Funcio para obtener el turno
