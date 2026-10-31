@@ -1311,6 +1311,15 @@ Reglas:
     Se reemplazo la logica de .sidebar-hidden (que usaba display:none y
     no ajustaba el contenido) por clases en el body.
 
+- Dashboard Molinos / acentos rotos (RESUELTO 30/10/2026):
+    La vista tenia 5 caracteres U+FFFD en el texto ("d? a", "informaci?
+    n", "actualizar? n", "Gr? ficas", "gr? fica") y ademas estaba
+    guardada SIN BOM, por lo que Razor la compilaba como ANSI. Se
+    reemplazaron por los acentos correctos y se guardo con BOM UTF-8.
+    Tambien se corrigio "conexi? n" en
+    Scripts/Corrugado/OrdenesFabricacion/OrdenesFabricacionCorrugado.js.
+    Se revisaron todas las vistas y scripts: no quedan U+FFFD.
+
 
 
 7. PENDIENTES / SIGUIENTES VISTAS
@@ -1398,6 +1407,7 @@ Notas:
     5bcbe79  feat(ui): redisenar Envio Scrap de Corrugados (Operador)
     b10b81b  feat(ui): redisenar Reimpresiones de Corrugados (Operador)
     8bdb57d  feat(ui): boton para ocultar y mostrar el menu lateral
+    f7cecac  fix(ui): reparar acentos rotos en Dashboard Molinos
     y los commits de documentacion posteriores.
 - PUSH PENDIENTE: Git Credential Manager pide reautenticacion (la
   credencial caduco el 30/10/2026). Ejecutar `git push` y completar el
@@ -2059,12 +2069,14 @@ Abrir con IIS Express en https://localhost:44390 y revisar:
   probo con un id inexistente para revisar el estado de error; no se
   imprimio nada.
 
-- Menu lateral: validado el 30/10/2026 con una pagina de prueba local
-  (el sitio estaba detenido). Con 1022px de ancho: al ocultar, el
+- Menu lateral: validado en la app real el 30/10/2026 (IIS Express
+  levantado, sesion de prueba). Con 1022px de ancho: al ocultar, el
   contenido paso de 695px a 1007px, margin-left de 312px a 0 y el menu
-  se traslado fuera de pantalla; el estado se guardo en localStorage y
-  al recargar arranco oculto sin parpadeo. Falta la revision visual
-  dentro del portal cuando este levantado IIS Express.
+  se traslado fuera de pantalla; aria-expanded cambio a false y el
+  estado se guardo en localStorage. Al navegar a /Molinos/ReporteMolinos
+  siguio oculto (sin parpadeo) y al mostrarlo volvio a 695px/312px.
+  Falta probar el modo angosto (<= 991px) en un equipo con esa
+  resolucion.
 
 - Entorno de ejecucion (30/10/2026):
     Portal: https://localhost:44390  (IIS Express, sitio PTM)
