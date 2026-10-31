@@ -1,4 +1,4 @@
-﻿
+
 //formateamos los valores para que devuelva los miles separados por "," [creamos esta funcion al inicio para que exista antes de intentar usarla]
 function FarmatoConComas(number) {
     //si el valor es null o undefined retornamos "-"
@@ -50,54 +50,75 @@ let FechaFinFiltro = `${year}-${month}-${day}`;
 
 $(function () {
 
+    //idioma y estado vacio comunes a las 4 tablas
+    const idiomaTablas = {
+        emptyTable: "Sin información para mostrar",
+        zeroRecords: "No se encontraron registros",
+        info: "",
+        infoEmpty: "",
+        search: "Buscar:"
+    };
+
     //Accedemos a las tabla donde dibujaremos los resultados
     //Tabla1
     tableInventarioInicial = $("#TableInvInicial").DataTable({
         ordering: false,
-        responsive: true,
+        responsive: false,
+        autoWidth: false,
         paging: false,
         searching: false,
         info: false,
         lengthChange: false,
+        language: idiomaTablas
     });
 
     //Tabla2
     tableEntradasScrap = $("#TableEntradasScrap").DataTable({
         ordering: false,
-        responsive: true,
+        responsive: false,
+        autoWidth: false,
         paging: false,
         searching: false,
         info: false,
         lengthChange: false,
+        language: idiomaTablas
     });
 
     //Tabla3
     tableProduccionMolinos = $("#TableProduccionMolinos").DataTable({
         ordering: false,
-        responsive: true,
+        responsive: false,
+        autoWidth: false,
         paging: false,
         searching: false,
         info: false,
         lengthChange: false,
+        language: idiomaTablas
     });
 
     //Tabla4
     TableInventarioTeoricoMolinos = $("#TableInventarioTeoricoMolinos").DataTable({
         ordering: false,
-        responsive: true,
+        responsive: false,
+        autoWidth: false,
         paging: false,
         searching: false,
         info: false,
         lengthChange: false,
+        language: idiomaTablas
     });
 
     //obtenemos la planta:
     localStorage.planta == '335' ? planta = '2' : planta = '1'
+    //la mostramos en el pill del encabezado
+    const pillPlanta = document.getElementById("ciPlanta");
+    if (pillPlanta) {
+        pillPlanta.textContent = planta;
+    }
     //obtenemos el turno
     turno = obtenerTurno();
 
-    //Obtenemos los datos para la tabla de Reportes (Molinos) [default sin filtro]
-    //ObtenerDatosReporteMolinos(planta, FechaInicioFiltro, FechaFinFiltro, turno);
+    //pintamos las 4 tablas con la informacion de la planta
     tableInventarioInicial.rows.add(rowsTabla1).draw()
     tableEntradasScrap.rows.add(rowsTabla2).draw()
     tableProduccionMolinos.rows.add(rowsTabla3).draw()
@@ -111,79 +132,6 @@ $(function () {
             $(this).val(FarmatoConComas(rawValue));
         }
     });
-
-    function ObtenerDatosReporteMolinos(planta, FechaInicioFiltro, FechaFinFiltro, turno) {
-        loader.style.display = "flex";
-
-        //si no se selecciona ningun turno, asignamos el valor de 3 para pasarlo al api y tratarlo como "sin turno"
-        if (turno != 1 && turno != 2) {
-            turno = 3
-        }
-
-        fetch(`${urlApi}/Molinos/ObtenerDatosReporteMolinos`, {
-            method: "GET",
-            headers: {
-                "Content-Type": "application/json;charset=utf-8",
-                Planta: planta,
-                FechaInicio: FechaInicioFiltro,
-                FechaFin: FechaFinFiltro,
-                Turno: turno
-            },
-        }).then((response) => {
-            if (response.ok) {
-                return response.json();
-            } else {
-                return response.json().then((errorData) => {
-                    // Si la respuesta no es 200, 
-                    return Promise.reject(errorData.message || "Error en la solicitud dentro del controlador");
-                });
-            }
-        })
-            .then((jsonData) => {
-                // revisamos que los datos devueltos sean válidos
-                //console.log(jsonData);
-                datosReporteMolinos = jsonData.datosMolinosReporte
-
-                for (x = 0; x < datosReporteMolinos.length; x++) {
-
-                    rowsTabla.push([
-                        datosReporteMolinos[x].molino,
-                        datosReporteMolinos[x].turno,
-                        datosReporteMolinos[x].fechaPesaje,
-                        datosReporteMolinos[x].operador,
-                        datosReporteMolinos[x].objetivoDeProduccion,
-                        datosReporteMolinos[x].codigo,
-                        datosReporteMolinos[x].pesoTotal,
-                        datosReporteMolinos[x].horasProgramadas,
-                        datosReporteMolinos[x].horasParo,
-                    ])
-
-                }
-
-                tableReporteMolino.rows.add(rowsTabla).draw()
-
-                //Si no existen registros mostramos el mensaje
-                if (datosReporteMolinos.length == 0) {
-                    iziToast.error({
-                        position: "topRight",
-                        title: `NO SE ENCONTRARON DATOS`,
-                        message: `<p>No existen registros con los filtros seleccionados</p>`,
-                    });
-                }
-
-                loader.style.display = "none";
-            })
-            .catch((error) => {
-                console.error("Error en la solicitud:", error);
-                iziToast.error({
-                    position: "topRight",
-                    title: `NO SE ENCONTRARON DATOS`,
-                    message: `<p>Motivo: ${error}</p>`,
-                });
-                loader.style.display = "none";
-            });
-    };
-
 
     //Funciones Auxiliares
 
@@ -218,27 +166,5 @@ $(function () {
     //    logOut();
     //});
 
-    //Btn Search
-    $(document).on("click", "#SearcReporteMolinos", function () {
-        //obtenemos los datos a enviar
-        let FechaInicioSearch = $('#FechaInicioReprMolino').val()
-        let FechaFinSearch = $('#FechafinReprMolino').val()
-        turno = $('#InputturnoMolinos').val();
 
-        //validamos que los campos no esten vacios
-        if (FechaFinFiltro == "" || FechaFinFiltro == "" || turno == "") {
-            iziToast.error({
-                position: "topRight",
-                title: `CAMPOS VACIOS`,
-                message: `<p>Favor de llenar todos los campos de búsqueda</p>`,
-            });
-        } else {
-            //Limpiamos la tabla y los datos de las lineas
-            tableReporteMolino.clear().draw()
-            rowsTabla = [];
-
-            //Es la misma funcion para buscar y en default
-            ObtenerDatosReporteMolinos(planta, FechaInicioSearch, FechaFinSearch, turno)
-        }
-    });
 });

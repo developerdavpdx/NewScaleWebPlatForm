@@ -1,132 +1,315 @@
-﻿.titleHeader {
-    background-color: #075DA5;
-    color: white;
-    font-size: 22px;
-    text-align: center;
-    height: 50px;
-    font-weight: bolder;
+﻿/* ══════════════════════════════════════════════════════════════
+   Concentrado de inventarios (Molinos / ConcentradoDeInventariosMolino)
+   Todo el bloque está scopeado bajo .ci-page para no filtrar reglas
+   al resto de las vistas.
+   ══════════════════════════════════════════════════════════════ */
+
+.ci-page {
+    --ci-primary: #0058A1;
+    --ci-primary-dark: #004a8a;
+    --ci-primary-soft: #eef4fb;
+    --ci-border: #dbe3ec;
+    --ci-border-soft: #edf0f3;
+    --ci-text: #343a40;
+    --ci-muted: #6b7a8c;
+    --ci-radius: 12px;
+    --ci-green: #1b7a3d;
+
+    padding: 1.5rem 1.5rem 2rem;
+    font-family: 'Nunito', sans-serif;
+    color: var(--ci-text);
 }
 
-.containerTitle {
-    background-color: white;
+/* ── Encabezado ─────────────────────────────────────────────── */
+.ci-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .85rem;
+    margin-bottom: 1.25rem;
 }
 
-.containerFilters {
-    background-color: white;
-}
-
-tbody tr {
-    text-align: center
-}
-
-.btn-details {
-    width: 100%
-}
-
-label {
+.ci-title {
+    margin: 0;
+    padding-left: .85rem;
+    border-left: 5px solid var(--ci-primary);
     font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--ci-primary);
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    line-height: 1.2;
 }
 
-.card-header {
+.ci-subtitle {
+    margin: .35rem 0 0 .95rem;
+    font-size: .85rem;
+    color: var(--ci-muted);
+}
+
+.ci-tools {
     display: flex;
     align-items: center;
-    justify-content: center;
-    background-color: #075DA5;
-    color: white;
+    gap: .6rem;
+    flex-wrap: wrap;
+    margin-left: auto;
 }
 
-#search {
-    display: flex;
+.ci-pill {
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    cursor: pointer
-}
-
-/* agregamos un fondo diferente a las filas impares en la tabla */
-#RowsConcentradoInv tr:nth-child(odd) {
-    background-color: #d1fcff73 !important;
-}
-
-#RowsConcentradoInv tr {
-    box-shadow: inset 0 5px 8px -7px rgba(0,0,0,0.5) !important;
-}
-
-/* Ajustamos los inputs dinamicos de la tabla Inventario Inicial */
-.InputDin {
-    height: 1.3rem;
-    width: 110%;
-    font-size: large;
-}
-
-/* Boton actualizar de la tabla Inventario Inicial */
-#BtnUpdateConcentradoInv {
-    width: 103px;
-}
-
-/* AJUSTES DE LAS TABLAS UNITARIAMENTE */
-/* Ajusta el tamaño de las tablas laterales */
-.col-md-4 {
-    flex: 0 0 25%; /* Ocupa menos espacio en las tablas de los lados */
-    max-width: 25%;
-    font-size: 0.85rem;
+    gap: .35rem;
+    height: 38px;
+    padding: 0 .9rem;
+    border-radius: 999px;
+    background-color: var(--ci-primary-soft);
+    color: var(--ci-primary);
+    font-size: .82rem;
+    font-weight: 600;
     white-space: nowrap;
 }
 
-    /* Aumenta el espacio de la tabla central */
-    .col-md-4.center-table {
-        flex: 0 0 50%; /* La tabla central ocupa más espacio */
-        max-width: 50%;
+    .ci-pill i {
+        font-size: .8rem;
+        opacity: .85;
     }
 
-/* Acomoda el ancho de columnas en función del contenido */
-.TableEntradasScrap th, .TableEntradasScrap td {
-    font-size: 0.85rem; /* Reducimos el tamaño de la fuente para la tabla central */
+    .ci-pill b {
+        font-size: .95rem;
+    }
+
+    .ci-pill-soft {
+        margin-left: auto;
+        height: 30px;
+        padding: 0 .75rem;
+        background-color: #fff;
+        border: 1px solid var(--ci-border);
+        font-size: .78rem;
+    }
+
+/* ── Rejilla de tarjetas ────────────────────────────────────── */
+/* El ancho util depende del menu lateral, no del viewport:
+   usamos container queries para decidir cuantas columnas caben. */
+.ci-page {
+    container-type: inline-size;
+}
+
+.ci-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+    margin-bottom: 1.25rem;
+}
+
+@container (min-width: 860px) {
+    .ci-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr) minmax(0, 1fr);
+    }
+}
+
+/* ── Tarjetas ───────────────────────────────────────────────── */
+.ci-card {
+    background: #fff;
+    border-radius: var(--ci-radius);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .08);
+    overflow: hidden;
+    min-width: 0;
+}
+
+.ci-card-header {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .85rem 1.25rem;
+    background-color: var(--ci-primary-soft);
+    border-bottom: 1px solid var(--ci-border);
+}
+
+    .ci-card-header i {
+        color: var(--ci-primary);
+        font-size: .95rem;
+    }
+
+    .ci-card-header h5 {
+        margin: 0;
+        font-size: .82rem;
+        font-weight: 700;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+        color: var(--ci-primary);
+        white-space: nowrap;
+    }
+
+.ci-card-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: .85rem 1.25rem;
+    border-top: 1px solid var(--ci-border-soft);
+    background-color: #fbfcfe;
+}
+
+/* ── Botones ────────────────────────────────────────────────── */
+.ci-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    height: 38px;
+    padding: .45rem 1.05rem;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: #fff;
+    font-family: inherit;
+    font-size: .82rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .2s, color .2s, border-color .2s, box-shadow .2s;
+}
+
+    .ci-btn:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 .15rem rgba(0, 88, 161, .25);
+    }
+
+.ci-btn-outline {
+    border-color: var(--ci-primary);
+    color: var(--ci-primary);
+}
+
+    .ci-btn-outline:hover {
+        background: var(--ci-primary);
+        color: #fff;
+    }
+
+/* ── Contenedores de tabla (scroll propio) ──────────────────── */
+.ci-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+/* ── Tablas ─────────────────────────────────────────────────── */
+.ci-page .dataTables_wrapper {
+    width: 100%;
+    padding: 0;
+}
+
+.ci-page .ci-table {
+    width: 100% !important;
+    margin-bottom: 0;
+    border-collapse: collapse !important;
+    border-spacing: 0;
+}
+
+    /* Neutraliza las reglas globales de Styles/Flje.css */
+    .ci-page .ci-table thead,
+    .ci-page .ci-table thead tr {
+        box-shadow: none !important;
+    }
+
+    .ci-page .ci-table thead th {
+        background-color: var(--ci-primary-soft) !important;
+        color: var(--ci-primary) !important;
+        font-size: .72rem;
+        font-weight: 700;
+        text-align: center;
+        vertical-align: middle;
+        padding: .7rem .55rem;
+        border: none;
+        border-bottom: 2px solid var(--ci-primary) !important;
+        box-shadow: none !important;
+        white-space: nowrap;
+        text-transform: uppercase;
+        letter-spacing: .03em;
+    }
+
+    .ci-page .ci-table tbody td {
+        text-align: center;
+        vertical-align: middle;
+        padding: .5rem .55rem;
+        font-size: .84rem;
+        color: var(--ci-text);
+        border-top: 1px solid var(--ci-border-soft);
+        border-bottom: none;
+        box-shadow: none !important;
+    }
+
+        /* Nombre del código a la izquierda; el resto centrado */
+        .ci-page .ci-table tbody td:nth-child(1) {
+            text-align: left;
+            font-weight: 600;
+            color: var(--ci-primary);
+            white-space: nowrap;
+        }
+
+    .ci-page .ci-table tbody tr:nth-child(even) > * {
+        background-color: #f9fbfd;
+    }
+
+    .ci-page .ci-table tbody tr:hover > * {
+        background-color: #f3f8fd !important;
+        box-shadow: none !important;
+    }
+
+/* Tabla central: un poco mas compacta */
+.ci-page .TableEntradasScrap th,
+.ci-page .TableEntradasScrap td {
+    font-size: .8rem;
     white-space: nowrap;
 }
 
-    /* Ajusta las columnas de "Código" y "PPVC" para dar más espacio */
-    .TableInvInicial th:nth-child(1), .TableProdMol th:nth-child(1),
-    .TableEntradasScrap th:nth-child(1), .TableEntradasScrap th:nth-child(3) {
-        width: 25%; /* La columna "Código" en todas las tablas */
-    }
-
-    .TableInvInicial th:nth-child(2), .TableProdMol th:nth-child(2),
-    .TableEntradasScrap th:nth-child(2) {
-        width: 10%; /* Columna "PPVC" y "Cantidad" */
-    }
-    /* Resto de columnas en la tabla central */
-    .TableEntradasScrap th:nth-child(n+4) {
-        width: 10%;
-    }
-
-/* Reduce el padding de las celdas en la tercera tabla */
-.TableProdMol th, .TableProdMol td {
-    padding: 0.5rem 0rem; /* Ajusta según lo necesites; reduce los valores para menos espacio */
+/* ── Inputs dinámicos del inventario inicial ────────────────── */
+.ci-page .InputDin {
+    width: 100%;
+    min-width: 90px;
+    height: 32px;
+    padding: .15rem .45rem;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    background-color: #fff;
+    font-family: inherit;
+    font-size: .84rem;
+    font-weight: 700;
+    color: var(--ci-primary);
+    text-align: center;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
 }
 
-    /* Ajusta el ancho de las columnas en la tercera tabla */
-    .TableProdMol th:nth-child(1), .TableProdMol td:nth-child(1) {
-        width: 70%; /* Columna "Código" */
+    .ci-page .InputDin:focus {
+        border-color: var(--ci-primary);
+        box-shadow: 0 0 0 .15rem rgba(0, 88, 161, .2);
     }
 
-    .TableProdMol th:nth-child(2), .TableProdMol td:nth-child(2) {
-        width: 30%; /* Columna "Cantidad (KG)" */
+/* ── Inventario teórico (resumen) ───────────────────────────── */
+.ci-card-total .ci-table thead th {
+    font-size: .72rem;
+}
+
+.ci-page .ci-card-total .ci-table tbody td {
+    padding: 1rem .55rem;
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--ci-primary);
+    background-color: var(--ci-primary-soft);
+    letter-spacing: .02em;
+    text-align: center;
+}
+
+/* ── Responsive ─────────────────────────────────────────────── */
+@media (max-width: 767px) {
+    .ci-page {
+        padding: 1rem;
     }
 
-/* Cuando las patanllas sean menores a 1601px en ancho*/
-@media only screen and (max-width: 1601px) {
-    .TituloDinMenor {
-        font-size: large;
+    .ci-tools {
+        width: 100%;
+        margin-left: 0;
     }
 
-    /* Activa el scroll horizontal en las tablas */
-    .table-responsive {
-        overflow-x: auto;
-    }
-
-    /* Ajusta el tamaño de las fuentes para optimizar el espacio */
-    .table th, .table td {
-        font-size: 0.9rem;
-        padding: 0.5rem;
+    .ci-card-header {
+        flex-wrap: wrap;
     }
 }
