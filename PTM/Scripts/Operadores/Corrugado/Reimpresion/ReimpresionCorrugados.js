@@ -3,8 +3,31 @@
 let tableTickets;   //tabla principal
 let loader = document.getElementById("loaderDiv");
 let ZplPritn;   //aqui guardamos el zpl previsualizado para mandarlo a imprimir si el usuario lo desea
+let ticketsCache = [];  //tickets obtenidos del api, para filtrar en el navegador
 let WebApiURL = localStorage.getItem("webapiurl");
 let planta = localStorage.planta == '335' ? '2' : '1';
+
+//escapamos el texto que venga del api antes de pintarlo en la tabla
+function rpEsc(valor) {
+    if (valor === null || valor === undefined) {
+        return "";
+    }
+    return String(valor).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+}
+
+//el nombre puede venir codificado; si no se puede decodificar, se usa tal cual
+function rpDecode(valor) {
+    if (valor === null || valor === undefined) {
+        return "";
+    }
+    try {
+        return decodeURIComponent(valor);
+    } catch (e) {
+        return String(valor);
+    }
+}
 
 //funcion principal...
 $(document).ready(() => {
@@ -14,7 +37,33 @@ $(document).ready(() => {
     //configuramos la tabla
     tableTickets = $("#tableTickets").DataTable({
         ordering: false,
-        responsive: true
+        responsive: false,
+        autoWidth: false,
+        searching: false,
+        info: false,
+        lengthChange: true,
+        language: {
+            search: "Buscar:",
+            lengthMenu: "Mostrar _MENU_ registros",
+            info: "Mostrando _START_ a _END_ de _TOTAL_ tickets",
+            infoEmpty: "Sin tickets",
+            infoFiltered: "(filtrado de _MAX_ tickets)",
+            zeroRecords: "No se encontraron tickets",
+            emptyTable: "Sin tickets para mostrar",
+            paginate: {
+                first: "Primero",
+                previous: "Anterior",
+                next: "Siguiente",
+                last: "Último"
+            }
+        },
+        drawCallback: function () {
+            const total = this.api().rows({ search: 'applied' }).count();
+            const contador = document.getElementById("rpTicketsCount");
+            if (contador) {
+                contador.textContent = total;
+            }
+        }
     })
 
     //-----------------------------------------------------------------------------------
@@ -24,8 +73,8 @@ $(document).ready(() => {
 
 
     //------------------------------------------FUNCTIOS-----------------------------------------
-    //Para obtener los tickets a reeimprimir (llena la tabla principañ)
-    function peticionObtenerTickets() {//})
+    //Para obtener los tickets a reeimprimir (llena la tabla principal)
+    function peticionObtenerTickets() {
         fetch(`${WebApiURL}/api/InfoTickets/GetTickets2`, {    //Conecta directo al api, sin controller intermedio [la url la inyectamos desde el web.config en el html del layout]
             method: 'GET',
             headers: {
@@ -36,114 +85,106 @@ $(document).ready(() => {
         }).then((response) => {
             return response.ok ? response.json() : Promise.reject(response)
         }).then((jsonData) => {
-            let tickets = jsonData.ticketsInfos
-            let Rows = []
-            for (x = 0; x < tickets.length; x++) {
-                //creamos el boton para abrir el modal de reimpresion
-                //let btnReimprimir = `<buton class="btn btn-info" data-toggle="modal" data-target="#TicketModal" data-id="${tickets[x].idTicket}" onclick="ReimprimirTicket(this)">Reimpresión</buton>`;
-                let btnReimprimir = `<buton class="btn btn-info btnReimprimirTicket" value = "${tickets[x].idTicket}" >Reimpresión</buton>`;
-                Rows.push([
-                    tickets[x].folio,
-                    tickets[x].ordenFabricacion,
-                    tickets[x].itemCode,
-                    tickets[x].itemName,
-                    btnReimprimir
-                ])
-            }
-
-            //dibujamos los registros en la tabla
-            tableTickets.rows.add(Rows).draw();
+            //guardamos la lista completa para filtrar en el navegador
+            ticketsCache = (jsonData && jsonData.ticketsInfos) ? jsonData.ticketsInfos : [];
+            pintarTickets(ticketsCache);
             loader.style.display = "none";
         }).catch((error) => {
+            console.error("Error en peticionObtenerTickets:", error);
+            iziToast.error({
+                position: "topRight",
+                title: `NO SE OBTUVIERON LOS TICKETS`,
+                message: `<p>Motivo: ${error}</p>`,
+            });
             loader.style.display = "none";
         })
     }
 
-    //para filtrar tickets
+    //pinta en la tabla la lista de tickets recibida
+    function pintarTickets(lista) {
+        tableTickets.clear();   //limpiamos los registros pasados
+
+        const Rows = [];
+        for (let x = 0; x < lista.length; x++) {
+            const ticket = lista[x];
+            //creamos el boton para abrir el modal de reimpresion
+            const btnReimprimir = `<button type="button" class="rp-action btnReimprimirTicket" value="${rpEsc(ticket.idTicket)}">
+                <i class="fa fa-print" aria-hidden="true"></i> Reimprimir
+            </button>`;
+
+            Rows.push([
+                rpEsc(ticket.folio),
+                rpEsc(ticket.ordenFabricacion),
+                rpEsc(ticket.itemCode),
+                rpEsc(rpDecode(ticket.itemName)),
+                btnReimprimir
+            ])
+        }
+
+        tableTickets.rows.add(Rows).draw();
+    }
+
+    //filtra los tickets en el navegador (la API no expone el endpoint FilterTickets2)
     function FiltrarTickets() {
         loader.style.display = 'flex';
 
-        let folioT;
-        let turnoT;
-        let fechaInicioT;
-        let fechaFinT;
-
-        let folio = document.getElementById("folioInp").value;
-        let turno = document.getElementById("turnoInp").value;
-        let fechaInicio = document.getElementById("fechaInicioInp").value;
+        const folio = document.getElementById("folioInp").value.trim();
+        const turno = document.getElementById("turnoInp").value;
+        const fechaInicio = document.getElementById("fechaInicioInp").value;
         let fechaFin = document.getElementById("fechaFinInp").value;
 
-        //si no se selecciona ningun filtro, realizamos la busqueda default
-        if (folio == "" && turno == "" && fechaInicio == "" && fechaFin == "") {
-            tableTickets.clear().draw();    //limpiar tabla de registros pasados
-            peticionObtenerTickets();
-            return;
-        }
-
-        // Si turno es 1 o 2 y hay fechaInicio, calculamos fechaFin = fechaInicio + 1 día (ya que fechaFin se encuentra deshabilitado para evitar errores de operador)
+        //si hay turno 1 o 2 y fecha de inicio, acotamos la fecha fin al dia siguiente
         if ((turno === "1" || turno === "2") && fechaInicio !== "") {
-            const d = new Date(fechaInicio);     // fechaInicio viene como 'yyyy-mm-dd'
-            d.setDate(d.getDate() + 2);          // sumamos 1 día
+            const d = new Date(fechaInicio + "T00:00:00");
+            d.setDate(d.getDate() + 2);
 
-            // Formatear de vuelta a 'yyyy-mm-dd' [web:6]
             const year = d.getFullYear();
             const month = String(d.getMonth() + 1).padStart(2, '0');
             const day = String(d.getDate()).padStart(2, '0');
             fechaFin = `${year}-${month}-${day}`;
         }
 
-        //si el turnos es "0" (seleccione), significa que el usuario esta buscando tickets de turno 1 0 2, asi que mandamos "turno" como "", para que el api devuelva los resultados de truno 1 o 2
-        if (turno == "0") {
-            turno = "";
-        }
+        const ini = fechaInicio ? new Date(fechaInicio + "T00:00:00") : null;
+        const fin = fechaFin ? new Date(fechaFin + "T23:59:59") : null;
 
-        folio == "" ? folioT = '' : folioT = folio.toString();
-        turno == "" ? turnoT = '' : turnoT = turno.toString();
-        fechaInicio == "" ? fechaInicioT = '' : fechaInicioT = fechaInicio.toString();
-        fechaFin == "" ? fechaFinT = '' : fechaFinT = fechaFin.toString();
-
-        //fetch(`${urlApi}/InfoTickets/FilterTickets2`, {
-        fetch(`${WebApiURL}/api/InfoTickets/FilterTickets2`, {    //Conecta directo al api, sin controller intermedio [la url la inyectamos desde el web.config en el html del layout]
-            method: "GET",
-            headers: {
-                'Content-Type': 'application/json;charset=utf-8',
-                "folio": folioT,
-                "turno": turnoT,
-                "fechaInicio": fechaInicioT,
-                "fechaFin": fechaFinT,
-                "planta": planta,
-                "proceso": "Corrugado"
+        const filtrados = ticketsCache.filter(function (ticket) {
+            //folio: coincidencia parcial sin distinguir mayusculas
+            if (folio && String(ticket.folio || "").toLowerCase().indexOf(folio.toLowerCase()) === -1) {
+                return false;
             }
-        }).then((response) => {
-            return response.ok ? response.json() : Promise.reject(response);
-        }).then((jsonData) => {
-            //console.log(jsonData);
-            tableTickets.clear().draw();    //limpiar tabla de registros pasados
-            let ticketsInfo = jsonData.tickets;
-
-            let rows = [];
-            for (let x = 0; x < ticketsInfo.length; x++) {
-                let btnReimprimir = `<buton class="btn btn-info btnReimprimirTicket" value = "${ticketsInfo[x].idTicket}" >Reimpresión</buton>`;
-                rows.push([
-                    ticketsInfo[x].folio,
-                    ticketsInfo[x].ordenFabricacion,
-                    ticketsInfo[x].itemCode,
-                    decodeURIComponent(ticketsInfo[x].itemName),
-                    btnReimprimir
-                ])
+            //turno exacto
+            if ((turno === "1" || turno === "2") && Number(ticket.turno) !== Number(turno)) {
+                return false;
             }
-            //dibujamos los registros encontrados
-            tableTickets.rows.add(rows).draw();
-            loader.style.display = "none";
-        }).catch((error) => {
-            loader.style.display = "none";
-            console.log(error);
-        })
+            //rango de fechas (fechaPesaje viene como ISO)
+            if (ini || fin) {
+                const fecha = ticket.fechaPesaje ? new Date(ticket.fechaPesaje) : null;
+                if (!fecha || isNaN(fecha.getTime())) {
+                    return false;
+                }
+                if (ini && fecha < ini) {
+                    return false;
+                }
+                if (fin && fecha > fin) {
+                    return false;
+                }
+            }
+            return true;
+        });
+
+        pintarTickets(filtrados);
+        loader.style.display = 'none';
     }
 
     //genera el zpl y abre el modal de acuerdo al registro seleccionado, para previsualizar el ticket a imprimir
     async function PreviewTicket(idRempresion) {
         let id = idRempresion
+
+        //abrimos el modal con un aviso mientras se genera la vista previa
+        const modalBody = document.getElementById('modal-ticket-body');
+        modalBody.innerHTML = `<div class="rp-preview-msg"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i><span>Generando vista previa...</span></div>`;
+        $('#TicketModal').modal('show');
+
         fetch(`${WebApiURL}/api/InfoTickets/GetTicketById`, {   //Conecta directo al api, sin controller intermedio [la url la inyectamos desde el web.config en el html del layout]
             method: "GET",
             headers: {
@@ -154,19 +195,24 @@ $(document).ready(() => {
             return response.ok ? response.json() : Promise.reject(response)
         }).then(async (jsonData) => {
 
+            const ticket = (jsonData && jsonData.ticketsInfos && jsonData.ticketsInfos[0]) ? jsonData.ticketsInfos[0] : null;
+            if (!ticket) {
+                throw new Error('El ticket no tiene información para previsualizar');
+            }
+
             //desglosamos los datos que usaremos en el zpl
-            const fechaHora = ConvertDate(jsonData.ticketsInfos[0].fechaPesaje);
-            const folio = jsonData.ticketsInfos[0].folio;
-            const turno = jsonData.ticketsInfos[0].turno;
-            const linea = jsonData.ticketsInfos[0].id_Linea;
-            const operacion = jsonData.ticketsInfos[0].operacion;
-            const codigo = jsonData.ticketsInfos[0].itemCode;
-            const numTubos = jsonData.ticketsInfos[0].numTubos;
-            const pesoNeto = jsonData.ticketsInfos[0].pesoNeto.toFixed(2) + " KG";
-            const pesoTubos = jsonData.ticketsInfos[0].pesoTubo.toFixed(2) + " KG";
-            const sobrepeso = jsonData.ticketsInfos[0].porcentaje.toFixed(2) + " %";
-            const Of = jsonData.ticketsInfos[0].ordenFabricacion;
-            const descripcion = jsonData.ticketsInfos[0].itemName;
+            const fechaHora = ConvertDate(ticket.fechaPesaje);
+            const folio = ticket.folio;
+            const turno = ticket.turno;
+            const linea = ticket.id_Linea;
+            const operacion = ticket.operacion;
+            const codigo = ticket.itemCode;
+            const numTubos = ticket.numTubos;
+            const pesoNeto = (Number(ticket.pesoNeto) || 0).toFixed(2) + " KG";
+            const pesoTubos = (Number(ticket.pesoTubo) || 0).toFixed(2) + " KG";
+            const sobrepeso = (Number(ticket.porcentaje) || 0).toFixed(2) + " %";
+            const Of = ticket.ordenFabricacion;
+            const descripcion = ticket.itemName;
 
             //armamos el zpl
             let zpl = await generarZPLTicketReimpresion(fechaHora, folio, turno, linea, operacion, codigo, numTubos, pesoNeto, pesoTubos, sobrepeso, Of, descripcion);
@@ -183,6 +229,10 @@ $(document).ready(() => {
                 body: zpl
             });
 
+            if (!res.ok) {
+                throw new Error(`El servicio de vista previa respondió ${res.status}`);
+            }
+
             const buffer = await res.arrayBuffer();
 
             //Convertir buffer a base64 e insertar en modal
@@ -196,20 +246,19 @@ $(document).ready(() => {
             img.style.height = 'auto';
             img.alt = 'Preview del ticket';
 
-            // Limpiar y agregar imagen al modal-body
-            const modalBody = document.getElementById('modal-ticket-body');
-            modalBody.innerHTML = '';  // limpiar contenido anterior
+            // Limpiar y agregar imagen al modal-body (el modal ya esta abierto)
+            modalBody.innerHTML = '';
             modalBody.appendChild(img);
-
-            // Mostrar modal
-            const modal = new bootstrap.Modal(document.getElementById('TicketModal'));
-            modal.show();
 
         })
         .catch((error) => {
-            // loader.style.display = 'none';
-            console.error('Error:', error);
-            alert('Error al cargar preview: ' + error.message);
+            console.error('Error al cargar preview:', error);
+            modalBody.innerHTML = `<div class="rp-preview-msg rp-preview-error"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i><span>No se pudo generar la vista previa.<br>${rpEsc(error.message || error)}</span></div>`;
+            iziToast.error({
+                position: "topRight",
+                title: `NO SE PUDO GENERAR LA VISTA PREVIA`,
+                message: `<p>Motivo: ${rpEsc(error.message || error)}</p>`,
+            });
         });
     }
 
@@ -369,6 +418,12 @@ $(document).ready(() => {
 
     //funcion para dividir la descripcion larga en varias lineas para el ticket
     function dividirDescripcion(desc, maxCharsPorLinea) {
+        //si la descripcion viene vacia o nula, no hay nada que dividir
+        desc = (desc == null) ? "" : String(desc);
+        if (desc.length === 0) {
+            return [""];
+        }
+
         const lineas = [];
         let pos = 0;
         while (pos < desc.length) {
@@ -406,8 +461,15 @@ $(document).ready(() => {
 
     //btn imprimir el ticket visualizado (dentro del modal)
     $(document).on("click", "#BtnPrintModal", async function () {
-        alert("print")
+        //TODO: habilitar cuando la impresora Zebra este conectada.
+        //La reimpresion directa esta deshabilitada (Imprimir(ZplPritn) comentado).
         //Imprimir(ZplPritn);
+
+        iziToast.warning({
+            position: "topRight",
+            title: `IMPRESIÓN NO DISPONIBLE`,
+            message: `<p>La reimpresión directa está deshabilitada. Contacta a soporte si necesitas imprimir el ticket.</p>`,
+        });
     });
 
     //verificar el turno para desactivar "aFecha"

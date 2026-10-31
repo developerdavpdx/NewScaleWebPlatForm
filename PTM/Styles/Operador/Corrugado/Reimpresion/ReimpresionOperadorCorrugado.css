@@ -1,64 +1,457 @@
-﻿/*Contenedor de los filtros*/
-.containerFilters {
-    background-color: #f4f6f9;
-    border-radius: 12px;
-    box-shadow: 0 5px 14px rgba(0,0,0,0.08);
-    padding: 16px 20px;
-    max-width: 62rem;
+﻿/* ══════════════════════════════════════════════════════════════
+   Reimpresión de tickets (Operador / ReimpresionesCorrugados)
+   Todo el bloque está scopeado bajo .rp-page y .rp-modal para no
+   filtrar reglas al resto de las vistas.
+   ══════════════════════════════════════════════════════════════ */
+
+/* El layout usa Bootstrap 4 JS con CSS 5, que no define .modal-open */
+body.modal-open {
+    overflow: hidden;
 }
 
-/* Contenedor horizontal para filtros e icono */
-.filters-and-icon {
+.rp-page {
+    --rp-primary: #0058A1;
+    --rp-primary-dark: #004a8a;
+    --rp-primary-soft: #eef4fb;
+    --rp-border: #dbe3ec;
+    --rp-border-soft: #edf0f3;
+    --rp-text: #343a40;
+    --rp-muted: #6b7a8c;
+    --rp-radius: 12px;
+
+    padding: 1.5rem 1.5rem 2rem;
+    font-family: 'Nunito', sans-serif;
+    color: var(--rp-text);
+}
+
+/* ── Encabezado ─────────────────────────────────────────────── */
+.rp-header {
     display: flex;
     align-items: center;
-    gap: 20px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .85rem;
+    margin-bottom: 1.25rem;
 }
 
-/* Filtros a la izquierda */
-#FiltrosDiv {
-    flex: 1;
+.rp-title {
+    margin: 0;
+    padding-left: .85rem;
+    border-left: 5px solid var(--rp-primary);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--rp-primary);
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    line-height: 1.2;
+}
+
+.rp-subtitle {
+    margin: .35rem 0 0 .95rem;
+    font-size: .85rem;
+    color: var(--rp-muted);
+}
+
+.rp-tools {
     display: flex;
-    gap: 20px;
+    align-items: center;
+    gap: .6rem;
+    flex-wrap: wrap;
+    margin-left: auto;
 }
 
-/* Cada grupo label+input en columna */
-.filter-group {
+.rp-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    height: 38px;
+    padding: 0 .9rem;
+    border-radius: 999px;
+    background-color: var(--rp-primary-soft);
+    color: var(--rp-primary);
+    font-size: .82rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+    .rp-pill i {
+        font-size: .8rem;
+        opacity: .85;
+    }
+
+    .rp-pill b {
+        font-size: .95rem;
+    }
+
+/* ── Tarjetas ───────────────────────────────────────────────── */
+.rp-card {
+    background: #fff;
+    border-radius: var(--rp-radius);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .08);
+    overflow: hidden;
+    margin-bottom: 1.25rem;
+}
+
+.rp-card-header {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .85rem 1.5rem;
+    background-color: var(--rp-primary-soft);
+    border-bottom: 1px solid var(--rp-border);
+}
+
+    .rp-card-header i {
+        color: var(--rp-primary);
+        font-size: .95rem;
+    }
+
+    .rp-card-header h5 {
+        margin: 0;
+        font-size: .85rem;
+        font-weight: 700;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+        color: var(--rp-primary);
+        white-space: nowrap;
+    }
+
+/* ── Filtros ────────────────────────────────────────────────── */
+.rp-filters {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: .85rem;
+    padding: 1.15rem 1.5rem;
+}
+
+.rp-field {
     display: flex;
     flex-direction: column;
+    gap: .3rem;
+    min-width: 0;
 }
 
-/* La parte de fecha es una fila interna */
-.fecha-range {
+    .rp-field > label {
+        margin: 0;
+        font-size: .72rem;
+        font-weight: 700;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+        color: var(--rp-muted);
+    }
+
+.rp-fecha-range {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: .45rem;
 }
 
-.fecha-al {
-    font-weight: normal;
-    padding: 0 4px;
+.rp-fecha-al {
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--rp-muted);
 }
 
-/* Ajuste tamaños inputs y rango fecha */
-.fecha-range > input,
-.filter-group > input {
-    width: 200px;
-    box-sizing: border-box;
+.rp-page .rp-field .form-control {
+    height: 38px;
+    padding: .3rem .7rem;
+    border: 1px solid #ced4da;
+    border-radius: 8px;
+    background-color: #fff;
+    font-family: inherit;
+    font-size: .84rem;
+    color: var(--rp-text);
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
 }
 
-/* Icono búsqueda */
-.iconSearch {
-    font-size: 27px;
+.rp-page .rp-fecha-range .form-control {
+    width: 150px;
+}
+
+.rp-page .rp-field input#folioInp,
+.rp-page .rp-field select#turnoInp {
+    width: 170px;
+}
+
+.rp-page .rp-field .form-control:focus {
+    border-color: var(--rp-primary);
+    box-shadow: 0 0 0 .15rem rgba(0, 88, 161, .2);
+}
+
+.rp-page .rp-field .form-control:disabled {
+    background-color: #eef2f6;
+    color: var(--rp-muted);
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+.rp-field-btn {
+    margin-left: auto;
+}
+
+/* ── Botones ────────────────────────────────────────────────── */
+.rp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    height: 38px;
+    padding: .45rem 1.15rem;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: #fff;
+    font-family: inherit;
+    font-size: .82rem;
+    font-weight: 600;
+    white-space: nowrap;
     cursor: pointer;
-    user-select: none;
-    color: #333;
-    background-color: #d2eaff;
-    padding: 5px 12px;
-    border-radius: 6px;
-    border: 1px solid;
-    margin-top: 6px;
+    transition: background-color .2s, color .2s, border-color .2s, box-shadow .2s;
 }
 
-    .iconSearch:hover {
-        background-color: #bdd3e6;
+    .rp-btn:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 .15rem rgba(0, 88, 161, .25);
     }
+
+.rp-btn-primary {
+    background: var(--rp-primary);
+    border-color: var(--rp-primary);
+    color: #fff;
+}
+
+    .rp-btn-primary:hover {
+        background: var(--rp-primary-dark);
+        border-color: var(--rp-primary-dark);
+        color: #fff;
+    }
+
+/* ── Tabla ──────────────────────────────────────────────────── */
+.rp-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.rp-page .dataTables_wrapper {
+    width: 100%;
+    padding: 0;
+}
+
+.rp-page .rp-table {
+    width: 100% !important;
+    margin-bottom: 0;
+    border-collapse: collapse !important;
+    border-spacing: 0;
+}
+
+    /* Neutraliza las reglas globales de Styles/Flje.css */
+    .rp-page .rp-table thead,
+    .rp-page .rp-table thead tr {
+        box-shadow: none !important;
+    }
+
+    .rp-page .rp-table thead th {
+        background-color: var(--rp-primary-soft) !important;
+        color: var(--rp-primary) !important;
+        font-size: .76rem;
+        font-weight: 700;
+        text-align: center;
+        vertical-align: middle;
+        padding: .8rem .7rem;
+        border: none;
+        border-bottom: 2px solid var(--rp-primary) !important;
+        box-shadow: none !important;
+        white-space: nowrap;
+        text-transform: uppercase;
+        letter-spacing: .03em;
+    }
+
+        .rp-page .rp-table thead th.text-start {
+            text-align: left !important;
+        }
+
+    .rp-page .rp-table tbody td {
+        text-align: center;
+        vertical-align: middle;
+        padding: .6rem .7rem;
+        font-size: .86rem;
+        color: var(--rp-text);
+        border-top: 1px solid var(--rp-border-soft);
+        border-bottom: none;
+        box-shadow: none !important;
+    }
+
+        .rp-page .rp-table tbody td:nth-child(4) {
+            text-align: left;
+        }
+
+        .rp-page .rp-table tbody td:nth-child(1),
+        .rp-page .rp-table tbody td:nth-child(2),
+        .rp-page .rp-table tbody td:nth-child(3) {
+            white-space: nowrap;
+        }
+
+    .rp-page .rp-table tbody tr:hover > * {
+        background-color: #f3f8fd !important;
+        box-shadow: none !important;
+    }
+
+/* Botón de reimpresión por fila */
+.rp-page .rp-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .35rem;
+    height: 30px;
+    padding: 0 .7rem;
+    border: 1px solid #b9d4ef;
+    border-radius: 6px;
+    background-color: var(--rp-primary-soft);
+    color: var(--rp-primary);
+    font-family: inherit;
+    font-size: .76rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .2s, color .2s, border-color .2s;
+}
+
+    .rp-page .rp-action:hover {
+        background-color: var(--rp-primary);
+        border-color: var(--rp-primary);
+        color: #fff;
+    }
+
+/* ── DataTables: largo y paginación ─────────────────────────── */
+.rp-page .dataTables_length {
+    padding: .8rem 1.5rem .35rem;
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--rp-muted);
+}
+
+    .rp-page .dataTables_length select {
+        height: 32px;
+        margin: 0 .25rem;
+        padding: .15rem .4rem;
+        border: 1px solid #ced4da !important;
+        border-radius: 6px;
+        background-color: #fff;
+        color: var(--rp-text);
+    }
+
+.rp-page .dataTables_paginate {
+    padding: .35rem 1.5rem 1rem;
+    font-size: .8rem;
+}
+
+    .rp-page .dataTables_paginate .paginate_button {
+        padding: .25rem .6rem;
+        margin-left: 2px;
+        border-radius: 6px;
+        color: var(--rp-primary) !important;
+        cursor: pointer;
+    }
+
+        .rp-page .dataTables_paginate .paginate_button.current,
+        .rp-page .dataTables_paginate .paginate_button.current:hover {
+            background: var(--rp-primary) !important;
+            border-color: var(--rp-primary) !important;
+            color: #fff !important;
+        }
+
+        .rp-page .dataTables_paginate .paginate_button.disabled,
+        .rp-page .dataTables_paginate .paginate_button.disabled:hover {
+            color: #b6c1cd !important;
+            cursor: default;
+        }
+
+/* ── Modal de vista previa ──────────────────────────────────── */
+.rp-modal {
+    font-family: 'Nunito', sans-serif;
+}
+
+    .rp-modal .modal-content {
+        border: none;
+    }
+
+.rp-modal .rp-preview-body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 320px;
+    max-height: 70vh;
+    overflow: auto;
+    padding: 1.5rem !important;
+    background-color: #f7fafd;
+}
+
+    .rp-modal .rp-preview-body img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 6px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, .14);
+        background: #fff;
+    }
+
+    .rp-modal .rp-preview-body .rp-preview-msg {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: .6rem;
+        color: var(--rp-muted);
+        font-size: .88rem;
+        text-align: center;
+    }
+
+    .rp-modal .rp-preview-body .rp-preview-msg i,
+    .rp-modal .rp-preview-body .rp-preview-msg svg {
+        font-size: 1.8rem;
+        color: #b6c1cd;
+    }
+
+    .rp-modal .rp-preview-body .rp-preview-msg.rp-preview-error i,
+    .rp-modal .rp-preview-body .rp-preview-msg.rp-preview-error svg {
+        color: #ad0b00;
+    }
+
+/* ── Responsive ─────────────────────────────────────────────── */
+@media (max-width: 991px) {
+    .rp-page .rp-fecha-range {
+        flex-wrap: wrap;
+    }
+
+    .rp-page .rp-fecha-range .form-control {
+        width: 140px;
+    }
+
+    .rp-field-btn {
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 767px) {
+    .rp-page {
+        padding: 1rem;
+    }
+
+    .rp-tools {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .rp-filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .rp-page .rp-field .form-control,
+    .rp-page .rp-fecha-range .form-control {
+        width: 100%;
+    }
+
+    .rp-page .rp-btn {
+        width: 100%;
+    }
+}
