@@ -1,126 +1,176 @@
 ﻿@using System.Text;
 
 @{
-    ViewBag.Title = "Index";
+    ViewBag.Title = "Pesaje PT Corrugados";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<link href="~/Styles/OPERADOR/CORRUGADO/PesajePT/PesajePTOperadorCorrugado.css" rel="stylesheet" />
+<link href="~/Styles/OPERADOR/CORRUGADO/PesajePT/PesajePTOperadorCorrugado.css?v=@System.IO.File.GetLastWriteTime(Server.MapPath("~/Styles/OPERADOR/CORRUGADO/PesajePT/PesajePTOperadorCorrugado.css")).Ticks" rel="stylesheet" />
+<link href="~/Styles/Modales.css" rel="stylesheet" />
 
-<div>
-    <div>
-        <br />
-        <!-- Titulo del modulo (el style se carga desde el layout con titleHeader)-->
-        <div class="titleHeader">
-            <h3>ESCANEO DE PRODUCTO TERMINADO</h3>
+<div class="pes-page">
+
+    <div class="pes-header">
+        <div>
+            <h2 class="pes-title">Escaneo de producto terminado</h2>
+            <p class="pes-subtitle">Escanea el código de barras del atado; el peso se lee de la báscula seleccionada.</p>
         </div>
-
-        <br />
-
-        <div id="content">
-
-            <div class="container-fluid">
-
-                <div id="DivAtadoBascula">
-                    <!-- check de atado incompleto-->
-                    <div id="LabelAtadoIncompleteDiv">
-                        <input class="form-check-input atadoIncompletoCampo" type="checkbox" id="atadoIncompleto" />
-                        <label class="form-check-label atadoIncompletoCampo" for="atadoIncompleto">
-                            Atado incompleto
-                        </label>
-                    </div>
-                    <!-- select de bascula-->
-                    <div id="DivSelect_bascula">
-                        <label for="basculaSelect">Selecciona una báscula</label>
-                        <select class="form-control" id="basculaSelect">
-                            <option value="0">Seleccione..</option>
-                            <!-- agrega más opciones según necesites -->
-                        </select>
-                    </div>
-                </div>
-
-
-                <div class="buttonSection" id="buttonSection">
-                    <!-- botones de "lineas" aquí -->
-                </div>
-
-                <!-- Modal atado incompleto -->
-                <div class="modal fade modalClose" id="AtadoIncompletoModal" tabindex="-1" role="dialog" aria-labelledby="scanSKU">
-                    <div class="modal-dialog" role="document">
-                        <div class="modal-content">
-                            <div class="modal-header" id="headerModalFlejes"
-                                 style="color: white; background-color: #595959; font-size: 20px; height: 40px; display: flex; align-items: center; border-top-left-radius: 4px;">
-                                <h5 class="modal-title" id="myModalLabel">Atado Incompleto</h5>
-                            </div>
-                            <div class="modal-body">
-                                <div class="row">
-                                    <div class="col-12">
-                                        <label style="font-size: 1.25rem; font-weight: bold;">Ingrese la cantidad de tubos</label>
-                                        <input class="form-control" id="tubosAtadoIncompleto" type="number" />
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="modal-footer">
-                                <button class="btn btn-danger cerrarModal">Cancelar</button>
-                                <button class="btn btn-info" id="Btn_ConfirmarAtadoIncompleto">Confirmar</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Modal alerta peso (BajoPeso) -->
-                <div class="modal fade" id="BPModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" style="padding-top: 60px;">
-                    <div class="modal-dialog modal-lg" role="document">
-                        <div class="modal-content">
-                            <div class="modal-header modalhead" style="border-bottom:none;">
-                                <!-- Icono-->
-                                <div id="IconBajoPesoDiv">
-                                    <i id="IconBajoPeso" class="fa fa-exclamation" aria-hidden="true"></i>
-                                </div>
-                                <!-- Titulo del modal-->
-                                <h4 id="TitleBajoPeso" class="modal-title">Alerta de peso</h4>
-                            </div>
-                            <!-- Mensaje -->
-                            <div id="DescripcionBajoPeso" class="modal-body text-center">
-                                <!-- Mensaje dinámico -->
-                            </div>
-                            <div class="modal-footer footModalAlert">
-                                <button class="btn CerrarModal btnCerrarModalAlertPeso" data-dismiss="modal">Cerrar</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Modal alerta peso (SobrePeso) -->
-                <div class="modal fade" id="SPModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" style="padding-top: 60px;">
-                    <div class="modal-dialog modal-lg" role="document">
-                        <div class="modal-content">
-                            <div class="modal-header modalhead" style="border-bottom:none;">
-                                <!-- Icono-->
-                                <div id="IconSobrePesoDiv">
-                                    <i id="IconSobrePeso" class="fa fa-exclamation" aria-hidden="true"></i>
-                                </div>
-                                <!-- Titulo del modal-->
-                                <h4 id="TitleSobrePeso" class="modal-title">Alerta de peso</h4>
-                            </div>
-                            <!-- Mensaje -->
-                            <div id="DescripcionSobrePeso" class="modal-body text-center">
-                                <!-- Mensaje dinámico -->
-                            </div>
-                            <div class="modal-footer footModalAlert">
-                                <button class="btn CerrarModal btnCerrarModalAlertPeso" data-dismiss="modal">Cerrar</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-
+        <div class="pes-tools">
+            <span class="pes-pill">
+                <i class="fa fa-balance-scale" aria-hidden="true"></i>
+                Báscula <b id="pesBasculaPill">sin seleccionar</b>
+            </span>
         </div>
     </div>
+
+    @* ================= CONTROLES (ATADO INCOMPLETO / BASCULA) ================= *@
+    <section class="pes-card pes-toolbar">
+        <div id="DivAtadoBascula">
+
+            <!-- check de atado incompleto -->
+            <div id="LabelAtadoIncompleteDiv">
+                <input class="form-check-input atadoIncompletoCampo" type="checkbox" id="atadoIncompleto" />
+                <label class="form-check-label atadoIncompletoCampo" for="atadoIncompleto">
+                    Atado incompleto
+                </label>
+            </div>
+
+            <!-- select de bascula -->
+            <div id="DivSelect_bascula">
+                <label for="basculaSelect">Báscula</label>
+                <select class="form-control" id="basculaSelect">
+                    <option value="0">Seleccione..</option>
+                    <!-- agrega más opciones según necesites -->
+                </select>
+            </div>
+        </div>
+    </section>
+
+    @* ================= LINEAS ================= *@
+    <section class="pes-card">
+        <div class="pes-card-header">
+            <i class="fa fa-th" aria-hidden="true"></i>
+            <h5>Líneas de corrugado</h5>
+            <span class="pes-pill pes-pill-soft">
+                <i class="fa fa-list" aria-hidden="true"></i>
+                <b id="pesLineasCount">0</b> líneas
+            </span>
+        </div>
+
+        <div class="buttonSection" id="buttonSection">
+            <!-- botones de "lineas" aquí -->
+        </div>
+
+        <div class="pes-empty is-hidden" id="pesLineasEmpty">
+            <i class="fa fa-info-circle" aria-hidden="true"></i>
+            <span>No hay líneas de corrugado registradas para esta planta.</span>
+        </div>
+    </section>
+
+    @* ================= MODAL ATADO INCOMPLETO ================= *@
+    <div class="modal fade pes-modal modalClose" id="AtadoIncompletoModal" tabindex="-1" role="dialog" aria-labelledby="atadoIncompletoLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+
+                <div class="modal-header-custom">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="modal-icon-wrap">
+                            <i class="fa fa-scissors" aria-hidden="true"></i>
+                        </div>
+                        <div>
+                            <div class="modal-title-custom" id="atadoIncompletoLabel">Atado incompleto</div>
+                            <div class="modal-subtitle-custom">Indica cuántos tubos trae el atado</div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close-custom cerrarModal" data-dismiss="modal" aria-label="Cerrar">
+                        <i class="fa fa-times" aria-hidden="true"></i>
+                    </button>
+                </div>
+
+                <div class="modal-body-custom">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label-custom" for="tubosAtadoIncompleto">Cantidad de tubos</label>
+                            <input class="form-control-custom" id="tubosAtadoIncompleto" type="number" min="1" placeholder="Ej. 6" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer-custom">
+                    <button type="button" class="btn-modal-cancelar cerrarModal" data-dismiss="modal">
+                        <i class="fa fa-times" aria-hidden="true"></i>
+                        Cancelar
+                    </button>
+                    <button type="button" class="btn-modal-guardar" id="Btn_ConfirmarAtadoIncompleto">
+                        <i class="fa fa-check" aria-hidden="true"></i>
+                        Confirmar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* ================= MODAL ALERTA PESO (BAJO PESO) ================= *@
+    <div class="modal fade pes-modal pes-modal-peso" id="BPModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content">
+
+                <div class="pes-alert-head pes-alert-bajo">
+                    <div class="pes-alert-icon" id="IconBajoPesoDiv">
+                        <i id="IconBajoPeso" class="fa fa-exclamation" aria-hidden="true"></i>
+                    </div>
+                    <div class="pes-alert-texts">
+                        <h4 id="TitleBajoPeso" class="modal-title">Alerta de peso</h4>
+                        <span class="pes-alert-sub">Bajo peso detectado</span>
+                    </div>
+                </div>
+
+                <div id="DescripcionBajoPeso" class="modal-body-custom text-center">
+                    <!-- Mensaje dinámico -->
+                </div>
+
+                <div class="modal-footer-custom footModalAlert">
+                    <button type="button" class="btn-modal-cancelar cerrarModal btnCerrarModalAlertPeso" data-dismiss="modal">
+                        <i class="fa fa-times" aria-hidden="true"></i>
+                        Cerrar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* ================= MODAL ALERTA PESO (SOBRE PESO) ================= *@
+    <div class="modal fade pes-modal pes-modal-peso" id="SPModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content">
+
+                <div class="pes-alert-head pes-alert-sobre">
+                    <div class="pes-alert-icon" id="IconSobrePesoDiv">
+                        <i id="IconSobrePeso" class="fa fa-exclamation" aria-hidden="true"></i>
+                    </div>
+                    <div class="pes-alert-texts">
+                        <h4 id="TitleSobrePeso" class="modal-title">Alerta de peso</h4>
+                        <span class="pes-alert-sub">Sobrepeso detectado</span>
+                    </div>
+                </div>
+
+                <div id="DescripcionSobrePeso" class="modal-body-custom text-center">
+                    <!-- Mensaje dinámico -->
+                </div>
+
+                <div class="modal-footer-custom footModalAlert">
+                    <button type="button" class="btn-modal-cancelar cerrarModal btnCerrarModalAlertPeso" data-dismiss="modal">
+                        <i class="fa fa-times" aria-hidden="true"></i>
+                        Cerrar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
 </div>
 
 <!-- Para usar "Zebra Browser Print" y poder imprimir en una impresora conectada por usb-->
 <script src="https://cdn.jsdelivr.net/npm/zebra-browser-print-min@3.0.216/BrowserPrint-3.0.216.min.js"></script>
 <!-- libreria del modulo -->
-<script src="~/Scripts/Operadores/Corrugado/PesajePT/PesajePTCorrugados.js"></script>
+<script src="~/Scripts/Operadores/Corrugado/PesajePT/PesajePTCorrugados.js?v=@System.IO.File.GetLastWriteTime(Server.MapPath("~/Scripts/Operadores/Corrugado/PesajePT/PesajePTCorrugados.js")).Ticks"></script>

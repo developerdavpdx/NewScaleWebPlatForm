@@ -51,23 +51,33 @@ $(document).ready(async () => {
                 numLineas = JSON.parse(jsonData.data);
                 //console.log(numLineas);
 
+                const lineas = (numLineas && numLineas.response) ? numLineas.response : [];
+
                 // Limpia la sección antes de insertar los nuevos botones
                 $("#buttonSection").empty();
 
                 //creamos cada boton (linea)
-                for (x = 0; x < numLineas.response.length; x++) {
-                    let code = ComprobarNull(numLineas.response[x].itemCodeLinea);
+                for (let x = 0; x < lineas.length; x++) {
+                    let code = ComprobarNull(lineas[x].itemCodeLinea);
+                    const asignada = !!lineas[x].asignado;
 
                     $("#buttonSection").append(`
-                        <button class="btn ${numLineas.response[x].asignado ? "btnAsignada" : "btnDesasignada"}" data-linea-id="${numLineas.response[x].numLinea}" data-asignado="${numLineas.response[x].asignado ? "Asignado" : "Desasignado"}" data-toggle="modal" data-target="#myModal">
-                        <b>
-                            Línea ${numLineas.response[x].numLinea} <br />
-                            </b>
-                            <p style="font-size: 1.5rem">
-                             ${code == null ? "" : code}
-                            </p>
+                        <button type="button" class="btn ${asignada ? "btnAsignada" : "btnDesasignada"}" data-linea-id="${lineas[x].numLinea}" data-asignado="${asignada ? "Asignado" : "Desasignado"}" data-toggle="modal" data-target="#myModal">
+                            <span class="pes-linea-top">
+                                <b>Línea ${lineas[x].numLinea}</b>
+                                <span class="pes-linea-estado">${asignada ? "Asignada" : "Libre"}</span>
+                            </span>
+                            <span class="pes-linea-code">${code == null ? "" : code}</span>
                         </button>
                     `);
+                }
+
+                //contador y estado vacio
+                $("#pesLineasCount").text(lineas.length);
+                if (lineas.length === 0) {
+                    $("#pesLineasEmpty").removeClass("is-hidden");
+                } else {
+                    $("#pesLineasEmpty").addClass("is-hidden");
                 }
 
                 loader.style.display = 'none';
@@ -119,6 +129,12 @@ $(document).ready(async () => {
                 const selectBascula = document.getElementById('basculaSelect');
                 selectBascula.innerHTML = ''; // Limpiar opciones previas
 
+                // Agregar opción por defecto (aunque no haya básculas, el select no debe quedar vacío)
+                const defaultOption = document.createElement('option');
+                defaultOption.value = '0';
+                defaultOption.text = 'Seleccione una báscula';
+                selectBascula.appendChild(defaultOption);
+
                 //verificamos que exista alguna bascula
                 if (data.length === 0) {
 
@@ -129,12 +145,6 @@ $(document).ready(async () => {
                     })
 
                 } else {
-                    // Agregar opción por defecto
-                    const defaultOption = document.createElement('option');
-                    defaultOption.value = '0';
-                    defaultOption.text = 'Seleccione una báscula';
-                    selectBascula.appendChild(defaultOption);
-
                     data.forEach(id => {
                         const option = document.createElement('option');
                         option.value = id;
@@ -227,6 +237,18 @@ $(document).ready(async () => {
         } else {
             // No hay valor guardado, seleccionar value = "0"
             select.val('0');
+        }
+
+        //mostramos en el pill la bascula activa
+        ActualizarPillBascula();
+    }
+
+    //pinta en el encabezado la bascula seleccionada
+    function ActualizarPillBascula() {
+        const valor = $('#basculaSelect').val();
+        const pill = document.getElementById('pesBasculaPill');
+        if (pill) {
+            pill.textContent = (valor && valor !== '0') ? valor : 'sin seleccionar';
         }
     }
 
@@ -546,6 +568,12 @@ $(document).ready(async () => {
 
     //funcion para dividir la descripcion larga en varias lineas para el ticket
     function dividirDescripcion(desc, maxCharsPorLinea) {
+        //si la descripcion viene vacia o nula, no hay nada que dividir
+        desc = (desc == null) ? "" : String(desc);
+        if (desc.length === 0) {
+            return [""];
+        }
+
         const lineas = [];
         let pos = 0;
         while (pos < desc.length) {
@@ -631,6 +659,9 @@ $(document).ready(async () => {
         //Guardamos la bascula seleccionada en localstorage para "recordar la opcion que el usuario selecciono", tambien guardamos en nustra variable para usar a conveniencia
         BasculaSeleccionada = $(this).val();
         localStorage.setItem('BasculaSeleccionada', BasculaSeleccionada);
+
+        //actualizamos el pill del encabezado
+        ActualizarPillBascula();
 
         //mostramos el mensaje de succes
         iziToast.success({

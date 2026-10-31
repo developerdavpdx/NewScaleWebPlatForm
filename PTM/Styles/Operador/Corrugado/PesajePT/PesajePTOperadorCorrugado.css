@@ -1,214 +1,467 @@
-﻿/*Seccion de botones (lineas)*/
-#buttonSection .btn {
-    width: 49%;
-    padding: 2%;
-    margin-bottom: 5px;
-    height: 10rem;
+﻿/* ══════════════════════════════════════════════════════════════
+   Pesaje PT Corrugados (Operador / PesajePTCorrugados)
+   Todo el bloque está scopeado bajo .pes-page y .pes-modal para no
+   filtrar reglas al resto de las vistas.
+   ══════════════════════════════════════════════════════════════ */
+
+/* El layout usa Bootstrap 4 JS con CSS 5, que no define .modal-open */
+body.modal-open {
+    overflow: hidden;
 }
 
-/*Lineas asignadas*/
-.btnAsignada {
-    width: 49%;
-    padding: 2%;
-    margin-bottom: 5px;
-    background-color: #80808099;
-    color: white;
-    pointer-events: none; /*desactivamos los eventos de cursor*/
+.pes-page {
+    --pes-primary: #0058A1;
+    --pes-primary-dark: #004a8a;
+    --pes-primary-soft: #eef4fb;
+    --pes-border: #dbe3ec;
+    --pes-border-soft: #edf0f3;
+    --pes-text: #343a40;
+    --pes-muted: #6b7a8c;
+    --pes-radius: 12px;
+    --pes-green: #1b7a3d;
+    --pes-amber: #b26a00;
+    --pes-red: #ad0b00;
+
+    padding: 1.5rem 1.5rem 2rem;
+    font-family: 'Nunito', sans-serif;
+    color: var(--pes-text);
 }
 
-/*Lineas Des-asignadas*/
-.btnDesasignada {
-    width: 49%;
-    padding: 2%;
-    margin-bottom: 5px;
-    background-color: #2596be;
-    color: white;
-    pointer-events: none; /*desactivamos los eventos de cursor*/
+/* ── Encabezado ─────────────────────────────────────────────── */
+.pes-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .85rem;
+    margin-bottom: 1.25rem;
 }
 
-/*Div principal para "atado incompleto" y Bascula seleccionada*/
-#DivAtadoBascula {
+.pes-title {
+    margin: 0;
+    padding-left: .85rem;
+    border-left: 5px solid var(--pes-primary);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--pes-primary);
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    line-height: 1.2;
+}
+
+.pes-subtitle {
+    margin: .35rem 0 0 .95rem;
+    font-size: .85rem;
+    color: var(--pes-muted);
+}
+
+.pes-tools {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    flex-wrap: wrap;
+    margin-left: auto;
+}
+
+.pes-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    height: 38px;
+    padding: 0 .9rem;
+    border-radius: 999px;
+    background-color: var(--pes-primary-soft);
+    color: var(--pes-primary);
+    font-size: .82rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+    .pes-pill i {
+        font-size: .8rem;
+        opacity: .85;
+    }
+
+    .pes-pill b {
+        font-size: .95rem;
+    }
+
+    .pes-pill-soft {
+        margin-left: auto;
+        height: 30px;
+        padding: 0 .75rem;
+        background-color: #fff;
+        border: 1px solid var(--pes-border);
+        font-size: .78rem;
+    }
+
+/* ── Tarjetas ───────────────────────────────────────────────── */
+.pes-card {
+    background: #fff;
+    border-radius: var(--pes-radius);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .08);
+    margin-bottom: 1.25rem;
+}
+
+.pes-card-header {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .85rem 1.5rem;
+    background-color: var(--pes-primary-soft);
+    border-bottom: 1px solid var(--pes-border);
+    border-radius: var(--pes-radius) var(--pes-radius) 0 0;
+}
+
+    .pes-card-header i {
+        color: var(--pes-primary);
+        font-size: .95rem;
+    }
+
+    .pes-card-header h5 {
+        margin: 0;
+        font-size: .85rem;
+        font-weight: 700;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+        color: var(--pes-primary);
+        white-space: nowrap;
+    }
+
+/* ── Barra de controles ─────────────────────────────────────── */
+.pes-toolbar {
+    padding: 1.1rem 1.5rem;
+}
+
+.pes-page #DivAtadoBascula {
     display: grid;
-    grid-template-columns: 1fr 1fr; /* dos columnas iguales */
-    gap: 10px; /* espacio entre columnas */
+    grid-template-columns: 1fr auto;
+    gap: 1rem;
+    align-items: center;
 }
 
-/* Div de atado incompleto*/
-#LabelAtadoIncompleteDiv {
-    display: inline-block;
-    background-color: #e3f0ff;
-    padding: 8px 14px;
-    border-radius: 6px;
-    margin-bottom: 1rem;
-    text-align: left;
+/* Div de atado incompleto */
+.pes-page #LabelAtadoIncompleteDiv {
+    display: inline-flex;
+    align-items: center;
+    background-color: var(--pes-primary-soft);
+    padding: .55rem .9rem;
+    border-radius: 8px;
     width: max-content;
+    max-width: 100%;
 }
-/*Ocultamos el check real (genera errores visuales al hacer click)*/
-#atadoIncompleto {
+
+/* Ocultamos el check real (genera errores visuales al hacer click) */
+.pes-page #atadoIncompleto {
     position: absolute;
     opacity: 0;
     width: 0;
     height: 0;
 }
-/*"check" personalizado*/
-#LabelAtadoIncompleteDiv label {
+
+/* "check" personalizado */
+.pes-page #LabelAtadoIncompleteDiv label {
     position: relative;
-    padding-left: 35px;
+    padding-left: 34px;
+    margin: 0;
     cursor: pointer;
     user-select: none;
-    font-weight: bold;
-    color: #333;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: .85rem;
+    font-weight: 700;
+    color: var(--pes-primary);
+    line-height: 1.2;
 }
-    /* Caja del checkbox personalizada */
-    #LabelAtadoIncompleteDiv label::before {
+
+    .pes-page #LabelAtadoIncompleteDiv label::before {
         content: "";
         position: absolute;
         left: 0;
         top: 50%;
         transform: translateY(-50%);
-        height: 24px;
-        width: 24px;
+        height: 22px;
+        width: 22px;
         border-radius: 6px;
-        border: 2px solid #007bff;
+        border: 2px solid var(--pes-border);
         background: #fff;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-        transition: background-color 0.3s, border-color 0.3s;
+        transition: background-color .2s, border-color .2s;
     }
-    /* Efecto hover en la caja */
-    #LabelAtadoIncompleteDiv label:hover::before {
-        border-color: #0056b3;
-        box-shadow: 0 0 6px #007bff88;
+
+    .pes-page #LabelAtadoIncompleteDiv label:hover::before {
+        border-color: var(--pes-primary);
     }
-/* Marca de check */
-#atadoIncompleto:checked + label::after {
+
+.pes-page #atadoIncompleto:checked + label::after {
     content: "";
     position: absolute;
-    left: 8px;
-    top: 44%;
+    left: 7px;
+    top: 42%;
     transform: translateY(-50%) rotate(45deg);
-    width: 8px;
-    height: 14px;
-    border: solid #007bff;
-    border-width: 0 3px 3px 0;
-    transition: border-color 0.3s;
-}
-/* Cambiar fondo de la caja al estar marcado */
-#atadoIncompleto:checked + label::before {
-    border-color: #007bff;
-    box-shadow: 0 0 8px #007bffaa;
+    width: 7px;
+    height: 12px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
 }
 
-/* Div de select de bascula*/
-#DivSelect_bascula {
+.pes-page #atadoIncompleto:checked + label::before {
+    background-color: var(--pes-primary);
+    border-color: var(--pes-primary);
+}
+
+/* Div de select de bascula */
+.pes-page #DivSelect_bascula {
     display: flex;
     align-items: center;
-    justify-self: end;
-    padding-right: 1rem;
-    gap: 0.75rem; /* espacio entre label y select */
+    justify-content: flex-end;
+    gap: .6rem;
 }
 
-    #DivSelect_bascula label {
-        font-weight: bold;
+    .pes-page #DivSelect_bascula label {
+        margin: 0;
+        font-size: .74rem;
+        font-weight: 700;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+        color: var(--pes-muted);
+        white-space: nowrap;
     }
 
-/* SELECT de bascula */
-#basculaSelect {
-    min-width: 200px;
+.pes-page #basculaSelect {
+    min-width: 190px;
+    height: 38px;
+    padding: .3rem .7rem;
+    border: 1px solid #ced4da;
+    border-radius: 8px;
+    background-color: #fff;
+    font-family: inherit;
+    font-size: .84rem;
+    color: var(--pes-text);
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
 }
 
-/* Modal de BajosPesos*/
-/*Icono*/
-#IconBajoPesoDiv {
-    background-color: orange !important;
-    width: 70px;
-    height: 70px;
+    .pes-page #basculaSelect:focus {
+        border-color: var(--pes-primary);
+        box-shadow: 0 0 0 .15rem rgba(0, 88, 161, .2);
+    }
+
+/* ── Lineas ─────────────────────────────────────────────────── */
+.pes-page #buttonSection {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: .9rem;
+    padding: 1.25rem 1.5rem;
+}
+
+    .pes-page #buttonSection:empty {
+        padding: 0;
+    }
+
+    .pes-page #buttonSection .btn {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: .45rem;
+        width: 100%;
+        height: auto;
+        padding: .85rem 1rem;
+        border-radius: 10px;
+        border: 1px solid var(--pes-border);
+        background-color: #fff;
+        font-family: inherit;
+        text-align: left;
+        white-space: normal;
+        transition: box-shadow .2s, transform .2s;
+    }
+
+        .pes-page #buttonSection .btn:hover {
+            box-shadow: 0 4px 12px rgba(0, 88, 161, .12);
+            transform: translateY(-1px);
+        }
+
+.pes-page .pes-linea-top {
     display: flex;
-    justify-content: center;
     align-items: center;
-    border-radius: 50%; /*fondo redondo */
-    margin-bottom: 10px; /* espacio entre icono y título */
+    justify-content: space-between;
+    gap: .5rem;
 }
 
-#IconBajoPeso {
-    font-size: 58px;
-    position: relative;
-    left: 3%;
-    color: white;
+    .pes-page .pes-linea-top b {
+        font-size: .95rem;
+        font-weight: 800;
+    }
+
+.pes-page .pes-linea-estado {
+    display: inline-block;
+    padding: .1rem .55rem;
+    border-radius: 999px;
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .03em;
+    text-transform: uppercase;
 }
 
-/* Título */
-#TitleBajoPeso {
-    color: orange !important;
-    font-size: 23px;
-    font-weight: bolder;
-    margin: 0;
-    text-align: center;
+.pes-page .pes-linea-code {
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+    word-break: break-word;
+}
+
+/* Linea asignada */
+.pes-page .btnAsignada {
     width: 100%;
+    background-color: #f4f6f8 !important;
+    border-color: #d8dee5 !important;
+    color: #5c6670 !important;
+    pointer-events: none; /*desactivamos los eventos de cursor*/
 }
 
-/* Modal de SobrePesos*/
-/*Icono*/
-#IconSobrePesoDiv {
-    background-color: red !important;
-    width: 70px;
-    height: 70px;
+    .pes-page .btnAsignada .pes-linea-estado {
+        background-color: #e3e7eb;
+        color: #5c6670;
+    }
+
+/* Linea libre */
+.pes-page .btnDesasignada {
+    width: 100%;
+    background-color: var(--pes-primary-soft) !important;
+    border-color: #b9d4ef !important;
+    color: var(--pes-primary) !important;
+    pointer-events: none; /*desactivamos los eventos de cursor*/
+}
+
+    .pes-page .btnDesasignada .pes-linea-estado {
+        background-color: #d8e6f6;
+        color: var(--pes-primary);
+    }
+
+/* ── Estado vacio ───────────────────────────────────────────── */
+.pes-empty {
     display: flex;
-    justify-content: center;
     align-items: center;
-    border-radius: 50%; /*fondo redondo */
-    margin-bottom: 10px; /* espacio entre icono y título */
+    gap: .6rem;
+    margin: 0 1.5rem 1.5rem;
+    padding: .8rem 1rem;
+    border-radius: 10px;
+    border: 1px solid #d9e2ec;
+    background-color: #f7fafd;
+    color: var(--pes-muted);
+    font-size: .86rem;
 }
 
-#IconSobrePeso {
-    font-size: 58px;
-    position: relative;
-    left: 3%;
-    color: white;
+    .pes-empty.is-hidden {
+        display: none;
+    }
+
+/* ── Modales ────────────────────────────────────────────────── */
+.pes-modal {
+    font-family: 'Nunito', sans-serif;
 }
 
-/*Titulo*/
-#TitleSobrePeso {
-    color: red !important;
-    font-size: 23px;
-    font-weight: bolder;
-    margin: 0;
-    text-align: center;
-    width: 100%;
+    .pes-modal .modal-content {
+        border: none;
+    }
+
+/* Cabecera de las alertas de peso (bajo / sobre) */
+.pes-modal .pes-alert-head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem 1.75rem;
+    color: #fff;
 }
 
-/*Generales para los 2 modals*/
+.pes-modal .pes-alert-bajo {
+    background: linear-gradient(135deg, #b26a00 0%, #e0a03a 100%);
+}
 
-.modalhead {
-    border-bottom: none;
+.pes-modal .pes-alert-sobre {
+    background: linear-gradient(135deg, #ad0b00 0%, #e05252 100%);
+}
+
+.pes-modal .pes-alert-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .18);
+    border: 2px solid rgba(255, 255, 255, .3);
+    flex-shrink: 0;
+}
+
+    .pes-modal .pes-alert-icon i {
+        font-size: 1.6rem;
+        color: #fff;
+    }
+
+.pes-modal .pes-alert-texts {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    gap: .15rem;
 }
 
-/*Mensajes*/
-#DescripcionBajoPeso, #DescripcionSobrePeso {
-    padding: 1rem !important;
-}
-
-
-/*Footer de los modal de sobrepeso y bajo peso*/
-.footModalAlert {
-    border-top: none;
-    display: flex;
-    justify-content: center;
-    width: 100%;
-}
-
-/*Botones de cerrar modal (sobrepeso y bajo peso)*/
-.btnCerrarModalAlertPeso {
-    width: 45%;
-    border: solid grey 1px;
-    background-color: #80808026;
-}
-
-    .btnCerrarModalAlertPeso:hover {
-        width: 45%;
-        border: solid grey 1px;
-        background-color: #80808026;
+    .pes-modal .pes-alert-texts .modal-title {
+        margin: 0;
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: #fff !important;
     }
+
+.pes-modal .pes-alert-sub {
+    font-size: .78rem;
+    color: rgba(255, 255, 255, .8);
+}
+
+.pes-modal #DescripcionBajoPeso,
+.pes-modal #DescripcionSobrePeso {
+    padding: 1.5rem 1.75rem !important;
+    font-size: .92rem;
+    line-height: 1.8;
+    color: var(--pes-text);
+}
+
+    .pes-modal #DescripcionBajoPeso b,
+    .pes-modal #DescripcionSobrePeso b {
+        color: var(--pes-primary);
+    }
+
+.pes-modal .footModalAlert {
+    justify-content: center;
+}
+
+.pes-modal .btnCerrarModalAlertPeso {
+    min-width: 180px;
+    justify-content: center;
+}
+
+/* ── Responsive ─────────────────────────────────────────────── */
+@media (max-width: 767px) {
+    .pes-page {
+        padding: 1rem;
+    }
+
+    .pes-page #DivAtadoBascula {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pes-page #DivSelect_bascula {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .pes-page #basculaSelect {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .pes-tools {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .pes-card-header {
+        flex-wrap: wrap;
+    }
+}
