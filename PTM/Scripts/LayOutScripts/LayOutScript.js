@@ -1,11 +1,12 @@
 ﻿// Sidebar toggle functionality
 document.addEventListener('DOMContentLoaded', function () {
-    const sidebarToggle = document.getElementById('sidebarToggle');
+    const sidebarToggle = document.getElementById('sidebarToggle');   // boton dentro del menu
+    const menuToggleTop = document.getElementById('btnToggleMenu');   // boton del topbar
     const sidebar = document.getElementById('accordionSidebar');
-    const wrapper = document.getElementById('wrapper');
-    const sidebarOverlay = document.querySelector('.sidebar-overlay');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
     const dashboardLink = document.getElementById('Dashboard');
-    
+    const body = document.body;
+    const BREAKPOINT = 991;   // debajo de esto el menu se abre encima del contenido
 
     // Marcar link activo según la página actual
     function markActiveLink() {
@@ -54,48 +55,105 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         // Excepción especial: marcar Dashboard como activo si estamos en DashboardMolinos
-        if (currentUrl.includes('dashboardmolinos')) {
+        if (currentUrl.includes('dashboardmolinos') && dashboardLink) {
             dashboardLink.classList.add('active');
         }
     }
 
-    // Show toggle button on mobile
-    function checkScreen() {
-        if (window.innerWidth <= 768) {
-            sidebarToggle.classList.add('visible');
-        } else {
-            sidebarToggle.classList.remove('visible');
-            sidebar.classList.remove('sidebar-hidden');
-            if (sidebarOverlay) sidebarOverlay.classList.remove('visible');
+    //------ MENU LATERAL: ocultar / mostrar ------
+    function esMovil() {
+        return window.innerWidth <= BREAKPOINT;
+    }
+
+    function leerMenuGuardado() {
+        try {
+            return localStorage.getItem('menuOculto');
+        } catch (e) {
+            return null;
         }
     }
 
-    // Toggle sidebar
+    function guardarMenuOculto(oculto) {
+        try {
+            localStorage.setItem('menuOculto', oculto ? '1' : '0');
+        } catch (e) { /* localStorage no disponible */ }
+    }
+
+    function actualizarBotonMenu() {
+        if (!menuToggleTop) return;
+        const oculto = esMovil()
+            ? !body.classList.contains('menu-abierto')
+            : body.classList.contains('menu-oculto');
+        menuToggleTop.setAttribute('aria-expanded', oculto ? 'false' : 'true');
+    }
+
+    function cerrarMenuMovil() {
+        body.classList.remove('menu-abierto');
+        if (sidebarOverlay) sidebarOverlay.classList.remove('visible');
+        actualizarBotonMenu();
+    }
+
+    //aplica el estado que corresponde al modo (movil / escritorio)
+    function aplicarEstadoMenu(modo) {
+        if (modo === 'movil') {
+            body.classList.remove('menu-oculto');
+            cerrarMenuMovil();
+        } else {
+            body.classList.remove('menu-abierto');
+            if (sidebarOverlay) sidebarOverlay.classList.remove('visible');
+            body.classList.toggle('menu-oculto', leerMenuGuardado() === '1');
+            actualizarBotonMenu();
+        }
+    }
+
+    function alternarMenu() {
+        if (esMovil()) {
+            body.classList.toggle('menu-abierto');
+            if (sidebarOverlay) {
+                sidebarOverlay.classList.toggle('visible', body.classList.contains('menu-abierto'));
+            }
+        } else {
+            body.classList.remove('menu-abierto');
+            body.classList.toggle('menu-oculto');
+            guardarMenuOculto(body.classList.contains('menu-oculto'));
+        }
+
+        actualizarBotonMenu();
+
+        //las graficas de Highcharts se reajustan al nuevo ancho
+        setTimeout(function () {
+            window.dispatchEvent(new Event('resize'));
+        }, 320);
+    }
+
+    if (menuToggleTop) {
+        menuToggleTop.addEventListener('click', function (e) {
+            e.preventDefault();
+            alternarMenu();
+        });
+    }
+
+    //boton que vive dentro del menu (solo se ve en pantallas chicas)
     if (sidebarToggle) {
         sidebarToggle.addEventListener('click', function (e) {
             e.preventDefault();
-            sidebar.classList.toggle('sidebar-hidden');
-            if (sidebarOverlay) {
-                sidebarOverlay.classList.toggle('visible');
-            }
+            alternarMenu();
         });
     }
 
-    // Close sidebar when clicking overlay
+    //cerrar el menu al tocar el fondo oscuro
     if (sidebarOverlay) {
         sidebarOverlay.addEventListener('click', function () {
-            sidebar.classList.add('sidebar-hidden');
-            sidebarOverlay.classList.remove('visible');
+            cerrarMenuMovil();
         });
     }
 
-    // Close sidebar when clicking a link
+    //cerrar el menu al navegar (solo en pantallas chicas)
     const sidebarLinks = sidebar.querySelectorAll('a');
     sidebarLinks.forEach(link => {
         link.addEventListener('click', function () {
-            if (window.innerWidth <= 768) {
-                sidebar.classList.add('sidebar-hidden');
-                if (sidebarOverlay) sidebarOverlay.classList.remove('visible');
+            if (esMovil()) {
+                cerrarMenuMovil();
             }
         });
     });
@@ -114,9 +172,19 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Check screen size on load and resize
-    checkScreen();
-    window.addEventListener('resize', checkScreen);
+    //aplicamos el estado inicial y solo lo recalculamos si cambia el modo
+    let modoActual = esMovil() ? 'movil' : 'escritorio';
+    aplicarEstadoMenu(modoActual);
+
+    window.addEventListener('resize', function () {
+        const modo = esMovil() ? 'movil' : 'escritorio';
+        if (modo !== modoActual) {
+            modoActual = modo;
+            aplicarEstadoMenu(modo);
+        } else {
+            actualizarBotonMenu();
+        }
+    });
 
     // Marcar link activo al cargar la página
     markActiveLink();

@@ -31,7 +31,15 @@
     <script src="~/Scripts/bootstrap.min.js"></script>
 </head>
 <body id="page-top" class="@(ViewBag.BodyClass ?? "")">
-    <div class="sidebar-overlay"></div>
+    <script>
+        // Aplicamos el estado del menu antes de pintar para que no haya parpadeo
+        try {
+            if (localStorage.getItem('menuOculto') === '1' && window.matchMedia('(min-width: 992px)').matches) {
+                document.body.classList.add('menu-oculto');
+            }
+        } catch (e) { /* localStorage no disponible */ }
+    </script>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
     <div class="loader" style="display: none;" id="loaderDiv">
         <svg class="pl" width="240" height="240" viewBox="0 0 240 240">
             <circle class="pl__ring pl__ring--a" cx="120" cy="120" r="105" fill="none" stroke="#000" stroke-width="20" stroke-dasharray="0 660" stroke-dashoffset="-330" stroke-linecap="round"></circle>
@@ -288,6 +296,11 @@
         <div id="content-wrapper" class="d-flex flex-column">
             <div id="content">
                 <nav class="navbar navbar-expand navbar-light topbar mb-0 static-top shadow" style="width: 100%; margin: 0; padding: 0 1rem;">
+                    <!-- Boton para ocultar / mostrar el menu lateral -->
+                    <button type="button" class="btn-menu-toggle" id="btnToggleMenu" title="Ocultar o mostrar el menú" aria-label="Ocultar o mostrar el menú" aria-controls="accordionSidebar" aria-expanded="true">
+                        <i class="fa fa-bars" aria-hidden="true"></i>
+                    </button>
+
                     <!-- Topbar Navbar -->
                     <ul class="navbar-nav ml-auto d-flex justify-content-between" style="font-size: x-small;">
 

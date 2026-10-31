@@ -722,3 +722,92 @@ body.ingresos-page #wrapper {
         display: block;
     }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   Mostrar / ocultar el menu lateral
+   - Escritorio: el boton del topbar colapsa el menu y el contenido
+     ocupa todo el ancho. El estado se guarda en localStorage.
+   - Pantallas chicas (<= 991px): el menu se abre encima del contenido
+     con un fondo oscuro (overlay).
+   ══════════════════════════════════════════════════════════════ */
+
+#accordionSidebar {
+    transition: transform 0.25s ease;
+}
+
+#content-wrapper {
+    transition: margin-left 0.25s ease;
+}
+
+/* Boton del topbar */
+.btn-menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    margin-right: 0.75rem;
+    border: 1px solid #dbe3ec;
+    border-radius: 8px;
+    background-color: #fff;
+    color: #0058A1;
+    font-size: 1rem;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+    .btn-menu-toggle:hover {
+        background-color: #0058A1;
+        border-color: #0058A1;
+        color: #fff;
+    }
+
+    .btn-menu-toggle:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 0.15rem rgba(0, 88, 161, 0.25);
+    }
+
+/* Menu oculto en escritorio */
+body.menu-oculto #accordionSidebar {
+    transform: translateX(-100%);
+}
+
+body.menu-oculto #content-wrapper {
+    margin-left: 0;
+}
+
+body.menu-oculto #sidebarToggle {
+    display: none;
+}
+
+/* Fondo oscuro cuando el menu se abre encima del contenido */
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 998;
+}
+
+    .sidebar-overlay.visible {
+        display: block;
+    }
+
+@media (max-width: 991px) {
+    #content-wrapper {
+        margin-left: 0 !important;
+    }
+
+    #accordionSidebar {
+        transform: translateX(-100%);
+    }
+
+    body.menu-abierto #accordionSidebar {
+        transform: translateX(0);
+    }
+
+    body.menu-abierto .sidebar-overlay {
+        display: block;
+    }
+}
