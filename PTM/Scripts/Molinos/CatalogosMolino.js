@@ -1,4 +1,4 @@
-﻿const loader = document.getElementById('loaderDiv');
+const loader = document.getElementById('loaderDiv');
 
 let planta;
 let numMolinos = []; //aqui guardamos los molinos existentes
@@ -104,7 +104,7 @@ $(function () {
                             <span class="cm-mill-model">${cmEsc(Nombre)}</span>
                             <span class="cm-mill-stats">
                                 <span>
-                                    <i class="fa fa-clock-o" aria-hidden="true"></i>
+                                    <i class="fa fa-clock" aria-hidden="true"></i>
                                     <small>Horas/turno</small>
                                     <b>${cmEsc(HorasTurno)}</b>
                                 </span>
@@ -114,7 +114,7 @@ $(function () {
                                     <b>${cmEsc(Eficiencia)}</b>
                                 </span>
                                 <span>
-                                    <i class="fa fa-dot-circle-o" aria-hidden="true"></i>
+                                    <i class="fa fa-dot-circle" aria-hidden="true"></i>
                                     <small>Objetivo prod.</small>
                                     <b>${cmEsc(ObjetivoProd)}</b>
                                 </span>
