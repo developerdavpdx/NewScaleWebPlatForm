@@ -29,6 +29,52 @@ let kgPproductoCORR = 0;
 let sumScrapKgCORR = 0;
 let planta = localStorage.planta == '335' ? '2' : '1';
 
+//paleta corporativa de las graficas
+const coloresCorr = {
+    volumen: '#0058A1',
+    objetivo: '#94a3b8',
+    sobrepeso: '#b26a00',
+    eficiencia: '#2e7d32'
+};
+
+//tema claro para las graficas
+const temaClaroCorr = {
+    chart: {
+        backgroundColor: '#ffffff',
+        plotBackgroundColor: null,
+        style: { fontFamily: 'Nunito, sans-serif' }
+    },
+    title: {
+        style: { color: '#0058A1', fontSize: '15px', fontWeight: '700' },
+        align: 'left'
+    },
+    subtitle: { style: { color: '#6b7a8c' } },
+    xAxis: {
+        gridLineColor: '#edf0f3',
+        lineColor: '#ccd6eb',
+        tickColor: '#ccd6eb',
+        labels: { style: { color: '#343a40' } },
+        title: { style: { color: '#6b7a8c', fontSize: '12px' } }
+    },
+    yAxis: {
+        gridLineColor: '#edf0f3',
+        lineColor: '#ccd6eb',
+        tickColor: '#ccd6eb',
+        labels: { style: { color: '#343a40' } },
+        title: { style: { color: '#6b7a8c', fontSize: '12px' } }
+    },
+    legend: {
+        itemStyle: { color: '#343a40', fontWeight: '600' },
+        itemHoverStyle: { color: '#0058A1' }
+    },
+    tooltip: {
+        backgroundColor: '#ffffff',
+        borderColor: '#dbe3ec',
+        style: { color: '#343a40' }
+    },
+    credits: { enabled: false }
+};
+
 //funcion principal
 $(function () {
     loader.style.display = "flex";
@@ -38,22 +84,19 @@ $(function () {
     const swiperCORR = new Swiper('#swiperCorrugados', {
         // Navigation arrows
         navigation: {
-            nextEl: '.swiper-button-next',
-            prevEl: '.swiper-button-prev',
+            nextEl: '#swiperCorrugados .swiper-button-next',
+            prevEl: '#swiperCorrugados .swiper-button-prev',
         },
         // And if we need scrollbar
         scrollbar: {
-            el: '.swiper-scrollbar',
+            el: '#swiperCorrugados .swiper-scrollbar',
         },
 
         // Optional parameters
         direction: 'horizontal',
-        loop: true,
+        loop: false,
+        rewind: true,
 
-        // If we need pagination
-        pagination: {
-            el: '.swiper-pagination',
-        },
         autoplay: {
             delay: 5000, // tiempo de espera entre cada transición en milisegundos
             disableOnInteraction: false, // si el usuario interactúa con el swiper, detener la reproducción automática
@@ -61,7 +104,7 @@ $(function () {
     });
 
     //activamos y desactivamos el autoplay dependiendo la posicion del mouse
-    var swiperContainer = document.querySelector('.swiper-wrapper');
+    var swiperContainer = document.querySelector('#swiperCorrugados .swiper-wrapper');
     swiperContainer.addEventListener('mouseover', function () {
         swiperCORR.autoplay.stop();
     });
@@ -73,13 +116,71 @@ $(function () {
     turno = obtenerTurno();
     document.getElementById("labelTurno").innerText = turno;
 
-    // obtenemos los datos de los titulos (volumen, sobrepeso, eficiencia y scrap)
-    ObtenerDatosCorrugados(planta);
+    //pintamos los pills del encabezado
+    const hoy = new Date();
+    const fechaHoy = String(hoy.getDate()).padStart(2, '0') + '/' +
+        String(hoy.getMonth() + 1).padStart(2, '0') + '/' + hoy.getFullYear();
+    const pillFecha = document.getElementById("corrFecha");
+    const pillPlanta = document.getElementById("corrPlanta");
+    if (pillFecha) { pillFecha.textContent = fechaHoy; }
+    if (pillPlanta) { pillPlanta.textContent = planta; }
 
-    //obtenemos los datos de los graficos de corrugados
-    ObtenerDatosGraficasCorrugado(planta, turno);
+    //cargamos el dashboard
+    cargarDashboard();
 
     //---------FUNCIONES-------
+    //limpia las variables antes de volver a consultar
+    function reiniciarDatos() {
+        VolumenCORR = 0;
+        SobrePesoCORR = 0;
+        EficienciaCORR = 0;
+        ScrapPtCORR = 0;
+        PesoEstandarCORR = 0;
+        kgPproductoCORR = 0;
+        sumScrapKgCORR = 0;
+
+        CORRLINEAS = [];
+        CORRVOLUMEN = [];
+        NombresSkuCORR = [];
+        SobrepesoObjetivoCORR = [];
+        SobrePesoGrafCORR = [];
+        ScrapKGCORR = [];
+        ScrapPorcentCORR = [];
+        ScrapObjetivoCORR = [];
+        EficienciaGrafCORR = [];
+
+        $("#volumenCorrugadosTitle").text("--");
+        $("#SobrepesoCorrugadosTitle").text("--");
+        $("#EficienciaCorrugadosTitle").text("--");
+        $("#corrLineasCount").text("0");
+        $("#corrEmpty").addClass("is-hidden");
+    }
+
+    //destruye la grafica anterior para no duplicar instancias al recargar
+    function destruirGrafica(contenedorId) {
+        const contenedor = document.getElementById(contenedorId);
+        if (!contenedor || !window.Highcharts || !Highcharts.charts) {
+            return;
+        }
+        const grafica = Highcharts.charts.find(function (c) { return c && c.renderTo === contenedor; });
+        if (grafica) {
+            grafica.destroy();
+        }
+    }
+
+    //carga los dos endpoints y apaga el loader cuando ambos terminan
+    function cargarDashboard() {
+        loader.style.display = "flex";
+        reiniciarDatos();
+
+        Promise.allSettled([
+            ObtenerDatosCorrugados(planta),
+            ObtenerDatosGraficasCorrugado(planta, turno)
+        ]).then(function () {
+            loader.style.display = "none";
+        });
+    }
+
     //Obtiene los datos de los titulos para corrugados
     function ObtenerDatosCorrugados(planta) {
 
@@ -87,7 +188,7 @@ $(function () {
             "planta": planta,
             "proceso": "Corrugado"
         }
-        fetch("/ProductoTerminado/GetAllPtPvc", {       //obtenerProductosTerminados
+        return fetch("/ProductoTerminado/GetAllPtPvc", {       //obtenerProductosTerminados
             method: "POST",
             headers: {
                 'Content-Type': 'application/json;charset=utf-8'
@@ -96,35 +197,42 @@ $(function () {
         }).then((response) => {
             return response.ok ? response.json() : Promise.reject(response)
         }).then((jsonData) => {
-            if (jsonData.status = 200) {
-                let CORRJson = JSON.parse(jsonData.data)
-                let productotermCorrug = CORRJson.reportesProdTerm
-
-                for (x = 0; x < productotermCorrug.length; x++) {
-
-                    VolumenCORR += productotermCorrug[x].pesoTotal;
-                    sumScrapKgCORR += productotermCorrug[x].scrapTotal;
-                    PesoEstandarCORR = PesoEstandarCORR + (productotermCorrug[x].pUnitEstandar * productotermCorrug[x].numTubos)   //<<--- calculo del peso total estandar
-                    kgPproductoCORR += (productotermCorrug[x].kgPproducto * productotermCorrug[x].horasTrabajo);
-                }
-
-                //calculamos el sobrepeso
-                SobrePesoCORR = (VolumenCORR === 0 && PesoEstandarCORR === 0) ? 0 : ((VolumenCORR / PesoEstandarCORR) - 1) * 100;
-                //calculamos la eficiencia
-                EficienciaCORR = (VolumenCORR === 0 && kgPproductoCORR === 0) ? 0 : (VolumenCORR / kgPproductoCORR) * 100;
-                //Calculamos el scrap porcentual
-                ScrapPtCORR = (sumScrapKgCORR === 0 && VolumenCORR === 0) ? 0 : (sumScrapKgCORR / (sumScrapKgCORR + VolumenCORR)) * 100;
-
-                //llenamos los titulos
-                $("#volumenCorrugadosTitle").text(`${VolumenCORR.toFixed(2)}`);
-                $("#SobrepesoCorrugadosTitle").text(`${SobrePesoCORR.toFixed(2)} %`);
-                $("#EficienciaCorrugadosTitle").text(`${EficienciaCORR.toFixed(2)} %`);
-                //$("#scrapInfoCorrugados").text(`${ScrapPtCORR.toFixed(2)} %`);
-
+            //si el controlador devolvio un error, lo mostramos (antes habia una asignacion en lugar de comparacion)
+            if (jsonData.status != 200) {
+                throw new Error(typeof jsonData.data === "string" ? jsonData.data : "HTTP " + jsonData.status);
             }
+
+            let CORRJson = JSON.parse(jsonData.data)
+            let productotermCorrug = (CORRJson && CORRJson.reportesProdTerm) ? CORRJson.reportesProdTerm : []
+
+            for (let x = 0; x < productotermCorrug.length; x++) {
+                VolumenCORR += Number(productotermCorrug[x].pesoTotal) || 0;
+                sumScrapKgCORR += Number(productotermCorrug[x].scrapTotal) || 0;
+                PesoEstandarCORR += (Number(productotermCorrug[x].pUnitEstandar) || 0) * (Number(productotermCorrug[x].numTubos) || 0);
+                kgPproductoCORR += (Number(productotermCorrug[x].kgPproducto) || 0) * (Number(productotermCorrug[x].horasTrabajo) || 0);
+            }
+
+            //calculamos el sobrepeso (sin dividir entre cero)
+            SobrePesoCORR = PesoEstandarCORR === 0 ? 0 : ((VolumenCORR / PesoEstandarCORR) - 1) * 100;
+            //calculamos la eficiencia
+            EficienciaCORR = kgPproductoCORR === 0 ? 0 : (VolumenCORR / kgPproductoCORR) * 100;
+            //Calculamos el scrap porcentual
+            const totalScrapBase = sumScrapKgCORR + VolumenCORR;
+            ScrapPtCORR = totalScrapBase === 0 ? 0 : (sumScrapKgCORR / totalScrapBase) * 100;
+
+            //llenamos los titulos (el sufijo % lo pone la vista)
+            $("#volumenCorrugadosTitle").text(`${VolumenCORR.toFixed(2)}`);
+            $("#SobrepesoCorrugadosTitle").text(`${SobrePesoCORR.toFixed(2)}`);
+            $("#EficienciaCorrugadosTitle").text(`${EficienciaCORR.toFixed(2)}`);
+
         }).catch((error) => {
-            console.log(error.toString())
-            loader.style.display = "none";
+            console.error("Error en ObtenerDatosCorrugados:", error);
+            iziToast.error({
+                position: "topRight",
+                title: `NO SE OBTUVO EL VOLUMEN`,
+                message: `<p>Motivo: ${error}</p>`,
+            });
+            throw error;
         })
     }
 
@@ -136,7 +244,7 @@ $(function () {
             "turno": turno,
             "proceso": "Corrugado"
         }
-        fetch("/Inicio/GetDataGraph", {
+        return fetch("/Inicio/GetDataGraph", {
             method: "POST",
             headers: {
                 'Content-Type': 'application/json;charset=utf-8'
@@ -145,129 +253,97 @@ $(function () {
         }).then((response) => {
             return response.ok ? response.json() : Promise.reject(response)
         }).then((jsonData) => {
-            if (jsonData.status == 200) {
-                let CorrVolumenJson = JSON.parse(jsonData.data)
-                let KPISdatosVolumenesCorr = CorrVolumenJson.kpiSdatosVolumenes
-
-                //asiganmos los valores a las variables
-                for (x = 0; x < KPISdatosVolumenesCorr.length; x++) {
-                    //lineas
-                    CORRLINEAS.push(KPISdatosVolumenesCorr[x].linea)
-                    // Asegurarse de que volumen es un número puro y no un array
-                    let volumen = parseFloat(KPISdatosVolumenesCorr[x].volumen);
-                    CORRVOLUMEN.push(volumen);
-                    //Codigos
-                    NombresSkuCORR.push(KPISdatosVolumenesCorr[x].codigos);
-                    //Sobrepeso Objetivo
-                    SobrepesoObjetivoCORR.push(KPISdatosVolumenesCorr[x].sobrepesoObjetivo);
-                    //Sobrepeso
-                    SobrePesoGrafCORR.push(KPISdatosVolumenesCorr[x].sobrepeso);
-                    //Eficiencia
-                    EficienciaGrafCORR.push(KPISdatosVolumenesCorr[x].eficiencia);
-                    //Scrap Kg
-                    ScrapKGCORR.push(KPISdatosVolumenesCorr[x].scrapKG);
-                    //Scrap %
-                    ScrapPorcentCORR.push(KPISdatosVolumenesCorr[x].scrapPorcent);
-                    //Scrap Objetivo
-                    ScrapObjetivoCORR.push(KPISdatosVolumenesCorr[x].scrapObjetivo);
-
-                    //guardamos los sobrepeso y scrap objetivos
-                    SobrepesoObjActual = KPISdatosVolumenesCorr[x].sobrepesoObjetivo;
-                    ScrapObjActual = KPISdatosVolumenesCorr[x].scrapObjetivo;
-                }
-
-                //asignamos los datos objetivos a sus campos
-                $('#SobrepesoObjCORRUGADOS').val(SobrepesoObjActual);
-                $('#ScrapObjCORRUGADOS').val(ScrapObjActual);
-
-                //creamos los graficas una vez que ya tenemos todas las variables con sus datos
-                CrearGraficos();
-
-            } else {
-                console.log("Error: " + jsonData.response);
-                let error = jsonData.response;
-                iziToast.warning({
-                    position: "topRight",
-                    title: `¡Aviso!`,
-                    message: `<p>${error}</p>`,
-                    color: "blue",
-                });
-                loader.style.display = "none";
+            if (jsonData.status != 200) {
+                throw new Error(jsonData.response || (typeof jsonData.data === "string" ? jsonData.data : "HTTP " + jsonData.status));
             }
+
+            let CorrVolumenJson = JSON.parse(jsonData.data)
+            let KPISdatosVolumenesCorr = (CorrVolumenJson && CorrVolumenJson.kpiSdatosVolumenes) ? CorrVolumenJson.kpiSdatosVolumenes : []
+
+            //asiganmos los valores a las variables
+            for (let x = 0; x < KPISdatosVolumenesCorr.length; x++) {
+                //lineas
+                CORRLINEAS.push(KPISdatosVolumenesCorr[x].linea)
+                // Asegurarse de que volumen es un numero puro y no un array
+                let volumen = parseFloat(KPISdatosVolumenesCorr[x].volumen);
+                CORRVOLUMEN.push(isNaN(volumen) ? 0 : volumen);
+                //Codigos
+                NombresSkuCORR.push(KPISdatosVolumenesCorr[x].codigos);
+                //Sobrepeso Objetivo
+                SobrepesoObjetivoCORR.push(KPISdatosVolumenesCorr[x].sobrepesoObjetivo);
+                //Sobrepeso
+                SobrePesoGrafCORR.push(KPISdatosVolumenesCorr[x].sobrepeso);
+                //Eficiencia
+                EficienciaGrafCORR.push(KPISdatosVolumenesCorr[x].eficiencia);
+                //Scrap Kg
+                ScrapKGCORR.push(KPISdatosVolumenesCorr[x].scrapKG);
+                //Scrap %
+                ScrapPorcentCORR.push(KPISdatosVolumenesCorr[x].scrapPorcent);
+                //Scrap Objetivo
+                ScrapObjetivoCORR.push(KPISdatosVolumenesCorr[x].scrapObjetivo);
+
+                //guardamos los sobrepeso y scrap objetivos
+                SobrepesoObjActual = KPISdatosVolumenesCorr[x].sobrepesoObjetivo;
+                ScrapObjActual = KPISdatosVolumenesCorr[x].scrapObjetivo;
+            }
+
+            //creamos los graficas una vez que ya tenemos todas las variables con sus datos
+            CrearGraficos();
+
         }).catch((error) => {
-            console.log(error)
-            loader.style.display = "none";
+            console.error("Error en ObtenerDatosGraficasCorrugado:", error);
+            iziToast.warning({
+                position: "topRight",
+                title: `NO SE OBTUVIERON LAS GRAFICAS`,
+                message: `<p>Motivo: ${error}</p>`,
+            });
+            throw error;
         })
     }
 
-    //Tema claro para sobrescribir el tema oscuro global de Highcharts
-    const temaClaro = {
-        chart: {
-            backgroundColor: '#ffffff',
-            plotBackgroundColor: null,
-            style: { fontFamily: 'inherit' }
-        },
-        title: { style: { color: '#333333' } },
-        subtitle: { style: { color: '#666666' } },
-        xAxis: {
-            gridLineColor: '#e6e6e6',
-            lineColor: '#ccd6eb',
-            tickColor: '#ccd6eb',
-            labels: { style: { color: '#333333' } },
-            title: { style: { color: '#333333', fontSize: '15px' } }
-        },
-        yAxis: {
-            gridLineColor: '#e6e6e6',
-            lineColor: '#ccd6eb',
-            tickColor: '#ccd6eb',
-            labels: { style: { color: '#333333' } },
-            title: { style: { color: '#333333' } }
-        },
-        legend: {
-            itemStyle: { color: '#333333' },
-            itemHoverStyle: { color: '#000000' }
-        },
-        tooltip: {
-            backgroundColor: '#ffffff',
-            style: { color: '#333333' }
-        },
-        credits: { style: { color: '#999999' } }
-    };
-
     //funcion para crear los graficos, una vez que todas las variables tienen su valor
     function CrearGraficos() {
-        //GRAFICAS CORR
-        //--Grafica De Volumenes PPVC
-        Highcharts.setOptions(temaClaro);
-        Highcharts.setOptions({
-            colors: ['#6c757d', '#adb5bd'],
-        });
+        //consideramos que hay informacion cuando alguna linea trae produccion o indicadores reales
+        const hayProduccion = CORRVOLUMEN.some(function (v) { return Number(v) > 0; }) ||
+            SobrePesoGrafCORR.some(function (v) { return Number(v) !== 0; }) ||
+            EficienciaGrafCORR.some(function (v) { return Number(v) > 0; });
+        const lineasConDatos = hayProduccion ? CORRLINEAS.length : 0;
 
+        //cantidad de lineas y aviso de sin informacion
+        $("#corrLineasCount").text(lineasConDatos);
+        if (hayProduccion) {
+            $("#corrEmpty").addClass("is-hidden");
+        } else {
+            $("#corrEmpty").removeClass("is-hidden");
+        }
+
+        //destruimos las graficas anteriores (al dar Actualizar)
+        destruirGrafica('VolumenesCorrugados');
+        destruirGrafica('SobrepesoCorrugados');
+        destruirGrafica('EficienciaCorrugados');
+
+        Highcharts.setOptions(temaClaroCorr);
+
+        //--Grafica De Volumenes
         Highcharts.chart('VolumenesCorrugados', {
             chart: {
                 type: 'column'
             },
+            colors: [coloresCorr.volumen],
             title: {
-                text: 'VOLUMEN POR LINEA (KG)'
+                text: 'Volumen por línea (kg)'
             },
             xAxis: {
                 categories: CORRLINEAS,
                 title: {
-                    text: 'Lineas',
-                    style: {
-                        fontSize: '15px'
-                    }
+                    text: 'Líneas'
                 }
-
             },
             yAxis: [{
                 min: 0,
-                allowDecimals: true, // Permitir decimales
+                allowDecimals: true,
                 title: {
-                    text: 'Volumne en kg',
-                    style: {
-                        fontSize: '15px'
-                    }
+                    text: 'Volumen en kg'
                 }
             }],
             legend: {
@@ -283,8 +359,9 @@ $(function () {
             plotOptions: {
                 column: {
                     grouping: false,
-                    shadow: true,
-                    borderWidth: 0
+                    shadow: false,
+                    borderWidth: 0,
+                    borderRadius: 4
                 }
             },
             series: [{
@@ -295,26 +372,19 @@ $(function () {
             }]
         });
 
-        //--Grafica De Sobrepeso CORRUGADOS
-        Highcharts.setOptions(temaClaro);
-        Highcharts.setOptions({
-            colors: ['#d66249', '#4981d6'],
-        });
-
+        //--Grafica De Sobrepeso
         Highcharts.chart('SobrepesoCorrugados', {
             chart: {
                 type: 'line'
             },
+            colors: [coloresCorr.objetivo, coloresCorr.sobrepeso],
             title: {
-                text: 'SOBREPESO POR LINEA (%)'
+                text: 'Sobrepeso por línea (%)'
             },
             xAxis: {
                 categories: CORRLINEAS,
                 title: {
-                    text: 'Lineas',
-                    style: {
-                        fontSize: '15px'
-                    }
+                    text: 'Líneas'
                 }
             },
             yAxis: {
@@ -322,38 +392,43 @@ $(function () {
                     text: '%'
                 }
             },
+            tooltip: {
+                shared: true,
+                valueSuffix: ' %'
+            },
             plotOptions: {
                 line: {
                     dataLabels: {
-                        enabled: true
+                        enabled: true,
+                        format: '{y:.1f}'
                     },
-                    enableMouseTracking: false
+                    enableMouseTracking: true,
+                    marker: { radius: 4 }
                 }
             },
             series: [{
-                name: 'Sobrepeso Objetivo',
-                data: SobrepesoObjetivoCORR
+                name: 'Sobrepeso objetivo',
+                data: SobrepesoObjetivoCORR,
+                dashStyle: 'ShortDot'
             }, {
-                name: 'Sobrepeso Real',
+                name: 'Sobrepeso real',
                 data: SobrePesoGrafCORR
             }]
         });
 
-        //--Grafica De Eficiencia CORRUGADO
+        //--Grafica De Eficiencia
         Highcharts.chart('EficienciaCorrugados', {
             chart: {
                 type: 'bar'
             },
+            colors: [coloresCorr.eficiencia],
             title: {
-                text: 'EFICIENCIA POR LINEA (%)'
+                text: 'Eficiencia por línea (%)'
             },
             xAxis: {
                 categories: CORRLINEAS,
                 title: {
-                    text: 'Lineas',
-                    style: {
-                        fontSize: '15px'
-                    }
+                    text: 'Líneas'
                 },
                 gridLineWidth: 1,
                 lineWidth: 0
@@ -377,7 +452,7 @@ $(function () {
             },
             plotOptions: {
                 bar: {
-                    borderRadius: '50%',
+                    borderRadius: 4,
                     dataLabels: {
                         enabled: true
                     },
@@ -385,18 +460,6 @@ $(function () {
                 }
             },
             legend: {
-                layout: 'vertical',
-                align: 'right',
-                verticalAlign: 'top',
-                x: -10,
-                y: 20,
-                floating: true,
-                borderWidth: 1,
-                backgroundColor:
-                    Highcharts.defaultOptions.legend.backgroundColor || '#FFFFFF',
-                shadow: true
-            },
-            credits: {
                 enabled: false
             },
             series: [{
@@ -404,159 +467,12 @@ $(function () {
                 data: EficienciaGrafCORR
             }]
         });
-        //--Grafica De Scrap CORRUGADOS
-        //Highcharts.setOptions({
-        //    colors: ['#6c757d', '#d66249', '#4981d6'],
-        //});
-        //Highcharts.chart('ScrapCorrugados', {
-        //    chart: {
-        //        zooming: {
-        //            type: 'xy'
-        //        }
-        //    },
-        //    title: {
-        //        text: 'SCRAP POR LINEA',
-        //        align: 'left'
-        //    },
-        //    xAxis: [{
-        //        categories: CORRLINEAS,
-        //        crosshair: true,
-        //        title: {
-        //            text: 'Lineas',
-        //            style: {
-        //                fontSize: '15px'
-        //            }
-        //        }
-        //    }],
-        //    yAxis: [{ // Primary yAxis
-        //        labels: {
-        //            format: '{value}%',
-        //            style: {
-        //                color: Highcharts.getOptions().colors[2]
-        //            }
-        //        },
-        //        title: {
-        //            text: 'Scrap (%)',
-        //            style: {
-        //                color: Highcharts.getOptions().colors[2]
-        //            }
-        //        },
-        //        opposite: true
 
-        //    }, { // Secondary yAxis
-        //        gridLineWidth: 0,
-        //        title: {
-        //            text: 'Scrap (Kg)',
-        //            style: {
-        //                color: Highcharts.getOptions().colors[0]
-        //            }
-        //        },
-        //        labels: {
-        //            format: '{value} Kg',
-        //            style: {
-        //                color: Highcharts.getOptions().colors[0]
-        //            }
-        //        }
-
-        //    }, { // Tertiary yAxis
-        //        gridLineWidth: 0,
-        //        title: {
-        //            text: 'Scrap Objetivo',
-        //            style: {
-        //                color: Highcharts.getOptions().colors[1]
-        //            }
-        //        },
-        //        labels: {
-        //            format: '{value} %',
-        //            style: {
-        //                color: Highcharts.getOptions().colors[1]
-        //            }
-        //        },
-        //        opposite: true
-        //    }],
-        //    tooltip: {
-        //        shared: true
-        //    },
-        //    legend: {
-        //        layout: 'vertical',
-        //        align: 'left',
-        //        x: 80,
-        //        verticalAlign: 'top',
-        //        y: 55,
-        //        floating: true,
-        //        backgroundColor:
-        //            Highcharts.defaultOptions.legend.backgroundColor || // theme
-        //            'rgba(255,255,255,0.25)'
-        //    },
-        //    series: [{
-        //        name: 'Scrap (Kg)',
-        //        type: 'column',
-        //        yAxis: 1,
-        //        data: ScrapKGCORR,
-        //        tooltip: {
-        //            valueSuffix: ' Kg'
-        //        }
-
-        //    }, {
-        //        name: 'Scrap Objetivo',
-        //        type: 'spline',
-        //        yAxis: 2,
-        //        data: ScrapObjetivoCORR,
-        //        marker: {
-        //            enabled: false
-        //        },
-        //        dashStyle: 'shortdot',
-        //        tooltip: {
-        //            valueSuffix: ' %'
-        //        }
-
-        //    }, {
-        //        name: 'Scrap (%)',
-        //        type: 'spline',
-        //        data: ScrapPorcentCORR,
-        //        tooltip: {
-        //            valueSuffix: ' %'
-        //        }
-        //    }],
-        //    responsive: {
-        //        rules: [{
-        //            condition: {
-        //                maxWidth: 500
-        //            },
-        //            chartOptions: {
-        //                legend: {
-        //                    floating: false,
-        //                    layout: 'horizontal',
-        //                    align: 'center',
-        //                    verticalAlign: 'bottom',
-        //                    x: 0,
-        //                    y: 0
-        //                },
-        //                yAxis: [{
-        //                    labels: {
-        //                        align: 'right',
-        //                        x: 0,
-        //                        y: -6
-        //                    },
-        //                    showLastLabel: false
-        //                }, {
-        //                    labels: {
-        //                        align: 'left',
-        //                        x: 0,
-        //                        y: -6
-        //                    },
-        //                    showLastLabel: false
-        //                }, {
-        //                    visible: false
-        //                }]
-        //            }
-        //        }]
-        //    }
-        //});
-
-        //desactivamos el loader al terminar de cargar toda la info
-        loader.style.display = "none";
-
+        //recalculamos el carrusel para que las graficas queden bien dimensionadas
+        if (swiperCORR && typeof swiperCORR.update === 'function') {
+            swiperCORR.update();
+            swiperCORR.slideTo(0, 0);
+        }
     }
 
     //obtenemos el turno de acuerdo a la hora actual
@@ -581,5 +497,11 @@ $(function () {
     }
 
     //---BTNS---
+    //Btn Actualizar, recarga sin refrescar la pagina
+    $(document).on("click", "#corrRefresh", function () {
+        turno = obtenerTurno();
+        document.getElementById("labelTurno").innerText = turno;
+        cargarDashboard();
+    });
 
 });
