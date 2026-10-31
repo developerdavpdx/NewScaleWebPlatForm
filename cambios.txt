@@ -455,6 +455,51 @@ Reglas:
      - El boton Actualizar recarga sin refrescar la pagina, apaga el
        loader y NO duplica graficas.
 
+[OK] Pesaje de Molinos
+     - PTM/Views/PesajeMolinos/Index.cshtml
+     - PTM/Styles/PesajeMolino/PesajeMolinoStyles.css (reescrito,
+       scopeado .pm-page)
+     - PTM/Scripts/PesajeMolinosJS/PesajeMolinosJS.js
+     - Se elimino el <style> embebido (titleHeader, containerTable,
+       card-header) y ahora usa el sistema de diseno.
+     - Header con barra azul, subtitulo y pills de Turno y Fecha.
+     - Tarjeta "Informacion de produccion" con Id Produccion + Buscar y
+       los campos Operador PT, Turno, Peso y Fecha Envio.
+     - Rejilla de 2 tarjetas: formulario de pesaje (Operador, Codigo,
+       Nombre, Peso/Unidad, Proceso, Familia, Tipo y Sub Familia) con
+       footer Limpiar/Confirmar, y "Vista previa del ticket".
+     - El ticket lo sigue inyectando el API (getTicketTemplateMolinos) y
+       se muestra dentro de la tarjeta.
+     - Se conservaron todos los ids que usa el JS (totalDesglose,
+       inputIdAnterior, btn-busqueda, inputOperadorPT, inputTurnoPT,
+       inputPesoPT, inputFechaPT, formularioEnvioScrap, divIdAntMolido,
+       inputIdAntMolido, staticOperador, staticCodigo, staticItemName,
+       staticPeso, staticUnidad, staticProceso, selectFamilia,
+       selectTipo, selecteSFamilia, confirmarBtn, ticketMolinos).
+     - OJO: #totalDesglose se oculta despues del primer registro y el
+       boton Confirmar cambia a agregarRemolido(), igual que antes.
+
+[OK] Pesaje PT (PVC/INY)
+     - PTM/Views/PesajePt/Index.cshtml
+     - PTM/Styles/PesajePt/PesajePtStyles.css (reescrito, scopeado
+       .ppt-page / .ppt-modal)
+     - PTM/Scripts/PesajePtJS/PesajePtScripts.js
+     - Header con barra azul, subtitulo y pills de Turno y Fecha.
+     - Tarjeta "Lineas de produccion" con contador "N lineas" y
+       tarjetas (Linea N + estado Asignada/Libre + codigo). Estado vacio
+       "No hay lineas asignadas para esta planta".
+     - Los 4 modales se migraron a Modales.css: vista previa del ticket,
+       escanear codigo del item, alerta de bajo peso y alerta de
+       sobrepeso (cabeceras ambar / roja).
+     - Se conservaron todos los ids y disparadores que usa el JS
+       (buttonSection, ticketPDF, boton-convertir, TicketModal,
+       modal-ticket-body, EscaneoSKU, skuScan, cerrarScan,
+       abrirModalFine, errorLimites, errorSobrePeso, exampleModal,
+       sobrePeso, lineModal, itemCodeModal, lineModalSP,
+       itemCodeModalSP, ivb).
+     - El flujo de escaneo, validacion de SKU, peso, actualizacion del
+       ticket, conversion a PDF/base64 e impresion NO se modifico.
+
 [OK] Pesaje PT Corrugados (Operador)
      - PTM/Views/Operador/PesajePTCorrugados.cshtml
      - PTM/Styles/Operador/Corrugado/PesajePT/PesajePTOperadorCorrugado.css
@@ -1325,15 +1370,42 @@ Reglas:
     Scripts/Corrugado/OrdenesFabricacion/OrdenesFabricacionCorrugado.js.
     Se revisaron todas las vistas y scripts: no quedan U+FFFD.
 
+- Pesaje de Molinos / estilos y validaciones:
+    La vista traia <style> embebido con titleHeader y card-header, y el
+    formulario usaba filas de Bootstrap. Ahora todo vive en
+    .pm-page. Ademas:
+      - la validacion de agregarScrap/agregarRemolido comparaba una
+        variable global con "" y los textos de los selects, por lo que
+        "Seleccione..." pasaba como valido; ahora valida los .value
+        (incluido el 0 de Tipo y Sub Familia);
+      - escrituraTicket y las funciones de peso revientan si el ticket
+        aun no se ha inyectado; ahora usan setTextoSiExiste();
+      - las ramas else/catch que solo hacian console.log ahora avisan
+        con iziToast (busqueda de id y carga del ticket).
+
+- Pesaje PT / lineas que nunca cargaban (404):
+    El JS llamaba a /PesajePt/GetNumberOfLinies con GET, pero el
+    controlador es [HttpPost] y espera la planta. Respondia 404 y la
+    vista se quedaba sin lineas. Ahora hace POST con
+    { planta } (335 = 2). Ademas usa numLinea del API en lugar de x + 1,
+    pinta el estado Asignada/Libre, actualiza el contador y muestra el
+    estado vacio. El for usa let y JSON.parse del template va protegido.
+
+- Pesaje PT / CSS global:
+    La hoja anterior tenia reglas sin scope para td, th, tr y table
+    (borde/collapse) que se aplicaban a cualquier tabla de la pagina.
+    Se eliminaron; el ticket ya trae su propio <style> desde el API.
+
 
 
 7. PENDIENTES / SIGUIENTES VISTAS
 ------------------------------------------------------------------------
 - Vistas del menu con estilo heredado: NINGUNA.
-  Modulos Molinos y Operador de Corrugado completos al 30/10/2026.
-- Molinos ya no tiene vistas heredadas: las 3 ultimas
-  (CatalogosMolineros, ReporteMolinos y ConcentradoDeInventarios)
-  quedaron redisenadas el 30/10/2026.
+  Modulos Molinos y Operador de Corrugado completos al 30/10/2026 y
+  Pesaje de Molinos + Pesaje PT el 31/10/2026.
+- Fuera del menu siguen heredadas (sin enlace): Reportes, ReciboScrap,
+  ReimpresionTicket, EnvioScrap/Index, DetalleLinea, Scrap, ScrapIny,
+  Pvc, Inyecciones, Anillos, Flejes y Home/*.
 - Dashboard Corrugados (Operador) quedo redisenado y validado el
   30/10/2026 (ver secciones 4 y 9).
 - Pesaje PT Corrugados (Operador) quedo redisenado y validado el
@@ -1342,6 +1414,8 @@ Reglas:
   30/10/2026 (ver secciones 4 y 9).
 - Reimpresiones Corrugados (Operador) quedo redisenado y validado el
   30/10/2026 (ver secciones 4 y 9).
+- Pesaje de Molinos y Pesaje PT quedaron redisenados y validados el
+  31/10/2026 (ver secciones 4 y 9).
 - Catalogos de Articulos (Molinos) quedo redisenado el 30/10/2026
   (ver seccion 4); falta la revision visual del usuario.
 - Catalogos de Molineros (Operadores de molino) quedo redisenado y
@@ -1413,6 +1487,8 @@ Notas:
     b10b81b  feat(ui): redisenar Reimpresiones de Corrugados (Operador)
     8bdb57d  feat(ui): boton para ocultar y mostrar el menu lateral
     f7cecac  fix(ui): reparar acentos rotos en Dashboard Molinos
+    ff3cc94  feat(ui): redisenar Pesaje de Molinos
+    b564254  feat(ui): redisenar Pesaje PT (PVC/INY)
     y los commits de documentacion posteriores.
 - PUSH PENDIENTE: Git Credential Manager pide reautenticacion (la
   credencial caduco el 30/10/2026). Ejecutar `git push` y completar el
@@ -1672,6 +1748,39 @@ Abrir con IIS Express en https://localhost:44390 y revisar:
     - En pantallas angostas el menú se abre encima del contenido con un
       fondo oscuro; se cierra al tocar el fondo o al elegir una opción.
     - Al ocultarlo, las gráficas de Highcharts se reajustan solas.
+
+  Pesaje de Molinos      /PesajeMolinos/Index
+    - Carga sola. Header "PESAJE DE MOLINOS", subtítulo y pills de Turno
+      y Fecha.
+    - Tarjeta "Información de producción": Id Producción + Buscar y los
+      campos Operador PT, Turno, Peso y Fecha Envío (se llenan con el
+      id buscado; sin datos, Buscar solo muestra el aviso).
+    - Tarjeta de pesaje con el formulario y los botones Limpiar /
+      Confirmar; a la derecha la "Vista previa del ticket" (la genera el
+      API getTicketTemplateMolinos).
+    - Confirmar sin campos: aviso de campos incompletos y no manda nada.
+    - OJO: al confirmar un registro, la tarjeta de Información de
+      producción se oculta y aparece "Id Molido Scrap" (flujo de
+      remolido), igual que antes. No probar con datos reales si no se
+      quiere registrar scrap.
+    - Sin scroll horizontal y sin errores en consola.
+
+  Pesaje PT (PVC/INY)    /PesajePt/Index
+    - Carga sola. Header "PESAJE DE PRODUCTO TERMINADO", subtítulo y
+      pills de Turno y Fecha.
+    - Tarjeta "Líneas de producción" con el contador (hoy 20 líneas: 16
+      asignadas + las 4 de prueba de Corrugado) y una tarjeta por línea
+      con estado Asignada/Libre y código.
+    - Los botones de línea son indicadores (disabled), igual que antes.
+    - Modales: escanear código del item, vista previa del ticket, bajo
+      peso (ámbar) y sobrepeso (rojo). Para revisar el diseño sin
+      escanear, en la consola:
+        $("#EscaneoSKU").modal("show");
+        $("#exampleModal").modal("show");  (bajo peso)
+        $("#sobrePeso").modal("show");     (sobrepeso)
+    - El flujo real de escaneo (lector de código) no se probó: requiere
+      escanear un atado y la báscula. Las peticiones son las mismas.
+    - Sin scroll horizontal y sin errores en consola.
 
   Datos Maestros          /DatosMaestros/Index
     - Carga sola. Revisar que la tabla use header claro y que
@@ -2082,6 +2191,15 @@ Abrir con IIS Express en https://localhost:44390 y revisar:
   siguio oculto (sin parpadeo) y al mostrarlo volvio a 695px/312px.
   Falta probar el modo angosto (<= 991px) en un equipo con esa
   resolucion.
+
+- Pesaje de Molinos y Pesaje PT: validados en navegador el 31/10/2026
+  con la planta 1. Pesaje de Molinos cargó el ticket del API y los
+  pills de turno/fecha; no se confirmó ningún registro (eso oculta la
+  tarjeta de información y cambia el flujo a remolido). Pesaje PT
+  mostró 20 líneas (16 asignadas + 4 de prueba) después de corregir el
+  POST a GetNumberOfLinies; se abrieron los modales de escaneo y de
+  alertas solo para revisar el diseño. El escaneo real con báscula no
+  se probó.
 
 - Entorno de ejecucion (30/10/2026):
     Portal: https://localhost:44390  (IIS Express, sitio PTM)
