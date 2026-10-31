@@ -1,10 +1,15 @@
 ========================================================================
  PTM NewScale - Contexto del proyecto y bitacora de cambios
- Ultima actualizacion: 30/10/2026
+ Ultima actualizacion: 31/10/2026
 ========================================================================
 
- ESTADO ACTUAL PARA RETOMAR (30/10/2026)
+ ESTADO ACTUAL PARA RETOMAR (31/10/2026)
 ------------------------------------------------------------------------
+- PENDIENTE INMEDIATO: reiniciar Windows. El servicio HTTP (http.sys)
+  quedo en StopPending el 31/10/2026 al intentar limpiar una reserva
+  huerfana de la API en https://localhost:44390/WEBAPIPTMHANA/; en ese
+  estado ningun IIS Express puede registrar URLs (ver seccion 10).
+  Despues del reinicio: F5 en Visual Studio y levantar la API.
 - Rama activa: rediseno-ui (main intacto en 15752fa).
 - Ultimas vistas redisenadas:
     /Molinos/CatalogosMolino           (commit 5e2db62)
@@ -2085,5 +2090,43 @@ Abrir con IIS Express en https://localhost:44390 y revisar:
   antes los procesos iisexpress.exe / WebApiPtmHana.exe. La API debe
   correr con working directory WebApiPtmHana y
   ASPNETCORE_URLS=https://localhost:7227 (ver seccion 6).
+
+- COMO LEVANTAR LOS SERVICIOS (31/10/2026)
+  El usuario normalmente los levanta con F5 desde Visual Studio. Si hay
+  que levantarlos por consola:
+
+  PORTAL (web)
+    - Ruta:  C:\Paradox\PTM\DEVELOPMENT\NEWSCALE\NewScaleWebPlatForm
+    - IIS Express con la configuracion del proyecto:
+        & "C:\Program Files\IIS Express\iisexpress.exe"
+          /config:"C:\Paradox\PTM\DEVELOPMENT\NEWSCALE\NewScaleWebPlatForm\.vs\PTM\config\applicationhost.config"
+          /site:"PTM"
+      (registra http://localhost:54335 y https://localhost:44390)
+    - Arrancarlo desacoplado con Start-Process -WindowStyle Hidden; si se
+      lanza desde una shell que termina, IIS Express puede cerrarse.
+    - No arrancar dos instancias ni dejar una abierta si luego se usara
+      F5: el puerto 44390 queda en uso.
+
+  API
+    - Ruta:  C:\Paradox\PTM\DEVELOPMENT\NEWSCALE\NewScaleWebApi
+    - Exe:   WebApiPtmHana\bin\Debug\net9.0\WebApiPtmHana.exe
+    - Debe correr con working directory WebApiPtmHana\ y con
+      ASPNETCORE_URLS=https://localhost:7227 (es la URL que usa el
+      portal). OJO: la API tambien registra 5079 (perfil de VS).
+    - Compilar con el MSBuild de Visual Studio (tiene una referencia COM;
+      "dotnet build" falla con MSB4803).
+
+  INCIDENTE DEL 31/10/2026 (http.sys)
+    Al revisar por que Visual Studio decia "El puerto 44390 esta en uso"
+    se encontro una reserva huerfana en http.sys:
+        HTTPS://LOCALHOST:44390/WEBAPIPTMHANA/
+        HTTP://LOCALHOST:63845/WEBAPIPTMHANA/
+    (de una corrida anterior de la API en ese puerto; hoy la API usa
+    7227). Se intento limpiar con "net stop http" y el servicio quedo en
+    StopPending: netsh responde "Controlador no valido" y ningun IIS
+    Express puede arrancar. Solucion: REINICIAR WINDOWS.
+    Para evitarlo: no arrancar la API con ASPNETCORE_URLS apuntando a
+    44390 y, antes de iniciar el portal, verificar que 44390 este libre
+    (netstat -ano | findstr :44390).
 
 ========================================================================
