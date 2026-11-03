@@ -1,0 +1,154 @@
+﻿## PROCESSES
+Currently debugging:
+- iisexpress.exe (PID: 32336)
+
+## EXCEPTION
+Exception Type: TypeError: Cannot read properties of null (reading 'setAttribute')
+Exception Message: TypeError: Cannot read properties of null (reading 'setAttribute')
+The callstack context, if included, corresponds to the thread where this exception occurred. There is no need to identify this thread by other means.
+The top most frame in the callstack context should correspond to the place the exception message was thrown from. Code may or may not have been provided for it but can be requested.
+
+## CALLSTACK
+Thread ID: 0
+[1] <anonymous> [code.jquery.com/jquery-3.3.1.slim.min.js]
+This is the current user focused stack frame. The provided locals context corresponds to this stack frame, but you may evaluate expressions and retrieve code for any frame.
+[2] setTimeout
+[3] <anonymous> [code.jquery.com/jquery-3.3.1.slim.min.js]
+[4] <anonymous> [code.jquery.com/jquery-3.3.1.slim.min.js]
+[5] l [code.jquery.com/jquery-3.3.1.slim.min.js]
+[6] <anonymous> [code.jquery.com/jquery-3.3.1.slim.min.js]
+[7] setTimeout
+[8] <anonymous> [code.jquery.com/jquery-3.3.1.slim.min.js]
+[9] s [code.jquery.com/jquery-3.3.1.slim.min.js]
+[10] fireWith [code.jquery.com/jquery-3.3.1.slim.min.js]
+........13 more stack frames omitted.
+
+## LOCALS
+Variable: '_' of type 'Function' is a complex object with child properties and has value: ƒ (e,t,n,r,i,o,a){var u=0,s=e.length,l=null==n;if("object"===b(n)){i=!0;for(u in n)_(e,t,u,n[u],!0,o,a)}else if(void 0!==r&&(i=!0,g(r)||(a=!0),l&&(a?(t.call(e,r),t=null):(l=t,t=function(e,t,n){return ...
+Variable: '_e' of type 'object' has value: /^(none|table(?!-c[ea]).+)/
+Variable: '$' of type 'object' has value: /^(Eval|Internal|Range|Reference|Syntax|Type|URI)Error$/
+Variable: '$e' of type 'object' has value: /Top|Right|Bottom|Left/i
+Variable: 'a' of type 'Function' is a complex object with child properties and has value: ƒ concat()
+Variable: 'A' of type 'object' has value: /^[\x20\t\r\n\f]*[>+~]|:(even|odd|eq|gt|lt|nth|first|last)(?:\([\x20\t\r\n\f]*((?:-\d)?\d*)[\x20\t\r\n\f]*\)|)(?=[^-]|$)/i
+Variable: 'ae' of type 'Function' is a complex object with child properties and has value: ƒ (e,t){return"none"===(e=t||e).style.display||""===e.style.display&&w.contains(e.ownerDocument,e)&&"none"===w.css(e,"display")}
+Variable: 'Ae' of type 'Function' is a complex object with child properties and has value: ƒ Ae(e,t,n,r,i,o){var a,u;if("object"==typeof t){"string"!=typeof n&&(r=r||n,n=void 0);for(u in t)Ae(e,u,n,r,t[u],o);return e}if(null==r&&null==i?(i=n,r=n=void 0):null==i&&("string"==typeof n?(i=r,r=v...
+Variable: 'at' of type 'Function' is a complex object with child properties and has value: ƒ at(e){return e.getAttribute&&e.getAttribute("class")||""}
+Variable: 'b' of type 'Function' is a complex object with child properties and has value: ƒ b(e){return null==e?e+"":"object"==typeof e||"function"==typeof e?l[c.call(e)]||"object":typeof e}
+Variable: 'B' of type 'Function' is a complex object with child properties and has value: ƒ B(e){return e}
+Variable: 'be' of type 'Function' is a complex object with child properties and has value: ƒ be(e,t,n,r,i){for(var o,a,u,s,l,c,f=t.createDocumentFragment(),d=[],p=0,h=e.length;p<h;p++)if((o=e[p])||0===o)if("object"===b(o))w.merge(d,o.nodeType?[o]:o);else if(me.test(o)){a=a||f.appendChild(t....
+Variable: 'Be' of type 'Function' is a complex object with child properties and has value: ƒ Be(e,t,n){for(var r,i=t?w.filter(t,e):e,o=0;null!=(r=i[o]);o++)n||1!==r.nodeType||w.cleanData(ve(r)),r.parentNode&&(n&&w.contains(r.ownerDocument,r)&&ye(ve(r,"script")),r.parentNode.removeChild(r));...
+Variable: 'c' of type 'Function' is a complex object with child properties and has value: ƒ toString()
+Variable: 'C' of type 'object' has value: /^[\s\uFEFF\xA0]+|[\s\uFEFF\xA0]+$/g
+Variable: 'ce' of type 'Function' is a complex object with child properties and has value: ƒ ce(e){var t,n=e.ownerDocument,r=e.nodeName,i=le[r];return i||(t=n.body.appendChild(n.createElement(r)),i=w.css(t,"display"),t.parentNode.removeChild(t),"none"===i&&(i="block"),le[r]=i,i)}
+Variable: 'Ce' of type 'object' has value: /^(?:mouse|pointer|contextmenu|drag|drop)|click/
+Variable: 'ct' of type 'Function' is a complex object with child properties and has value: ƒ (e){e.stopPropagation()}
+Variable: 'd' of type 'Function' is a complex object with child properties and has value: ƒ toString()
+Variable: 'D' of type 'Function' is a complex object with child properties and has value: ƒ D(e,t){return e.nodeName&&e.nodeName.toLowerCase()===t.toLowerCase()}
+Variable: 'de' of type 'object' has value: /^(?:checkbox|radio)$/i
+Variable: 'De' of type 'object' has value: /<(?!area|br|col|embed|hr|img|input|link|meta|param)(([a-z][^\/\0>\x20\t\r\n\f]*)[^>]*)\/>/gi
+Variable: 'dt' of type 'object' has value: /\r?\n/g
+Variable: 'e' of type 'Window' is a complex object with child properties and has value: Window {window: Window, self: Window, document: #document, name: '', location: Location, …}
+Variable: 'ee' of type 'object' has value: /[A-Z]/g
+Variable: 'Ee' of type 'Function' is a complex object with child properties and has value: ƒ Ee(){return!0}
+Variable: 'et' of type 'Function' is a complex object with child properties and has value: ƒ et(e,t,n){var r=We(e),i=Fe(e,t,r),o="border-box"===w.css(e,"boxSizing",!1,r),a=o;if(Me.test(i)){if(!n)return i;i="auto"}return a=a&&(h.boxSizingReliable()||i===e.style[t]),("auto"===i||!parseFloat(i...
+Variable: 'f' of type 'Function' is a complex object with child properties and has value: ƒ hasOwnProperty()
+Variable: 'F' of type 'Object' is a complex object with child properties and has value: {notify: ƒ, notifyWith: ƒ, resolve: ƒ, resolveWith: ƒ, reject: ƒ, …}
+Variable: 'fe' of type 'Function' is a complex object with child properties and has value: ƒ fe(e,t){for(var n,r,i=[],o=0,a=e.length;o<a;o++)(r=e[o]).style&&(n=r.style.display,t?("none"===n&&(i[o]=K.get(r,"display")||null,i[o]||(r.style.display="")),""===r.style.display&&ae(r)&&(i[o]=ce(r))...
+Variable: 'Fe' of type 'Function' is a complex object with child properties and has value: ƒ Fe(e,t,n){var r,i,o,a,u=e.style;return(n=n||We(e))&&(""!==(a=n.getPropertyValue(t)||n[t])||w.contains(e.ownerDocument,e)||(a=w.style(e,t)),!h.pixelBoxStyles()&&Me.test(a)&&$e.test(t)&&(r=u.width,i=u...
+Variable: 'ft' of type 'object' has value: /\[\]$/
+Variable: 'g' of type 'Function' is a complex object with child properties and has value: ƒ e(t){return"function"==typeof t&&"number"!=typeof t.nodeType}
+Variable: 'G' of type 'Function' is a complex object with child properties and has value: ƒ G(){this.expando=w.expando+G.uid++}
+Variable: 'ge' of type 'Object' is a complex object with child properties and has value: {option: Array(3), thead: Array(3), col: Array(3), tr: Array(3), td: Array(3), …}
+Variable: 'Ge' of type 'Function' is a complex object with child properties and has value: ƒ Ge(e){if(e in Ye)return e;var t=e[0].toUpperCase()+e.slice(1),n=Qe.length;while(n--)if((e=Qe[n]+t)in Ye)return e}
+Variable: 'gt' of type 'Function' is a complex object with child properties and has value: ƒ gt(e,t,n,r){var i;if(Array.isArray(t))w.each(t,function(t,i){n||ft.test(e)?r(e,i):gt(e+"["+("object"==typeof i&&null!=i?t:"")+"]",i,n,r)});else if(n||"object"!==b(t))r(e,t);else for(i in t)gt(e+"["+...
+Variable: 'h' of type 'Object' is a complex object with child properties and has value: {checkClone: true, noCloneChecked: true, clearCloneStyle: true, boxSizingReliable: ƒ, pixelBoxStyles: ƒ, …}
+Variable: 'H' of type 'Function' is a complex object with child properties and has value: ƒ H(e,t){while((e=e[t])&&1!==e.nodeType);return e}
+Variable: 'he' of type 'object' has value: /^$|^module$|\/(?:java|ecma)script/i
+Variable: 'He' of type 'Function' is a complex object with child properties and has value: ƒ He(e,t){var n,r,i,o,a,u,s,l;if(1===t.nodeType){if(K.hasData(e)&&(o=K.access(e),a=K.set(t,o),l=o.events)){delete a.handle,a.events={};for(i in l)for(n=0,r=l[i].length;n<r;n++)w.event.add(t,i,l[i][n])...
+Variable: 'ht' of type 'object' has value: /^(?:input|select|textarea|keygen)/i
+Variable: 'i' of type 'Function' is a complex object with child properties and has value: ƒ getPrototypeOf()
+Variable: 'I' of type 'object' has value: /[^\x20\t\r\n\f]+/g
+Variable: 'ie' of type 'object' has value: /^(?:([+-])=|)([+-]?(?:\d*\.|)\d+(?:[eE][+-]?\d+|))([a-z%]*)$/i
+Variable: 'Ie' of type 'Function' is a complex object with child properties and has value: ƒ Ie(e,t){var n=t.nodeName.toLowerCase();"input"===n&&de.test(e.type)?t.checked=e.checked:"input"!==n&&"textarea"!==n||(t.defaultValue=e.defaultValue)}
+Variable: 'it' of type 'object' has value: /^(?:a|area)$/i
+Variable: 'j' of type 'w' is a complex object with child properties and has value: w {0: #document, length: 1}
+Variable: 'J' of type 'G' is a complex object with child properties and has value: G {expando: 'jQuery3310079707026216433442'}
+Variable: 'je' of type 'object' has value: /^\s*<!(?:\[CDATA\[|--)|(?:\]\]|--)>\s*$/g
+Variable: 'Je' of type 'Function' is a complex object with child properties and has value: ƒ Je(e,t,n){var r=ie.exec(t);return r?Math.max(0,r[2]-(n||0))+(r[3]||"px"):t}
+Variable: 'k' of type 'Function' is a complex object with child properties and has value: ƒ (e,t){for(var n=[];e;e=e.nextSibling)1===e.nodeType&&e!==t&&n.push(e);return n}
+Variable: 'K' of type 'G' is a complex object with child properties and has value: G {expando: 'jQuery3310079707026216433441'}
+Variable: 'ke' of type 'Function' is a complex object with child properties and has value: ƒ ke(){try{return r.activeElement}catch(e){}}
+Variable: 'Ke' of type 'Function' is a complex object with child properties and has value: ƒ Ke(e){var t=w.cssProps[e];return t||(t=w.cssProps[e]=Ge(e)||e),t}
+Variable: 'l' of type 'Object' is a complex object with child properties and has value: {[object Boolean]: 'boolean', [object Number]: 'number', [object String]: 'string', [object Function]: 'function', [object Array]: 'array', …}
+Variable: 'L' of type 'Function' is a complex object with child properties and has value: ƒ L(e,t,n){return g(t)?w.grep(e,function(e,r){return!!t.call(e,r,e)!==n}):t.nodeType?w.grep(e,function(e){return e===t!==n}):"string"!=typeof t?w.grep(e,function(e){return s.call(t,e)>-1!==n}):w.filte...
+Variable: 'le' of type 'Object' is a complex object with child properties and has value: {}
+Variable: 'Le' of type 'object' has value: /checked\s*(?:[^=]|=\s*.checked.)/i
+Variable: 'lt' of type 'object' has value: /^(?:focusinfocus|focusoutblur)$/
+Variable: 'm' of type 'Function' is a complex object with child properties and has value: ƒ m(e,t,n){var i,o=(t=t||r).createElement("script");if(o.text=e,n)for(i in y)n[i]&&(o[i]=n[i]);t.head.appendChild(o).parentNode.removeChild(o)}
+Variable: 'M' of type 'Function' is a complex object with child properties and has value: ƒ M(e){throw e}
+Variable: 'me' of type 'object' has value: /<|&#?\w+;/
+Variable: 'Me' of type 'object' has value: /^([+-]?(?:\d*\.|)\d+(?:[eE][+-]?\d+|))(?!px)[a-z%]+$/i
+Variable: 'N' of type 'Function' is a complex object with child properties and has value: ƒ (e,t,n){var r=[],i=void 0!==n;while((e=e[t])&&9!==e.nodeType)if(1===e.nodeType){if(i&&w(e).is(n))break;r.push(e)}return r}
+Variable: 'ne' of type 'Function' is a complex object with child properties and has value: ƒ ne(e,t,n){var r;if(void 0===n&&1===e.nodeType)if(r="data-"+t.replace(ee,"-$&").toLowerCase(),"string"==typeof(n=e.getAttribute(r))){try{n=te(n)}catch(e){}J.set(e,t,n)}else n=void 0;return n}
+Variable: 'Ne' of type 'Function' is a complex object with child properties and has value: ƒ Ne(){return!1}
+Variable: 'nt' of type 'Object' is a complex object with child properties and has value: {checked: ƒ, selected: ƒ, async: ƒ, autofocus: ƒ, autoplay: ƒ, …}
+Variable: 'o' of type 'Function' is a complex object with child properties and has value: ƒ slice()
+Variable: 'O' of type 'object' has value: /^(?:parents|prev(?:Until|All))/
+Variable: 'oe' of type 'Array' is a complex object with child properties and has value: (4) ['Top', 'Right', 'Bottom', 'Left']
+Variable: 'Oe' of type 'Function' is a complex object with child properties and has value: ƒ Oe(e){return e.type=(null!==e.getAttribute("type"))+"/"+e.type,e}
+Variable: 'ot' of type 'Function' is a complex object with child properties and has value: ƒ ot(e){return(e.match(I)||[]).join(" ")}
+Variable: 'p' of type 'string' has value: 'function Object() { [native code] }'
+Variable: 'P' of type 'Object' is a complex object with child properties and has value: {children: true, contents: true, next: true, prev: true}
+Variable: 'pe' of type 'object' has value: /<([a-z][^\/\0>\x20\t\r\n\f]+)/i
+Variable: 'Pe' of type 'Function' is a complex object with child properties and has value: ƒ Pe(e){return"true/"===(e.type||"").slice(0,5)?e.type=e.type.slice(5):e.removeAttribute("type"),e}
+Variable: 'pt' of type 'object' has value: /^(?:submit|button|image|reset|file)$/i
+Variable: 'q' of type 'object' has value: /^(?:\s*(<[\w\W]+>)[^>]*|#([\w-]+))$/
+Variable: 'Q' of type 'Function' is a complex object with child properties and has value: ƒ Q(e){return e.replace(U,"ms-").replace(V,X)}
+Variable: 'qe' of type 'Function' is a complex object with child properties and has value: ƒ qe(e,t){return D(e,"table")&&D(11!==t.nodeType?t:t.firstChild,"tr")?w(e).children("tbody")[0]||e:e}
+Variable: 'Qe' of type 'Array' is a complex object with child properties and has value: (3) ['Webkit', 'Moz', 'ms']
+Variable: 'r' of type 'object' is a complex object with child properties and has value: <>...</>
+Variable: 'R' of type 'Function' is a complex object with child properties and has value: ƒ R(e){var t={};return w.each(e.match(I)||[],function(e,n){t[n]=!0}),t}
+Variable: 'Re' of type 'Function' is a complex object with child properties and has value: ƒ Re(e,t,n,r){t=a.apply([],t);var i,o,u,s,l,c,f=0,d=e.length,p=d-1,v=t[0],y=g(v);if(y||d>1&&"string"==typeof v&&!h.checkClone&&Le.test(v))return e.each(function(i){var o=e.eq(i);y&&(t[0]=v.call(this,i...
+Variable: 'rt' of type 'object' has value: /^(?:input|select|textarea|button)$/i
+Variable: 's' of type 'Function' is a complex object with child properties and has value: ƒ indexOf()
+Variable: 'S' of type 'object' has value: /^<([a-z][^\/\0>:\x20\t\r\n\f]*)[\x20\t\r\n\f]*\/?>(?:<\/\1>|)$/i
+Variable: 'se' of type 'Function' is a complex object with child properties and has value: ƒ se(e,t,n,r){var i,o,a=20,u=r?function(){return r.cur()}:function(){return w.css(e,t,"")},s=u(),l=n&&n[3]||(w.cssNumber[t]?"":"px"),c=(w.cssNumber[t]||"px"!==l&&+s)&&ie.exec(w.css(e,t));if(c&&c[3]!==...
+Variable: 'Se' of type 'object' has value: /<script|<style|<link/i
+Variable: 'st' of type 'object' has value: /\r/g
+Variable: 'T' of type 'Function' is a complex object with child properties and has value: ƒ T(e){var t=!!e&&"length"in e&&e.length,n=b(e);return!g(e)&&!v(e)&&("array"===n||0===t||"number"==typeof t&&t>0&&t-1 in e)}
+Variable: 'te' of type 'Function' is a complex object with child properties and has value: ƒ te(e){return"true"===e||"false"!==e&&("null"===e?null:e===+e+""?+e:Z.test(e)?JSON.parse(e):e)}
+Variable: 'Te' of type 'object' has value: /^([^.]*)(?:\.(.+)|)/
+Variable: 'tt' of type 'Object' is a complex object with child properties and has value: {set: ƒ}
+Variable: 'u' of type 'Function' is a complex object with child properties and has value: ƒ push()
+Variable: 'U' of type 'object' has value: /^-ms-/
+Variable: 'ue' of type 'Function' is a complex object with child properties and has value: ƒ (e,t,n,r){var i,o,a={};for(o in t)a[o]=e.style[o],e.style[o]=t[o];i=n.apply(e,r||[]);for(o in t)e.style[o]=a[o];return i}
+Variable: 'Ue' of type 'object' has value: /^--/
+Variable: 'ut' of type 'Function' is a complex object with child properties and has value: ƒ ut(e){return Array.isArray(e)?e:"string"==typeof e?e.match(I)||[]:[]}
+Variable: 'v' of type 'Function' is a complex object with child properties and has value: ƒ e(t){return null!=t&&t===t.window}
+Variable: 'V' of type 'object' has value: /-([a-z])/g
+Variable: 've' of type 'Function' is a complex object with child properties and has value: ƒ ve(e,t){var n;return n="undefined"!=typeof e.getElementsByTagName?e.getElementsByTagName(t||"*"):"undefined"!=typeof e.querySelectorAll?e.querySelectorAll(t||"*"):[],void 0===t||t&&D(e,t)?w.merge([e...
+Variable: 'Ve' of type 'Object' is a complex object with child properties and has value: {position: 'absolute', visibility: 'hidden', display: 'block'}
+Variable: 'vt' of type 'Function' is a complex object with child properties and has value: ƒ (e,t){return new ce.fn.init(e,t)}
+Variable: 'w' of type 'Function' is a complex object with child properties and has value: ƒ (e,t){return new w.fn.init(e,t)}
+Variable: 'W' of type 'Function' is a complex object with child properties and has value: ƒ W(e,t,n,r){var i;try{e&&g(i=e.promise)?i.call(e).done(t).fail(n):e&&g(i=e.then)?i.call(e,t,n):t.apply(void 0,[e].slice(r))}catch(e){n.apply(void 0,[e])}}
+Variable: 'we' of type 'object' has value: /^key/
+Variable: 'We' of type 'Function' is a complex object with child properties and has value: ƒ (t){var n=t.ownerDocument.defaultView;return n&&n.opener||(n=e),n.getComputedStyle(t)}
+Variable: 'X' of type 'Function' is a complex object with child properties and has value: ƒ X(e,t){return t.toUpperCase()}
+Variable: 'xe' of type 'object' is a complex object with child properties and has value: <html class="js flexbox flexboxlegacy canvas canvastext webgl no-touch geolocation postmessage no-websqldatabase indexeddb hashchange history draganddrop websockets rgba hsla multiplebgs backgroundsiz...
+Variable: 'Xe' of type 'Object' is a complex object with child properties and has value: {letterSpacing: '0', fontWeight: '400'}
+Variable: 'y' of type 'Object' is a complex object with child properties and has value: {type: true, src: true, noModule: true}
+Variable: 'Y' of type 'Function' is a complex object with child properties and has value: ƒ (e){return 1===e.nodeType||9===e.nodeType||!+e.nodeType}
+Variable: 'ye' of type 'Function' is a complex object with child properties and has value: ƒ ye(e,t){for(var n=0,r=e.length;n<r;n++)K.set(e[n],"globalEval",!t||K.get(t[n],"globalEval"))}
+Variable: 'Ye' of type 'CSSStyleDeclaration' is a complex object with child properties and has value: CSSStyleDeclaration {accentColor: '', additiveSymbols: '', alignContent: '', alignItems: '', alignSelf: '', …}
+Variable: 'yt' of type 'Function' is a complex object with child properties and has value: ƒ (e,t){return new ce.fn.init(e,t)}
+Variable: 'z' of type 'Function' is a complex object with child properties and has value: ƒ z(){r.removeEventListener("DOMContentLoaded",z),e.removeEventListener("load",z),w.ready()}
+Variable: 'Z' of type 'object' has value: /^(?:\{[\w\W]*\}|\[[\w\W]*\])$/
+Variable: 'ze' of type 'Function' is a complex object with child properties and has value: ƒ ze(e,t){return{get:function(){if(!e())return(this.get=t).apply(this,arguments);delete this.get}}}
+Variable: 'Ze' of type 'Function' is a complex object with child properties and has value: ƒ Ze(e,t,n,r,i,o){var a="width"===t?1:0,u=0,s=0;if(n===(r?"border":"content"))return 0;for(;a<4;a+=2)"margin"===n&&(s+=w.css(e,n+oe[a],!0,i)),r?("content"===n&&(s-=w.css(e,"padding"+oe[a],!0,i)),"marg...
+Variable: 't' of type 'TypeError' is a complex object with child properties and has value: TypeError: Cannot read properties of null (reading 'setAttribute')
+    at HTMLDocument.<anonymous> (https://localhost:44390/Scripts/EmailTXT/EmailTXT.js:10:17)
+    at l (https://code.jquery.com/jquery...
+Variable: 'this' of type 'Window' is a complex object with child properties and has value: Window
+Variable: 'Script' of type '' is a complex object with child properties and has value: 
+Variable: 'Global' of type '' is a complex object with child properties and has value: 
+

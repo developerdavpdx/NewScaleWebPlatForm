@@ -1,0 +1,232 @@
+﻿@using System.Text;
+
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.BodyClass = "ingresos-page";
+}
+
+<link href="~/Styles/MOLINOS/Ingresos/Ingresos.css" rel="stylesheet" />
+
+<br />
+@* Ingresos masivos *@
+<div class="container titleHeader">
+    <h2 style="padding-top: 7px;">INGRESO DE SCRAP</h2>
+</div>
+<br />
+<div class="row mt-3 mb-3">
+    <div class="col-auto">
+        <input type="file" class="form-control" name="archivoexcel" id="archivoexcel" accept=".xlsx, .xls" />
+    </div>
+    <div class="col-auto">
+        <button id="cargaDatosExcelIngresos" class="btn btn-info"><i class="fa fa-table" aria-hidden="true"></i> Cargar datos</button>
+    </div>
+</div>
+<div class="bg-white p-3 rounded-sm">
+    <table id="tablaDatosIngresos" class="table table-striped table-bordered">
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Tipo</th>
+                <th>Familia</th>
+                <th>Peso</th>
+                <th>Fecha de registro</th>
+                <th>Origen</th>
+                <th>Planta</th>
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
+</div>
+<button id="BtnIngresarDatosExcel" class="btn btn-success m-3"><i class="fa fa-check-circle" aria-hidden="true"></i> Confirmar Ingresos</button>
+<br />
+@* Ingresos individuales e historial *@
+<div class="container titleHeader">
+    <h2 style="padding-top: 7px;">HISTORIAL DE INGRESOS</h2>
+</div>
+
+<div class="row" style="margin-top: 1.5rem; margin-bottom: 1rem;">
+    <!-- Primer campo de fecha -->
+    <div class="col-12 col-sm-6 col-md-3 col-lg-2 mb-3">
+        <label for="FechaInicioScrapIngreso" style="font-weight: 500; font-size: 0.85rem; display: block; margin-bottom: 0.3rem;">Fecha Inicial</label>
+        <input class="form-filter form-control" type="date" id="FechaInicioScrapIngreso" style="font-size: 0.85rem;" />
+    </div>
+
+    <!-- Segundo campo de fecha -->
+    <div class="col-12 col-sm-6 col-md-3 col-lg-2 mb-3">
+        <label for="FechafinScrapIngreso" style="font-weight: 500; font-size: 0.85rem; display: block; margin-bottom: 0.3rem;">Fecha Final</label>
+        <input class="form-filter form-control" type="date" id="FechafinScrapIngreso" style="font-size: 0.85rem;" />
+    </div>
+
+    <!-- Campo de Turno -->
+    <div class="col-12 col-sm-6 col-md-3 col-lg-2 mb-3">
+        <label for="InputturnoMolinos" style="font-weight: 500; font-size: 0.85rem; display: block; margin-bottom: 0.3rem;">Turno</label>
+        <select id="InputturnoScrapIngreosMolinos" class="form-filter form-control" style="font-size: 0.85rem;">
+            <option value="3" selected>Seleccionar...</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+        </select>
+    </div>
+
+    <!-- Botón buscar -->
+    <div class="col-12 col-sm-6 col-md-3 col-lg-2 d-flex align-items-end mb-3" id="search">
+        <i id="SearchScrapIngreso" class="fa fa-search" aria-hidden="true" style="font-size: 22px; cursor: pointer; color: #0058a1;"></i>
+    </div>
+
+    <!-- Campos de excel y pdf -->
+    <div class="col-12 col-sm-6 col-md-3 col-lg-auto d-flex align-items-end gap-3 mb-3">
+        <i class="fa fa-table" id="DescargarExcelHistorialIngresos" aria-hidden="true" style="color: #016E38; cursor: pointer; font-size: 18px;"></i>
+        <i class="fa-solid fa-file-pdf" id="DescargarPDFHistorialIngresos" style="color: #ad0b00; cursor: pointer; font-size: 18px;"></i>
+    </div>
+</div>
+
+<!-- Tabla de historial de ingresos -->
+<div class="card-body mb-3">
+    <!-- Contenedor Flex para los botones y el campo de búsqueda -->
+    <div class="d-flex mb-3">
+        <!-- Botones -->
+        <div>
+            <button id="AddScrapRegister" class="btn btn-success">Agregar</button>
+        </div>
+        <!-- Contenedor para el Search de DataTables -->
+        <div id="datatable-search-container" style="text-align: right;">
+        </div>
+    </div>
+
+    <!-- Tabla -->
+    <table class="text-center table-striped" id="TablaIngresosScrap" style="width: 100%">
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Tipo</th>
+                <th>Familia</th>
+                <th>Peso</th>
+                <th>Fecha de registro</th>
+                <th>Origen</th>
+                <th>Planta</th>
+                <th>Editar</th>
+            </tr>
+        </thead>
+        <tbody class="text-center totalBodyScrap" id="TableMolineros">
+        </tbody>
+    </table>
+</div>
+
+<!-- Modal Agregar Ingreso de Scrap -->
+<div class="modal fade" id="AddIgresoScrapModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white d-flex justify-content-between">
+                <h5 class="modal-title">Agregar ingreso de scrap</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" style="padding: 1rem;">
+                <form>
+                    <!-- Primera fila: Código, Tipo -->
+                    <div class="row">
+                        <div class="form-group col-md-6 mb-2">
+                            <label for="inputCodigoIngresoScrapRegister" class="font-weight-bold small">Código</label>
+                            <input type="text" class="form-control form-control-sm" id="inputCodigoIngresoScrapRegister" placeholder="Ingrese código" />
+                        </div>
+                        <div class="form-group col-md-6 mb-2">
+                            <label for="inputTipoIngresoScrapRegister" class="font-weight-bold small">Tipo</label>
+                            <input type="text" class="form-control form-control-sm" id="inputTipoIngresoScrapRegister" placeholder="Ingrese tipo" />
+                        </div>
+                    </div>
+                    <!-- Segunda fila: Familia, Fecha -->
+                    <div class="row">
+                        <div class="form-group col-md-6 mb-2">
+                            <label for="inputFamiliaIngresoScrapRegister" class="font-weight-bold small">Familia</label>
+                            <input type="text" class="form-control form-control-sm" id="inputFamiliaIngresoScrapRegister" placeholder="Ingrese familia" />
+                        </div>
+                        <div class="form-group col-md-6 mb-2">
+                            <label for="inputFechaIngresoScrapRegister" class="font-weight-bold small">Fecha de registro</label>
+                            <input type="date" class="form-control form-control-sm form-filter" id="inputFechaIngresoScrapRegister" />
+                        </div>
+                    </div>
+
+                    <!-- Tercera fila: Peso, Origen -->
+                    <div class="row">
+                        <div class="form-group col-md-6 mb-0">
+                            <label for="inputPesoIngresoScrapRegister" class="font-weight-bold small">Peso</label>
+                            <input type="number" class="form-control form-control-sm" id="inputPesoIngresoScrapRegister" placeholder="0.00" step="0.01" />
+                        </div>
+                        <div class="form-group col-md-6 mb-0">
+                            <label for="inputOrigenIngresoScrapRegister" class="font-weight-bold small">Origen</label>
+                            <input type="text" class="form-control form-control-sm" id="inputOrigenIngresoScrapRegister" placeholder="Ingrese origen" />
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+                <button type="button" id="btnAddRegisterIngresoScrapFinish" class="btn btn-success">
+                    <i class="fa fa-check" aria-hidden="true"></i> Agregar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Editar Ingreso de Scrap -->
+<div class="modal fade" id="EditIgresoScrapModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white d-flex justify-content-between">
+                <h5 class="modal-title">Editar ingreso de scrap</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" style="padding: 1rem;">
+                <form>
+                    <!-- Primera fila: Código, Tipo -->
+                    <div class="row">
+                        <div class="form-group col-md-6 mb-2">
+                            <label for="inputCodigoIngresoScrapRegisterEdit" class="font-weight-bold small">Código</label>
+                            <input type="text" class="form-control form-control-sm" id="inputCodigoIngresoScrapRegisterEdit" placeholder="Ingrese código" />
+                        </div>
+                        <div class="form-group col-md-6 mb-2">
+                            <label for="inputTipoIngresoScrapRegisterEdit" class="font-weight-bold small">Tipo</label>
+                            <input type="text" class="form-control form-control-sm" id="inputTipoIngresoScrapRegisterEdit" placeholder="Ingrese tipo" />
+                        </div>
+                    </div>
+
+                    <!-- Segunda fila: Familia, Origen -->
+                    <div class="row">
+                        <div class="form-group col-md-6 mb-2">
+                            <label for="inputFamiliaIngresoScrapRegisterEdit" class="font-weight-bold small">Familia</label>
+                            <input type="text" class="form-control form-control-sm" id="inputFamiliaIngresoScrapRegisterEdit" placeholder="Ingrese familia" />
+                        </div>
+                        <div class="form-group col-md-6 mb-0">
+                            <label for="inputOrigenIngresoScrapRegisterEdit" class="font-weight-bold small">Origen</label>
+                            <input type="text" class="form-control form-control-sm" id="inputOrigenIngresoScrapRegisterEdit" placeholder="Ingrese origen" />
+                        </div>
+                    </div>
+
+                    <!-- Tercera fila: Peso -->
+                    <div class="row">
+                        <div class="form-group col-md-6 mb-0">
+                            <label for="inputPesoIngresoScrapRegisterEdit" class="font-weight-bold small">Peso</label>
+                            <input type="number" class="form-control form-control-sm" id="inputPesoIngresoScrapRegisterEdit" placeholder="0.00" step="0.01" />
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+                <button id="btnRemoveScrapRegister" class="btn btn-danger">
+                    <i class="fa fa-trash" aria-hidden="true"></i> Eliminar
+                </button>
+                <button type="button" id="btnupdateRegisterIngresoScrap" class="btn btn-success">
+                    <i class="fa fa-check" aria-hidden="true"></i> Actualizar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="~/Scripts/MOLINOS/Ingresos.js"></script>

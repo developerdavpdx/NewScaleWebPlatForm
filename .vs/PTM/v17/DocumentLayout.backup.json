@@ -1,18 +1,10 @@
 {
   "Version": 1,
-  "WorkspaceRootPath": "C:\\Paradox\\DEVELOPMENT\\NEWSCALEPORTALWEB\\NewScaleWebPlatForm\\",
+  "WorkspaceRootPath": "C:\\Users\\partner2\\Desktop\\PDXDevelopmentPTMNewScale\\PTM Corrugados 2026-10-15\\NewScaleWebPlatForm\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{9677FDB6-326B-4694-9B9E-5F33CAE4A737}|PTM\\PTM.csproj|c:\\paradox\\development\\newscaleportalweb\\newscalewebplatform\\ptm\\controllers\\productoterminadocontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{9677FDB6-326B-4694-9B9E-5F33CAE4A737}|PTM\\PTM.csproj|solutionrelative:ptm\\controllers\\productoterminadocontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{9677FDB6-326B-4694-9B9E-5F33CAE4A737}|PTM\\PTM.csproj|c:\\paradox\\development\\newscaleportalweb\\newscalewebplatform\\ptm\\views\\productoterminado\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{9677FDB6-326B-4694-9B9E-5F33CAE4A737}|PTM\\PTM.csproj|solutionrelative:ptm\\views\\productoterminado\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{9677FDB6-326B-4694-9B9E-5F33CAE4A737}|PTM\\PTM.csproj|c:\\paradox\\development\\newscaleportalweb\\newscalewebplatform\\ptm\\web.config||{FA3CD31E-987B-443A-9B81-186104E8DAC1}",
-      "RelativeMoniker": "D:0:0:{9677FDB6-326B-4694-9B9E-5F33CAE4A737}|PTM\\PTM.csproj|solutionrelative:ptm\\web.config||{FA3CD31E-987B-443A-9B81-186104E8DAC1}"
+      "AbsoluteMoniker": "D:0:0:{9677FDB6-326B-4694-9B9E-5F33CAE4A737}|PTM\\PTM.csproj|c:\\users\\partner2\\desktop\\pdxdevelopmentptmnewscale\\ptm corrugados 2026-10-15\\newscalewebplatform\\ptm\\controllers\\molinoscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9677FDB6-326B-4694-9B9E-5F33CAE4A737}|PTM\\PTM.csproj|solutionrelative:ptm\\controllers\\molinoscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -22,7 +14,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 9,
+          "SelectedChildIndex": 8,
           "Children": [
             {
               "$type": "Bookmark",
@@ -58,41 +50,15 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "Web.config",
-              "DocumentMoniker": "C:\\Paradox\\DEVELOPMENT\\NEWSCALEPORTALWEB\\NewScaleWebPlatForm\\PTM\\Web.config",
-              "RelativeDocumentMoniker": "PTM\\Web.config",
-              "ToolTip": "C:\\Paradox\\DEVELOPMENT\\NEWSCALEPORTALWEB\\NewScaleWebPlatForm\\PTM\\Web.config",
-              "RelativeToolTip": "PTM\\Web.config",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA0AAAAdAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000601|",
-              "WhenOpened": "2026-10-01T17:10:19.803Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
               "DocumentIndex": 0,
-              "Title": "ProductoTerminadoController.cs",
-              "DocumentMoniker": "C:\\Paradox\\DEVELOPMENT\\NEWSCALEPORTALWEB\\NewScaleWebPlatForm\\PTM\\Controllers\\ProductoTerminadoController.cs",
-              "RelativeDocumentMoniker": "PTM\\Controllers\\ProductoTerminadoController.cs",
-              "ToolTip": "C:\\Paradox\\DEVELOPMENT\\NEWSCALEPORTALWEB\\NewScaleWebPlatForm\\PTM\\Controllers\\ProductoTerminadoController.cs",
-              "RelativeToolTip": "PTM\\Controllers\\ProductoTerminadoController.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAB0AAABbAAAAAAAAAA==",
+              "Title": "MolinosController.cs",
+              "DocumentMoniker": "C:\\Users\\partner2\\Desktop\\PDXDevelopmentPTMNewScale\\PTM Corrugados 2026-10-15\\NewScaleWebPlatForm\\PTM\\Controllers\\MolinosController.cs",
+              "RelativeDocumentMoniker": "PTM\\Controllers\\MolinosController.cs",
+              "ToolTip": "C:\\Users\\partner2\\Desktop\\PDXDevelopmentPTMNewScale\\PTM Corrugados 2026-10-15\\NewScaleWebPlatForm\\PTM\\Controllers\\MolinosController.cs",
+              "RelativeToolTip": "PTM\\Controllers\\MolinosController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABoAAAA6AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-10-01T17:09:45.04Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "Index.cshtml",
-              "DocumentMoniker": "C:\\Paradox\\DEVELOPMENT\\NEWSCALEPORTALWEB\\NewScaleWebPlatForm\\PTM\\Views\\ProductoTerminado\\Index.cshtml",
-              "RelativeDocumentMoniker": "PTM\\Views\\ProductoTerminado\\Index.cshtml",
-              "ToolTip": "C:\\Paradox\\DEVELOPMENT\\NEWSCALEPORTALWEB\\NewScaleWebPlatForm\\PTM\\Views\\ProductoTerminado\\Index.cshtml",
-              "RelativeToolTip": "PTM\\Views\\ProductoTerminado\\Index.cshtml",
-              "ViewState": "AgIAAGMAAAAAAAAAAAAhwG0AAAApAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-10-01T17:08:04.72Z",
+              "WhenOpened": "2026-10-16T16:53:31.66Z",
               "EditorCaption": ""
             }
           ]

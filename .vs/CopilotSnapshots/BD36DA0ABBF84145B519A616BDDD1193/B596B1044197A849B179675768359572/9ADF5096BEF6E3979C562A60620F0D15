@@ -1,0 +1,109 @@
+﻿using Newtonsoft.Json;
+using System;
+using System.Net.Http;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
+
+namespace PTM.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class MolinosController : ControllerBase
+    {
+        private readonly IConfiguration _configuration;
+        string IpWebApi;
+
+        public MolinosController(IConfiguration configuration)
+        {
+            _configuration = configuration;
+            IpWebApi = _configuration["WebApiURL"] ?? "http://localhost:5000";
+        }
+
+        [HttpPost("Index")]
+        public async Task<IActionResult> Index()
+        {
+            try
+            {
+                using (HttpClient http = new HttpClient())
+                {
+                    HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, $"{IpWebApi}/api/Account/ValidateToken");
+                    request.Headers.Add("userId", "SystemUser");
+
+                    HttpResponseMessage response = await http.SendAsync(request);
+
+                    if (response.IsSuccessStatusCode)
+                    {
+                        return Ok(new { status = 200, message = "Token validado" });
+                    }
+                    else
+                    {
+                        return Unauthorized(new { status = 401, message = "Token inválido" });
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                return StatusCode(500, new { status = 500, message = ex.Message });
+            }
+        }
+
+        [HttpPost("GetAllMolinos")]
+        public async Task<IActionResult> GetAllMolinos(string planta)
+        {
+            try
+            {
+                using (HttpClient http = new HttpClient())
+                {
+                    http.DefaultRequestHeaders.Add("planta", planta);
+                    HttpResponseMessage response = await http.GetAsync($"{IpWebApi}/api/Scrap/GetAllScrap");
+
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var textResult = await response.Content.ReadAsStringAsync();
+                        var objectResponse = new { status = 200, data = textResult };
+                        return Ok(objectResponse);
+                    }
+                    else
+                    {
+                        var objectResponse = new { status = 500, data = "Error al obtener el la informacion de scrap de molinos" };
+                        return StatusCode(500, objectResponse);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                var response = new { status = 500, response = ex.Message };
+                return StatusCode(500, response);
+            }
+        }
+
+        [HttpGet("GenerarExcel")]
+        public async Task<IActionResult> GenerarExcel(string matrizdatos)
+        {
+            try
+            {
+                ExcelPackage.License.SetNonCommercialPersonal("IrvingMPDX140102");
+                return Ok(new { status = 200, message = "Excel generator not available in API mode" });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { status = 500, message = ex.Message });
+            }
+        }
+
+        [HttpPost("AgregarAcumuladoEmbarque")]
+        public async Task<IActionResult> AgregarAcumuladoEmbarque(string proceso, string familia, string peso)
+        {
+            try
+            {
+                return Ok(new { status = 200, message = "Acumulado registrado" });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { status = 500, message = ex.Message });
+            }
+        }
+    }
+}

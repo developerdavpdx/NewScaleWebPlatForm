@@ -1,0 +1,89 @@
+﻿@using System.Text;
+
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link href="~/Styles/Molinos/DashboardMolinos.css" rel="stylesheet" />
+
+<br />
+@* Swuitch para cambiar a PVC *@
+<div class="row d-flex" id="DivSwitch">
+    <label>Vista molinos</label>
+    <label class="switch" style="left: 2rem;">
+        <input type="checkbox" id="SwitchMolino">
+        <span class="slider"></span>
+    </label>
+</div>
+
+<div class="container titleHeader">
+    <h2 style="padding-top: 7px;"> ESTATUS DEL DÍA: TURNO <b id="labelTurno" style="font-weight: normal"></b> </h2>
+</div>
+
+@* TIUTLOS *@
+<div class="row d-flex align-items-center Titulos" style="padding-top: 10px; width: 99%; justify-content: center;">
+    <!-- Volumen -->
+    <div class="col-6" style="width: 42%;">
+        <div class="card border-bottom-dark shadow py-2">
+            <div class="card-body">
+                <div class="row no-gutters">
+                    <div class="text-center">
+                        <img src="~/Images/icons/Scale.png" class="scaleIcon">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase text-truncate" style="white-space: nowrap;" title="Volumen Equipo Molienda">
+                            Volumen Equipo Molienda
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800" id="volumenMolinos">
+                            --
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Kg/Hora -->
+    <div class="col-6">
+        <div class="card border-bottom-success shadow py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="text-center">
+                        <!-- <i class="fa-solid fa-weight-hanging scaleIcon" aria-hidden="true"></i> -->
+                        <img src="~/Images/icons/peso.png" class="scaleIcon">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1 text-truncate" style="white-space: nowrap;" title="KG/HORA">
+                            KG/HORA
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800" id="KgHoraMolino">--</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* swiper*@
+<div class="swiper" id="swiperMolinos">
+    <!-- Additional required wrapper -->
+    <div class="swiper-wrapper">
+        <!-- Slides -->
+        <div class="swiper-slide">
+            <figure class="highcharts-figure">
+                <div id="VolumenesMolino" style=" height: 600px; margin: 15px"></div>
+            </figure>
+        </div>
+        <div class="swiper-slide">
+            <figure class="highcharts-figure">
+                <div id="KgHoraMoloinos" style=" height: 600px; margin: 15px"></div>
+            </figure>
+        </div>
+    </div>
+
+    <!-- If we need navigation buttons -->
+    <div class="swiper-button-prev"></div>
+    <div class="swiper-button-next"></div>
+
+    <!-- If we need scrollbar -->
+    <div class="swiper-scrollbar"></div>
+</div>
+
+<script src="~/Scripts/MOLINOS/DashboardMolinos.js"></script>
+<script src="~/Scripts/EmailTXT/EmailTXT.js"></script> <!-- En este script estan las excepciones para plana 1-->
