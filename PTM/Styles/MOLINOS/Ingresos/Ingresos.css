@@ -1,0 +1,49 @@
+﻿#archivoexcel::file-selector-button {
+    color: #808080;
+    background-color: #eee;
+    border: none;
+    border-radius: 10%;
+    cursor: pointer;
+}
+
+.titleHeader {
+    text-align: center;
+    background-color: #002D52;
+    color: white;
+    font-size: 22px;
+    height: 50px;
+    font-weight: bolder;
+}
+/*formato para los campos de busqueda*/
+#search {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer
+}
+.form-group label {
+    font-weight: 600;
+    color: #6e707e;
+    margin-bottom: 0.5rem;
+}
+.form-filter {
+    display: block;
+    width: 100%;
+    padding: .375rem .75rem;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #6e707e;
+    background-color: #fff;
+    border: 1px solid #d1d3e2;
+    border-radius: .35rem;
+    transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
+}
+
+#inputFechaIngresoScrapRegister{
+    height: 60% !important;
+}
+
+#FechaDivRegister{
+    width: 0;
+}

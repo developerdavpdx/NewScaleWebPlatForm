@@ -1,0 +1,125 @@
+﻿
+/* Div de botones de agregar/eliminar linea, y icono de descargar excel*/
+#DivContenedorActions {
+    display: flex;
+    justify-content: space-between; /* separa botones y icono */
+    align-items: center;
+}
+
+/* Botones de agregar/eliminar linea */
+#BtnsLineas button {
+    margin-right: 10px; /* espacio entre los botones */
+}
+/*icono del boton "excel"*/
+#DivIconEcel {
+    text-align: right; /*lo alineamos a la derecha*/
+}
+    #ExcelIcon {
+        color: #016E38;
+        cursor: pointer;
+        transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    #ExcelIcon:hover {
+        background-color: #ccd3d9;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+
+/*Seccion de botones (lineas)*/
+.buttonSection .btn-info {
+    width: 49%;
+    padding: 2%;
+    margin-bottom: 5px;
+    height: 187px;
+}
+
+/*Lineas asignadas*/
+.btnAsignada {
+    width: 49%;
+    padding: 2%;
+    margin-bottom: 5px;
+    background-color: #80808099;
+    color: white;
+}
+
+    .btnAsignada:hover {
+        background-color: #808080c4;
+        color: white;
+    }
+
+/*Lineas Des-asignadas*/
+.btnDesasignada {
+    width: 49%;
+    padding: 2%;
+    margin-bottom: 5px;
+    background-color: #2596be;
+    color: white;
+}
+
+    .btnDesasignada:hover {
+        background-color: #1b6f8d;
+        color: white;
+    }
+
+/*-------Modal--------*/
+/* Etiquetas (pestañas) de "Asignacion" y "Historial" */
+.TabsHistoriAsigned li {
+    width: 50%;
+    text-align: center;
+    font-size: 25px;
+    font-weight: bolder;
+}
+
+    #asignacion, #historial {
+        text-decoration: none; /*eliminamos el subrayado*/
+        color: #000000;
+        background-color: #ccd3d9;
+        padding-left: 10px;
+        padding-right: 10px;
+        border-radius: 8px;
+        border-bottom: 1px solid;
+    }
+
+    #asignacion:hover, #historial:hover {
+        background-color: #a1a5a8;
+        cursor: pointer !important;
+        border-radius: 8px;
+    }
+
+.InputFormAsignacion {
+    max-width: 13rem;
+}
+
+/* Autocomplete */
+#sugerencias-autocompletar {
+    position: absolute;
+    top: 63%;
+    left: 15px;
+    width: 13rem;
+    background-color: #fff;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    overflow: auto;
+    max-height: 100%;
+    line-height: 30px;
+    font-size: 14px;
+}
+
+    #sugerencias-autocompletar li {
+        padding: 5px;
+        border-bottom: 1px solid #ccc;
+        cursor: pointer;
+    }
+
+    #sugerencias-autocompletar li:hover { /* Añadir efecto hover a los elementos de la lista */
+        background-color: #1966d2;
+        color: white;
+    }
+
+/* Titulos en el Formulario de "Asignacion" */
+.TitualoFormAsignacion {
+    font-size: 20px;
+    font-weight: bold;
+    padding-top: 10px;
+}

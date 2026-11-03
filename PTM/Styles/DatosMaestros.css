@@ -1,0 +1,46 @@
+﻿
+/*Div del boton de agregar codigo y excel*/
+.DivActions{
+    padding-top: 1rem;
+    padding-right: 1rem;
+}
+
+/*icono del boton "excel"*/
+#btnExportExcel {
+    color: #016E38;
+    cursor: pointer;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+    #btnExportExcel:hover {
+        background-color: #ccd3d9;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+/*Tabla principal*/
+.containerTable {
+    background-color: white;
+    padding-right: 1.5rem;
+    padding-left: 1.5rem;
+}
+
+    tbody tr {
+        text-align: center
+    }
+
+/*Titulo del modal para agregar un codigo nuevo*/
+.modal-header {
+    color: white;
+    background-color: #595959;
+    font-size: 20px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    border-top-left-radius: 5px;
+}
+
+#DatosMaestros td:nth-child(5),
+#DatosMaestros td:nth-child(7) {
+    text-align: center;
+    white-space: nowrap;
+}

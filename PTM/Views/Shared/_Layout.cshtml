@@ -118,9 +118,27 @@
             @if (Session["Rol"].ToString() == "Operador" && Session["Rol"].ToString() != "Molinos" && Session["Rol"].ToString() != "AdmMolinos")
             {
                 <li class="nav-item">
-                    <a class="nav-link" href="../ReimpresionTicket/Index" style="margin-bottom: 10px; margin-top: 10px;">
+                    <a class="nav-link" href="~/Operador/DashboardCorrugados" style="margin-bottom: 10px; margin-top: 10px;">
+                        <i class="fa fa-chart-bar" aria-hidden="true" style="font-size: 15px; margin-right: 18px; margin-left: 18px;"></i>
+                        <span>Dashboard Corrugados</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="~/Operador/PesajePTCorrugado" style="margin-bottom: 10px; margin-top: 10px;">
+                        <i class="fa fa-balance-scale" aria-hidden="true" style="font-size: 15px; margin-right: 18px; margin-left: 18px;"></i>
+                        <span>Pesaje PT Corrugados</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="~/Operador/EnvioScrapCorrugado" style="margin-bottom: 10px; margin-top: 10px;">
+                        <i class="fa fa-truck" aria-hidden="true" style="font-size: 15px; margin-right: 18px; margin-left: 18px;"></i>
+                        <span>Envío Scrap</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="~/Operador/ReimpresionesCorrugado" style="margin-bottom: 10px; margin-top: 10px;">
                         <i class="fa fa-print" aria-hidden="true" style="font-size: 15px; margin-right: 18px; margin-left: 18px;"></i>
-                        <span>Reimpresion</span>
+                        <span>Reimpresiones</span>
                     </a>
                 </li>
             }

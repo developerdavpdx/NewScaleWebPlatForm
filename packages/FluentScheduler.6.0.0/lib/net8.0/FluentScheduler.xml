@@ -1,0 +1,595 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>FluentScheduler</name>
+    </assembly>
+    <members>
+        <member name="T:FluentScheduler.RunSpecifier">
+            <summary>
+            Allows you to fluently specify when the job should run.
+            </summary>
+        </member>
+        <member name="M:FluentScheduler.RunSpecifier.Every(System.Int32)">
+            <summary>
+            Runs the job according to the given interval.
+            </summary>
+            <param name="interval">Interval (without unit) to wait</param>
+        </member>
+        <member name="M:FluentScheduler.RunSpecifier.Everyday">
+            <summary>
+            Runs the job everyday. Tries to run in the same day if the given time was not reached.
+            </summary>
+        </member>
+        <member name="M:FluentScheduler.RunSpecifier.Every(System.DayOfWeek)">
+            <summary>
+            Runs the job according to the given interval.
+            </summary>
+            <param name="day">Day to run the job</param>
+        </member>
+        <member name="M:FluentScheduler.RunSpecifier.Every(System.TimeSpan)">
+            <summary>
+            Runs the job according to the given interval.
+            </summary>
+            <param name="time">Time to run the job</param>
+        </member>
+        <member name="M:FluentScheduler.RunSpecifier.EveryWeekday">
+            <summary>
+            Runs the job every weekday
+            </summary>
+        </member>
+        <member name="M:FluentScheduler.RunSpecifier.EveryWeekend">
+            <summary>
+            Runs the job every weekend
+            </summary>
+        </member>
+        <member name="M:FluentScheduler.RunSpecifier.Now">
+            <summary>
+            Runs the job now.
+            </summary>
+        </member>
+        <member name="M:FluentScheduler.RunSpecifier.OnceAt(System.Int32,System.Int32)">
+            <summary>
+            Runs the job once at the given time time of day.
+            </summary>
+            <param name="hour">The hour (0 to 23)</param>
+            <param name="minute">The minute (0 to 59)</param>
+        </member>
+        <member name="M:FluentScheduler.RunSpecifier.OnceAt(System.TimeSpan)">
+            <summary>
+            Runs the job once at the given time of day.
+            </summary>
+            <param name="timeOfDay">Time of the day to run</param>
+        </member>
+        <member name="M:FluentScheduler.RunSpecifier.OnceAt(System.DateTime)">
+            <summary>
+            Runs the job once at the given date and time.
+            </summary>
+            <param name="dateTime">Date and time to run</param>
+        </member>
+        <member name="M:FluentScheduler.RunSpecifier.OnceIn(System.Int32)">
+            <summary>
+            Runs the job once after the given delay.
+            </summary>
+            <param name="delay">Delay (without unit) to wait</param>
+        </member>
+        <member name="M:FluentScheduler.RunSpecifier.OnceIn(System.TimeSpan)">
+            <summary>
+            Runs the job once after the given delay.
+            </summary>
+            <param name="delay">Delay to wait</param>
+        </member>
+        <member name="T:FluentScheduler.OnceDurationSet">
+            <summary>
+            Duration of "once" run has been set, but not its unit.
+            </summary>
+        </member>
+        <member name="M:FluentScheduler.OnceDurationSet.Seconds">
+            <summary>
+            Sets the unit as seconds.
+            </summary>
+        </member>
+        <member name="M:FluentScheduler.OnceDurationSet.Minutes">
+            <summary>
+            Sets the unit as minutes.
+            </summary>
+        </member>
+        <member name="M:FluentScheduler.OnceDurationSet.Hours">
+            <summary>
+            Sets the unit as hours.
+            </summary>
+        </member>
+        <member name="M:FluentScheduler.OnceDurationSet.Days">
+            <summary>
+            Sets the unit as days.
+            </summary>
+        </member>
+        <member name="M:FluentScheduler.OnceDurationSet.Weeks">
+            <summary>
+            Sets the unit as weeks.
+            </summary>
+        </member>
+        <member name="M:FluentScheduler.OnceDurationSet.Months">
+            <summary>
+            Sets the unit as months.
+            </summary>
+        </member>
+        <member name="T:FluentScheduler.OnceSet">
+            <summary>
+            The "once" run has been set.
+            </summary>
+        </member>
+        <member name="M:FluentScheduler.OnceSet.AndEvery(System.Int32)">
+            <summary>
+            Runs the job according to the given interval.
+            </summary>
+            <param name="interval">Interval (without unit) to wait</param>
+        </member>
+        <member name="M:FluentScheduler.OnceSet.AndEvery(System.DayOfWeek)">
+            <summary>
+            Runs the job according to the given interval.
+            </summary>
+            <param name="day">Day to run the job</param>
+        </member>
+        <member name="M:FluentScheduler.OnceSet.AndEveryWeekday">
+            <summary>
+            Runs the job every weekday
+            </summary>
+        </member>
+        <member name="M:FluentScheduler.OnceSet.AndEveryWeekend">
+            <summary>
+            Runs the job every weekend
+            </summary>
+        </member>
+        <member name="T:FluentScheduler.DayUnit">
+            <summary>
+            The days the job should run
+            </summary>
+        </member>
+        <member name="M:FluentScheduler.DayUnit.Weekday">
+            <summary>
+            Runs the job only on weekdays.
+            </summary>
+        </member>
+        <member name="M:FluentScheduler.DayUnit.Weekend">
+            <summary>
+            Runs the job only on the weekends.
+            </summary>
+        </member>
+        <member name="T:FluentScheduler.EverydayUnit">
+            <summary>
+            The "period" run has been set, but not its unit.
+            </summary>
+        </member>
+        <member name="M:FluentScheduler.EverydayUnit.At(System.Int32,System.Int32)">
+            <summary>
+            Runs the job at the given time of day (military format).
+            </summary>
+            <param name="hour">The hour (0 through 23).</param>
+            <param name="minute">The minute (0 through 59).</param>
+        </member>
+        <member name="M:FluentScheduler.EverydayUnit.At(System.TimeSpan[])">
+            <summary>
+            Runs the job at the given time of day.
+            </summary>
+            <param name="timeCollection">Time of day.</param>
+        </member>
+        <member name="M:FluentScheduler.EverydayUnit.Between(System.Int32,System.Int32,System.Int32,System.Int32)">
+            <summary>
+            Runs the job at the given period of time.
+            </summary>
+            <param name="hourFrom">Hour to delimitate period beginning.</param>
+            <param name="minuteFrom">Minute to delimitade period beginning.</param>
+            <param name="hourTo">Hour to delimitate period end.</param>
+            <param name="minuteTo">Minute to delimitade period end.</param>
+        </member>
+        <member name="M:FluentScheduler.EverydayUnit.Between(System.TimeSpan,System.TimeSpan)">
+            <summary>
+            Runs the job at the given period of time.
+            </summary>
+            <param name="from">Time of the day to delimitate the period beginnig.</param>
+            <param name="to">Time of the day to delimitade the period end.</param>
+        </member>
+        <member name="T:FluentScheduler.MonthUnit">
+            <summary>
+            The months the job should run
+            </summary>
+        </member>
+        <member name="M:FluentScheduler.MonthUnit.On(System.Int32)">
+            <summary>
+            Runs the job on the given day of the month.
+            </summary>
+            <param name="day">The day (1 through the number of days in month)</param>
+        </member>
+        <member name="T:FluentScheduler.PeriodDurationSet">
+            <summary>
+            Duration of "period" run has been set, but not its unit.
+            </summary>
+        </member>
+        <member name="M:FluentScheduler.PeriodDurationSet.Seconds">
+            <summary>
+            Sets the unit as seconds.
+            </summary>
+        </member>
+        <member name="M:FluentScheduler.PeriodDurationSet.Minutes">
+            <summary>
+            Sets the unit as minutes.
+            </summary>
+        </member>
+        <member name="M:FluentScheduler.PeriodDurationSet.Hours">
+            <summary>
+            Sets the unit as hours.
+            </summary>
+        </member>
+        <member name="M:FluentScheduler.PeriodDurationSet.Days">
+            <summary>
+            Sets the unit as days.
+            </summary>
+        </member>
+        <member name="M:FluentScheduler.PeriodDurationSet.Weeks">
+            <summary>
+            Sets the unit as weeks.
+            </summary>
+        </member>
+        <member name="M:FluentScheduler.PeriodDurationSet.Months">
+            <summary>
+            Sets the unit as months.
+            </summary>
+        </member>
+        <member name="T:FluentScheduler.PeriodOnceSet">
+            <summary>
+            The "period" run has been set, but not its unit.
+            </summary>
+        </member>
+        <member name="M:FluentScheduler.PeriodOnceSet.At(System.Int32,System.Int32)">
+            <summary>
+            Runs the job at the given time of day (military format).
+            </summary>
+            <param name="hour">The hour (0 through 23).</param>
+            <param name="minute">The minute (0 through 59).</param>
+        </member>
+        <member name="M:FluentScheduler.PeriodOnceSet.At(System.TimeSpan[])">
+            <summary>
+            Runs the job at the given time of day.
+            </summary>
+            <param name="timeCollection">Time of day.</param>
+        </member>
+        <member name="M:FluentScheduler.PeriodOnceSet.Between(System.Int32,System.Int32,System.Int32,System.Int32)">
+            <summary>
+            Runs the job at the given period of time.
+            </summary>
+            <param name="hourFrom">Hour to delimitate period beginning.</param>
+            <param name="minuteFrom">Minute to delimitade period beginning.</param>
+            <param name="hourTo">Hour to delimitate period end.</param>
+            <param name="minuteTo">Minute to delimitade period end.</param>
+        </member>
+        <member name="M:FluentScheduler.PeriodOnceSet.Between(System.TimeSpan,System.TimeSpan)">
+            <summary>
+            Runs the job at the given period of time.
+            </summary>
+            <param name="from">Time of the day to delimitate the period beginnig.</param>
+            <param name="to">Time of the day to delimitade the period end.</param>
+        </member>
+        <member name="T:FluentScheduler.RestrictionUnit">
+            <summary>
+            Restricts when the schedule should run
+            </summary>
+        </member>
+        <member name="M:FluentScheduler.RestrictionUnit.At(System.Int32,System.Int32)">
+            <summary>
+            Runs the job at the given time of day (military format).
+            </summary>
+            <param name="hour">The hour (0 through 23).</param>
+            <param name="minute">The minute (0 through 59).</param>
+        </member>
+        <member name="M:FluentScheduler.RestrictionUnit.Between(System.Int32,System.Int32,System.Int32,System.Int32)">
+            <summary>
+            Runs the job at the given period of time.
+            </summary>
+            <param name="hourFrom">Hour to delimitate period beginning.</param>
+            <param name="minuteFrom">Minute to delimitade period beginning.</param>
+            <param name="hourTo">Hour to delimitate period end.</param>
+            <param name="minuteTo">Minute to delimitade period end.</param>
+        </member>
+        <member name="M:FluentScheduler.RestrictionUnit.Between(System.TimeSpan,System.TimeSpan)">
+            <summary>
+            Runs the job at the given period of time.
+            </summary>
+            <param name="from">Time of the day to delimitate the period beginnig.</param>
+            <param name="to">Time of the day to delimitade the period end.</param>
+        </member>
+        <member name="M:FluentScheduler.RestrictionUnit.At(System.TimeSpan[])">
+            <summary>
+            Runs the job at the given time of day.
+            </summary>
+            <param name="timeCollection">Time of day.</param>
+        </member>
+        <member name="M:FluentScheduler.RestrictionUnit.Except(System.DayOfWeek[])">
+            <summary>
+            Excludes given days from job scheduling.
+            </summary>
+            <param name="exceptionalDays">Days to exclude.</param>
+        </member>
+        <member name="T:FluentScheduler.JobEndedEventArgs">
+            <summary>
+            Information about a job end.
+            </summary>
+        </member>
+        <member name="P:FluentScheduler.JobEndedEventArgs.Exception">
+            <summary>
+            Null if the job did not throw an exception, the exception object otherwise.
+            </summary>
+        </member>
+        <member name="P:FluentScheduler.JobEndedEventArgs.Duration">
+            <summary>
+            Duration of the job.
+            </summary>
+        </member>
+        <member name="P:FluentScheduler.JobEndedEventArgs.StartTime">
+            <summary>
+            Date and time of the job start.
+            </summary>
+        </member>
+        <member name="P:FluentScheduler.JobEndedEventArgs.EndTime">
+            <summary>
+            Date and time of the job end.
+            </summary>
+        </member>
+        <member name="P:FluentScheduler.JobEndedEventArgs.NextRun">
+            <summary>
+            Date and time of the next job run.
+            </summary>
+        </member>
+        <member name="T:FluentScheduler.JobStartedEventArgs">
+            <summary>
+            Information about a job start.
+            </summary>
+        </member>
+        <member name="P:FluentScheduler.JobStartedEventArgs.StartTime">
+            <summary>
+            Date and time of the job start.
+            </summary>
+        </member>
+        <member name="T:FluentScheduler.Schedule">
+            <summary>
+            A job schedule.
+            </summary>
+        </member>
+        <member name="M:FluentScheduler.Schedule.#ctor(System.Action,System.Action{FluentScheduler.RunSpecifier})">
+            <summary>
+            Creates a new schedule for the given job.
+            </summary>
+            <param name="job">Job to be scheduled</param>
+            <param name="specifier">The scheduling as a fluent call</param>
+        </member>
+        <member name="M:FluentScheduler.Schedule.#ctor(System.Func{System.Threading.Tasks.Task},System.Action{FluentScheduler.RunSpecifier})">
+            <summary>
+            Creates a new schedule for the given job.
+            </summary>
+            <param name="job">Job to be scheduled</param>
+            <param name="specifier">The scheduling as a fluent call</param>
+        </member>
+        <member name="M:FluentScheduler.Schedule.#ctor(System.Func{System.Threading.CancellationToken,System.Threading.Tasks.Task},System.Action{FluentScheduler.RunSpecifier})">
+            <summary>
+            Creates a new schedule for the given job.
+            </summary>
+            <param name="job">Job to be scheduled</param>
+            <param name="specifier">The scheduling as a fluent call</param>
+        </member>
+        <member name="M:FluentScheduler.Schedule.#ctor(System.Action,System.String)">
+            <summary>
+            Creates a new schedule for the given job.
+            </summary>
+            <param name="job">Job to be scheduled</param>
+            <param name="cronExpression">The scheduling as a cron expression</param>
+        </member>
+        <member name="M:FluentScheduler.Schedule.#ctor(System.Func{System.Threading.Tasks.Task},System.String)">
+            <summary>
+            Creates a new schedule for the given job.
+            </summary>
+            <param name="job">Job to be scheduled</param>
+            <param name="cronExpression">The scheduling as a cron expression</param>
+        </member>
+        <member name="M:FluentScheduler.Schedule.#ctor(System.Func{System.Threading.CancellationToken,System.Threading.Tasks.Task},System.String)">
+            <summary>
+            Creates a new schedule for the given job.
+            </summary>
+            <param name="job">Job to be scheduled</param>
+            <param name="cronExpression">The scheduling as a cron expression</param>
+        </member>
+        <member name="P:FluentScheduler.Schedule.Running">
+            <summary>
+            True if the schedule is running, false otherwise.
+            </summary>
+        </member>
+        <member name="P:FluentScheduler.Schedule.LastRun">
+            <summary>
+            Date and time of the last job run.
+            </summary>
+        </member>
+        <member name="P:FluentScheduler.Schedule.NextRun">
+            <summary>
+            Date and time of the next job run.
+            </summary>
+        </member>
+        <member name="E:FluentScheduler.Schedule.JobStarted">
+            <summary>
+            Event raised when the job starts.
+            </summary>
+        </member>
+        <member name="E:FluentScheduler.Schedule.JobEnded">
+            <summary>
+            Event raised when the job ends.
+            </summary>
+        </member>
+        <member name="M:FluentScheduler.Schedule.UseUtc">
+            <summary>
+            Sets the scheduling to use UTC time system.
+            You must not call this method if the schedule is running.
+            </summary>
+        </member>
+        <member name="M:FluentScheduler.Schedule.ResetScheduling">
+            <summary>
+            Resets the scheduling of this schedule.
+            You must not call this method if the schedule is running.
+            </summary>
+        </member>
+        <member name="M:FluentScheduler.Schedule.SetScheduling(System.Action{FluentScheduler.RunSpecifier})">
+            <summary>
+            Changes the scheduling of this schedule.
+            You must not call this method if the schedule is running.
+            </summary>
+            <param name="specifier">Scheduling of this schedule</param>
+        </member>
+        <member name="M:FluentScheduler.Schedule.SetScheduling(System.String)">
+            <summary>
+            Changes the scheduling of this schedule.
+            You must not call this method if the schedule is running.
+            </summary>
+            <param name="cronExpression">The scheduling as a cron expression</param>
+        </member>
+        <member name="M:FluentScheduler.Schedule.Start">
+            <summary>
+            Starts the schedule or does nothing if it's already running.
+            </summary>
+        </member>
+        <member name="M:FluentScheduler.Schedule.Stop">
+            <summary>
+            Stops the schedule or does nothing if it's not running.
+            This call does not block.
+            </summary>
+        </member>
+        <member name="M:FluentScheduler.Schedule.StopAndBlock">
+            <summary>
+            Stops the schedule or does nothing if it's not running.
+            This call blocks (it waits for the running job to end its execution).
+            </summary>
+        </member>
+        <member name="M:FluentScheduler.Schedule.StopAndBlock(System.Int32)">
+            <summary>
+            Stops the schedule or does nothing if it's not running.
+            This call blocks (it waits for the running job to end its execution).
+            </summary>
+            <param name="timeout">Milliseconds to wait</param>
+        </member>
+        <member name="M:FluentScheduler.Schedule.StopAndBlock(System.TimeSpan)">
+            <summary>
+            Stops the schedule or does nothing if it's not running.
+            This call blocks (it waits for the running job to end its execution).
+            </summary>
+            <param name="timeout">Time to wait</param>
+        </member>
+        <member name="T:FluentScheduler.ScheduleGroup">
+            <summary>
+            Operations that can be performed on multiple schedules at once.
+            </summary>
+        </member>
+        <member name="M:FluentScheduler.ScheduleGroup.ListenJobStarted(System.Collections.Generic.IEnumerable{FluentScheduler.Schedule},System.EventHandler{FluentScheduler.JobStartedEventArgs})">
+            <summary>
+            Adds a listener for the event raised when the job starts.
+            </summary>
+            <param name="schedules">Schedules to operate on</param>
+            <param name="handler">Event handler for the job start</param>
+        </member>
+        <member name="M:FluentScheduler.ScheduleGroup.ListenJobEnded(System.Collections.Generic.IEnumerable{FluentScheduler.Schedule},System.EventHandler{FluentScheduler.JobEndedEventArgs})">
+            <summary>
+            Adds a listener for the event raised when the job ends.
+            </summary>
+            <param name="schedules">Schedules to operate on</param>
+            <param name="handler">Event handler for the job end</param>
+        </member>
+        <member name="M:FluentScheduler.ScheduleGroup.UnlistenJobStarted(System.Collections.Generic.IEnumerable{FluentScheduler.Schedule},System.EventHandler{FluentScheduler.JobStartedEventArgs})">
+            <summary>
+            Removes a listener for the event raised when the job starts.
+            </summary>
+            <param name="schedules">Schedules to operate on</param>
+            <param name="handler">Event handler for the job start</param>
+        </member>
+        <member name="M:FluentScheduler.ScheduleGroup.UnlistenJobEnded(System.Collections.Generic.IEnumerable{FluentScheduler.Schedule},System.EventHandler{FluentScheduler.JobEndedEventArgs})">
+            <summary>
+            Removes a listener for the event raised when the job ends.
+            </summary>
+            <param name="schedules">Schedules to operate on</param>
+            <param name="handler">Event handler for the job end</param>
+        </member>
+        <member name="M:FluentScheduler.ScheduleGroup.ResetScheduling(System.Collections.Generic.IEnumerable{FluentScheduler.Schedule})">
+            <summary>
+            Resets the scheduling of the schedules. You must not call this method if any of the schedules is running.
+            </summary>
+            <param name="schedules">Schedules to operate on</param>
+        </member>
+        <member name="M:FluentScheduler.ScheduleGroup.SetScheduling(System.Collections.Generic.IEnumerable{FluentScheduler.Schedule},System.Action{FluentScheduler.RunSpecifier})">
+            <summary>
+            Changes the scheduling of the schedules. You must not call this method if any of the schedules is running.
+            </summary>
+            <param name="schedules">Schedules to operate on</param>
+            <param name="specifier">Scheduling of this schedule</param>
+        </member>
+        <member name="M:FluentScheduler.ScheduleGroup.Start(System.Collections.Generic.IEnumerable{FluentScheduler.Schedule})">
+            <summary>
+            Starts the schedules that are not already running.
+            </summary>
+            <param name="schedules">Schedules to operate on</param>
+        </member>
+        <member name="M:FluentScheduler.ScheduleGroup.Stop(System.Collections.Generic.IEnumerable{FluentScheduler.Schedule})">
+            <summary>
+            Stops the schedules that are running. This call does not block.
+            </summary>
+            <param name="schedules">Schedules to operate on</param>
+        </member>
+        <member name="M:FluentScheduler.ScheduleGroup.StopAndBlock(System.Collections.Generic.IEnumerable{FluentScheduler.Schedule})">
+            <summary>
+            Stops the schedules that are running. This call blocks (it waits for the running jobs to end its execution).
+            </summary>
+            <param name="schedules">Schedules to operate on</param>
+        </member>
+        <member name="M:FluentScheduler.ScheduleGroup.StopAndBlock(System.Collections.Generic.IEnumerable{FluentScheduler.Schedule},System.Int32)">
+            <summary>
+            Stops the schedules that are running. This call blocks (it waits for the running job to end its execution).
+            </summary>
+            <param name="schedules">Schedules to operate on</param>
+            <param name="timeout">Milliseconds to wait</param>
+        </member>
+        <member name="M:FluentScheduler.ScheduleGroup.StopAndBlock(System.Collections.Generic.IEnumerable{FluentScheduler.Schedule},System.TimeSpan)">
+            <summary>
+            Stops the schedules that are running. This call blocks (it waits for the running job to end its execution).
+            </summary>
+            <param name="schedules">Schedules to operate on</param>
+            <param name="timeout">Time to wait</param>
+        </member>
+        <member name="M:FluentScheduler.ScheduleGroup.AllRunning(System.Collections.Generic.IEnumerable{FluentScheduler.Schedule})">
+            <summary>
+            Checks if all the schedules are currently running.
+            </summary>
+            <param name="schedules">Schedules to operate on</param>
+            <returns>True if all of the schedules are running, false otherwise</returns>
+        </member>
+        <member name="M:FluentScheduler.ScheduleGroup.AllStopped(System.Collections.Generic.IEnumerable{FluentScheduler.Schedule})">
+            <summary>
+            Checks if all the schedules are currently not running.
+            </summary>
+            <param name="schedules">Schedules to operate on</param>
+            <returns>True if all of the schedules are stopped, false otherwise.</returns>
+        </member>
+        <member name="M:FluentScheduler.ScheduleGroup.AnyRunning(System.Collections.Generic.IEnumerable{FluentScheduler.Schedule})">
+            <summary>
+            Checks if any of the schedules is currently running.
+            </summary>
+            <param name="schedules">Schedules to operate on</param>
+            <returns>True if any of the schedules is running, false otherwise.</returns>
+        </member>
+        <member name="M:FluentScheduler.ScheduleGroup.AnyStopped(System.Collections.Generic.IEnumerable{FluentScheduler.Schedule})">
+            <summary>
+            Checks if any of the schedules is currently not running.
+            </summary>
+            <param name="schedules">Schedules to operate on</param>
+            <returns>True if any of the schedules are stopped, false otherwise</returns>
+        </member>
+        <member name="M:FluentScheduler.ScheduleGroup.NextRun(System.Collections.Generic.IEnumerable{FluentScheduler.Schedule})">
+            <summary>
+            Finds the schedule that is the next to run and the its expected run date and time.
+            </summary>
+            <param name="schedules">Schedules to operate on</param>
+            <returns>The schedule and its next run date and time</returns>
+        </member>
+    </members>
+</doc>

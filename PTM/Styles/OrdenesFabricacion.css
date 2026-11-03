@@ -1,0 +1,12 @@
+﻿
+.containerTable {
+    background-color: white;
+}
+
+tbody tr {
+    text-align: center
+}
+
+.btn-details {
+    width: 120px
+}

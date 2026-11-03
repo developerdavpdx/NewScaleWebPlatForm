@@ -7,7 +7,7 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using System.Web.Mvc;
 
-namespace PTM.Views
+namespace PTM.Controllers
 {
     public class MolinosController : Controller
     {

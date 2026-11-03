@@ -3,11 +3,11 @@
 }
 
 #finishproduct {
-    background-color: white; 
+    background-color: white;
     padding: 15px;
 }
 
-.head-tr {   
+.head-tr {
     text-align: center;
 }
 
@@ -63,7 +63,7 @@
     color: #51B5E1;
 }
 
-.info th{
+.info th {
     text-align: center
 }
 
@@ -98,6 +98,7 @@ th {
     color: #075DA5;
 }
 
+/*Columna de scrap en producto terminado*/
 .scrap-head {
     color: #be5f5f
 }
@@ -180,39 +181,130 @@ td {
 
 
 /*Filtros*/
-
-.iconSearch {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 24px; /* Ajusta el tamaño del icono de búsqueda */
-    margin-top: 15px; /* Alinea verticalmente */
-    cursor: pointer;
+/*Contenedor de los filtros*/
+.containerFilters {
+    background-color: #f4f6f9;
+    border-radius: 12px;
+    box-shadow: 0 5px 14px rgba(0,0,0,0.08);
+    padding: 16px 20px;
+    max-width: 62rem;
+    margin-top: 1rem;
 }
 
-.containerFilters {
+/* Contenedor horizontal para filtros e icono */
+.filters-and-icon {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+/* Filtros a la izquierda */
+#FiltrosDiv {
+    flex: 1;
+    display: flex;
+    gap: 20px;
+}
+
+/* Cada grupo label+input en columna */
+.filter-group {
+    display: flex;
+    flex-direction: column;
+}
+
+/* La parte de fecha es una fila interna */
+.fecha-range {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.fecha-al {
+    font-weight: normal;
+    padding: 0 4px;
+}
+
+/* Ajuste tamaños inputs y rango fecha */
+.fecha-range > input,
+.filter-group > input {
+    box-sizing: border-box;
+}
+
+/* Icono búsqueda */
+.iconSearch {
+    font-size: 27px;
+    cursor: pointer;
+    user-select: none;
+    color: #333;
+    background-color: #d2eaff;
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: 1px solid;
+    margin-top: 6px;
+}
+
+    .iconSearch:hover {
+        background-color: #bdd3e6;
+    }
+
+/* Contenedor para filtros de scrap*/
+/*.containerFiltersScrap {
     background-color: white;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    flex-wrap: wrap; /* Esto es útil si no cabe en pantallas pequeñas */
+    flex-wrap: wrap;*/ /* Esto es útil si no cabe en pantallas pequeñas */
+/*}*/
+
+/*----------------------*/
+/*Totales (kpis)*/
+.Totales {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
 }
 
-
-    .containerFilters label {
-        font-size: 16px; /* Reduce el tamaño de las etiquetas */
-        margin-bottom: 5px; /* Añade un margen pequeño debajo de las etiquetas */
-    }
-
-    .containerFilters .form-control {
-        width: 100%; /* Asegura que los inputs ocupen todo el ancho disponible */
-        height: 30px; /* Ajusta la altura de los inputs */
-        font-size: 15px; /* Reduce el tamaño del texto dentro de los inputs */
-    }
-
-/* Opcionalmente, ajusta los márgenes entre los campos */
-.containerFilters .col-5,
-.containerFilters .col-2,
-.containerFilters .col-1 {
-    padding-right: 5px; /* Añade un pequeño espacio entre los inputs */
+.TotalTitle {
+    display: inline-flex;
+    align-items: center;
+    color: #075da5;
+    font-weight: bold;
+    background-color: #e0f0ff; /* Fondo  */
+    padding: 4px 8px; /* Padding para que el fondo no quede tan pegado */
+    border-radius: 7px; /* bordes redondeados */
+    white-space: nowrap;
 }
+
+.TotalResult {
+    color: black;
+    margin-left: 4px; /* Un espacio entre el texto del label y el span */
+}
+
+/* Botones de generar excel, pdf y envio de correo */
+.BtnGenerateDocument {
+    /*color: #016E38;*/
+    cursor: pointer;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+    .BtnGenerateDocument:hover {
+        background-color: #ccd3d9;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+
+/* mejora visual leve sin romper sistema */
+.containerFilters {
+    transition: all 0.2s ease;
+}
+
+    .containerFilters:hover {
+        box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+
+.TotalTitle {
+    transition: transform 0.15s ease;
+}
+
+    .TotalTitle:hover {
+        transform: scale(1.03);
+    }

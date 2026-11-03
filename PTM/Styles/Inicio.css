@@ -29,3 +29,151 @@ i.fa.fa-check {
 .col-lg-6 {
     font-size: 1.65rem;
 }
+
+/*------------*/
+
+.carousel {
+    position: relative;
+    width: 100%;
+    height: 500px;
+    overflow: hidden;
+}
+
+.carousel-inner {
+    position: absolute;
+    display: flex;
+    width: 300%;
+    height: 100%;
+    transition: transform 0.5s ease-in-out;
+}
+
+.carousel-item {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+}
+
+.highcharts-figure {
+    margin: 0;
+}
+
+.highcharts-container {
+    width: 100%;
+    height: 100%;
+}
+
+.swiper {
+    width: 100%;
+    height: 650px;
+}
+
+.scaleIcon {
+    font-size: 35px;
+}
+
+/*---------------------*/
+/*Stilos del switch de cambio de vista*/
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 60px;
+    height: 34px;
+}
+
+    /* Ocultar el checkbox original */
+    .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+/* Fondo del switch (cuando está apagado) */
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: .4s;
+    border-radius: 34px;
+}
+
+    /* El círculo interno del switch */
+    .slider:before {
+        position: absolute;
+        content: "";
+        height: 26px;
+        width: 26px;
+        left: 4px;
+        bottom: 4px;
+        background-color: white;
+        transition: .4s;
+        border-radius: 50%;
+    }
+
+/* Cuando el checkbox (switch) está marcado */
+input:checked + .slider {
+    background-color: #2196F3;
+}
+
+    /* Mover el círculo al otro lado cuando está marcado */
+    input:checked + .slider:before {
+        transform: translateX(26px);
+    }
+
+/*-----------*/
+
+/*Div de los objetivos*/
+#DivObjetivos {
+    display: grid; /* Activa flexbox */
+    justify-content: center; /* Centra horizontalmente */
+    align-items: center;
+}
+
+    /*Titulos de Objetivos de cada proceso*/
+    .objetivosProccess {
+        
+        /*border-radius: 6px;*/
+        width: max-content;
+        padding-top: 10px;
+        padding-bottom: 10px;
+
+        display: flex;
+        align-items: center; /* centra verticalmente los elementos */
+        gap: 10px; /* espacio entre elementos*/
+        flex-wrap: nowrap; /* evitar que los elementos se rompan a la siguiente línea */
+    }
+    /* Div de objetvios de PPVC*/
+    #DivObjetivosPPVC {
+        border-bottom: 1px solid;
+    }
+
+/*Botones de cada proceso*/
+.btnProcesGraf {
+    font-weight: bold;
+    font-size: 21px;
+    display: inline-block;
+    background-color: #d2eaff;
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: 1px solid;    
+    margin-top: 6px;
+}
+    .btnProcesGraf label {
+        cursor: pointer;
+    }
+
+/*labels de los procesos*/
+.ProcessTitle {
+    font-size: 1.4rem;
+    font-weight: bold;
+}
+
+/*Contenedores de metricos (volumen, sobrepeso, etc..)*/
+.MetricosDivs {
+    margin-left: 0.5rem;
+    padding-top: 10px;
+    width: 99%;
+}
