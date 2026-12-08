@@ -1,15 +1,16 @@
 ========================================================================
  PTM NewScale - Contexto del proyecto y bitacora de cambios
- Ultima actualizacion: 31/10/2026
+ Ultima actualizacion: 08/12/2026
 ========================================================================
 
- ESTADO ACTUAL PARA RETOMAR (31/10/2026)
+ ESTADO ACTUAL PARA RETOMAR (08/12/2026)
 ------------------------------------------------------------------------
-- PENDIENTE INMEDIATO: reiniciar Windows. El servicio HTTP (http.sys)
-  quedo en StopPending el 31/10/2026 al intentar limpiar una reserva
-  huerfana de la API en https://localhost:44390/WEBAPIPTMHANA/; en ese
-  estado ningun IIS Express puede registrar URLs (ver seccion 10).
-  Despues del reinicio: F5 en Visual Studio y levantar la API.
+- REDISENO TERMINADO en todas las vistas del menu (Molinos, Operador de
+  Corrugado, Pesaje de Molinos y Pesaje PT). Rama rediseno-ui publicada
+  en origin hasta 320af47.
+- El incidente de http.sys del 31/10/2026 se resolvio reiniciando
+  Windows; despues de eso el portal y la API arrancan normal (ver
+  seccion 10). Ya no hay nada que reiniciar.
 - Rama activa: rediseno-ui (main intacto en 15752fa).
 - Ultimas vistas redisenadas:
     /Molinos/CatalogosMolino           (commit 5e2db62)
@@ -23,17 +24,25 @@
     /Operador/ReimpresionesCorrugados  (commit b10b81b)
     /PesajeMolinos/Index               (commit ff3cc94)
     /PesajePt/Index                    (commit b564254)
-- RAMA AL DIA EN ORIGIN: rediseno-ui publicada hasta el commit 05f92af
+- RAMA AL DIA EN ORIGIN: rediseno-ui publicada hasta 320af47
   (31/10/2026). El push se hizo con la cuenta developerdavpdx despues de
-  renovar la credencial en Git Credential Manager.
-- YA NO QUEDAN VISTAS DEL MENU CON ESTILO HEREDADO. Modulos Molinos,
-  Operador de Corrugado, Pesaje de Molinos y Pesaje PT completos.
-- Pendiente aparte: el endpoint FilterTickets2 no existe en la Web API
-  (ver seccion 6); el filtro de Reimpresiones se resolvio en el navegador.
-- Pendiente aparte: commit del fix en el repositorio de la Web API
+  renovar la credencial en Git Credential Manager. Nota: GCM vuelve a
+  pedir la cuenta en cada push; hay que elegirla y dar Continuar.
+- YA NO QUEDAN VISTAS DEL MENU CON ESTILO HEREDADO.
+- PENDIENTE 1: revision visual del usuario de las ultimas vistas
+  (Pesaje de Molinos y Pesaje PT) y del boton del menu lateral en
+  pantalla angosta (<= 991px).
+- PENDIENTE 2: el endpoint FilterTickets2 no existe en la Web API (ver
+  seccion 6); el filtro de Reimpresiones se resolvio en el navegador.
+  Decidir si se agrega al API o se queda local.
+- PENDIENTE 3: commit del fix en el repositorio de la Web API
   (C:\Paradox\PTM\DEVELOPMENT\NEWSCALE\NewScaleWebApi) y limpieza del
   .gitignore (ver seccion 8).
-- Para validar una vista: seccion 9. Para el entorno: seccion 10.
+- Vistas fuera del menu que siguen con estilo heredado: Reportes,
+  ReciboScrap, ReimpresionTicket, EnvioScrap/Index, DetalleLinea, Scrap,
+  ScrapIny, Pvc, Inyecciones, Anillos, Flejes y Home/*.
+- Para levantar portal y API: seccion 10. Para validar una vista:
+  seccion 9.
 
 1. CONTEXTO GENERAL
 ------------------------------------------------------------------------
@@ -1468,8 +1477,8 @@ Notas:
              documentacion
     ea4582f  docs: registrar commits del checkpoint
     a9d4614  chore(build): completar snapshot ejecutable de la rama
-  Publicado en origin/rediseno-ui (push del 31/10/2026, commit 05f92af).
-  Incluye:
+  Publicado en origin/rediseno-ui (push del 31/10/2026, ultimo commit
+  320af47). Incluye:
     5e2db62  feat(ui): redisenar Catalogos de Molinos
     34c6655  docs: registrar el commit de Catalogos de Molinos
     bd96096  feat(ui): redisenar Catalogos de Articulos de Molinos
