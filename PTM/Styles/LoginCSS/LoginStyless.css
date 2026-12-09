@@ -232,3 +232,36 @@
         stroke-dashoffset: -440;
     }
 }
+
+/* ===== Sello de ambiente (TEST / PROD / LOCAL) ===== */
+.sello-ambiente {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 20;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    border: 1px solid transparent;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+}
+
+.sello-test {
+    background-color: #fff4e0;
+    color: #b26a00;
+    border-color: #ffd08a;
+}
+
+.sello-prod {
+    background-color: #eaf6e8;
+    color: #1b7a3d;
+    border-color: #a5d6a7;
+}
+
+.sello-local {
+    background-color: #eef2f6;
+    color: #5c6670;
+    border-color: #dbe3ec;
+}

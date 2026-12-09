@@ -1,6 +1,9 @@
 ﻿
 @{
     Layout = null;
+    var ambienteActual = (System.Configuration.ConfigurationManager.AppSettings["Ambiente"] ?? "LOCAL").ToUpperInvariant();
+    var claseSello = ambienteActual == "TEST" ? "sello-test" : (ambienteActual == "PROD" ? "sello-prod" : "sello-local");
+    var textoSello = ambienteActual == "TEST" ? "AMBIENTE DE PRUEBAS" : (ambienteActual == "PROD" ? "PRODUCCIÓN" : "AMBIENTE LOCAL");
 }
 
 <head>
@@ -15,6 +18,7 @@
 
 
 <div class="vh-100 d-flex flex-column align-items-center">
+    <div class="sello-ambiente @claseSello" data-ambiente="@ambienteActual">@textoSello</div>
     <div class="loader" style="display: none;" id="loaderDiv">
         <svg class="pl" width="240" height="240" viewBox="0 0 240 240">
             <circle class="pl__ring pl__ring--a" cx="120" cy="120" r="105" fill="none" stroke="#000" stroke-width="20" stroke-dasharray="0 660" stroke-dashoffset="-330" stroke-linecap="round"></circle>

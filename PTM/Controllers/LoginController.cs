@@ -21,6 +21,24 @@ namespace PTM.Controllers
             return View();
         }
 
+        /// <summary>
+        /// Ping ligero para el DeployWatcher: confirma que el sitio esta vivo
+        /// y devuelve el ambiente configurado (TEST / PROD / LOCAL).
+        /// </summary>
+        [HttpGet]
+        public ActionResult Ping()
+        {
+            string ambiente = ConfigurationManager.AppSettings["Ambiente"] ?? "LOCAL";
+
+            return Json(new
+            {
+                status = 200,
+                ok = true,
+                ambiente = ambiente,
+                hora = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
+            }, JsonRequestBehavior.AllowGet);
+        }
+
         [HttpPost]
         public async Task<ActionResult> Login(string userEmail, string password)
         {
