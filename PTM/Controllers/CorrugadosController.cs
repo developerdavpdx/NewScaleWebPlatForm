@@ -117,6 +117,38 @@ namespace PTM.Controllers
 
 
         [HttpPost]
+        public async Task<ActionResult> UpdateCorrugadorLinea(string linea, string corrugador, string planta)     //actualiza el corrugador de una linea
+        {
+            try
+            {
+                using (HttpClient http = new HttpClient())
+                {
+                    HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, $"{webapi}/api/Corrugados/UpdateCorrugadorLinea");
+                    request.Headers.Add("idLinea", linea);
+                    request.Headers.Add("corrugador", corrugador ?? "");
+                    request.Headers.Add("planta", planta);
+                    request.Headers.Add("proceso", "Corrugado");
+
+                    HttpResponseMessage response = await http.SendAsync(request);
+                    var textResult = await response.Content.ReadAsStringAsync();
+
+                    if (response.IsSuccessStatusCode)
+                    {
+                        return Json(new { status = 200, data = textResult }, JsonRequestBehavior.AllowGet);
+                    }
+                    else
+                    {
+                        return Json(new { status = 500, data = textResult }, JsonRequestBehavior.AllowGet);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { status = 500, data = $"Error al actualizar el corrugador: {ex.Message}" }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpPost]
         public async Task<ActionResult> GetHistorialAsignated(string linea, string planta)
         {
             try

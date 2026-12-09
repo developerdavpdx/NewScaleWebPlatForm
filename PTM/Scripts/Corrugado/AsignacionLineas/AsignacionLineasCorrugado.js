@@ -72,8 +72,9 @@ $(document).ready(async () => {
         ordenAsignado = $(element).data("orden");
         kiloshoraAsignado = $(element).data("kghora");
 
-        //corrugador por defecto segun el numero de linea
-        $("#corrugadorLinea").val(corrugadorPorLinea(numeroLinea));
+        //corrugador de la linea (guardado en BD o default por numero de linea)
+        const corrugadorTarjeta = $(element).data("corrugador");
+        $("#corrugadorLinea").val(corrugadorTarjeta && String(corrugadorTarjeta) !== "undefined" ? corrugadorTarjeta : corrugadorPorLinea(numeroLinea));
 
         //accedemos al select
         let selectOF = $("#selectOF");
@@ -86,6 +87,7 @@ $(document).ready(async () => {
             //si la linea esta asignada, ademas de mostrar el boton, agregamos los values a los input y los inhabilitamos
             $("#entrada-busqueda").val(codigoAsignado).prop('disabled', true);
             $("#kgxhora").val(kiloshoraAsignado).prop('disabled', true);
+            $("#corrugadorLinea").prop('disabled', true);
             // Para select..
             // Limpiar opciones que pueda haber
             selectOF.empty();
@@ -100,6 +102,7 @@ $(document).ready(async () => {
             //habilitamos los input y select
             $("#entrada-busqueda").prop('disabled', false);
             $("#kgxhora").prop('disabled', false);
+            $("#corrugadorLinea").prop('disabled', false);
             selectOF.prop('disabled', false);
         }
         //agregammos el numero de linea en el titulo del modal
@@ -221,6 +224,9 @@ $(document).ready(async () => {
                     message: `<p>${jsonData.response}</p>`,
                 });
 
+                //guardamos el corrugador de la linea (si se edito)
+                guardarCorrugadorLinea(numeroLinea, $("#corrugadorLinea").val());
+
                 // refrescamos las líneas, cerramos el modal y terminamos el loader
                 getLineas();
                 $('.cerrarModal').click();
@@ -245,6 +251,31 @@ $(document).ready(async () => {
             loader.style.display = 'none';
         });
        
+    }
+
+    //Guarda el corrugador de la linea (se llama al asignar)
+    function guardarCorrugadorLinea(linea, corrugador) {
+        const data = {
+            "linea": String(linea),
+            "corrugador": corrugador || "",
+            "planta": planta
+        };
+
+        fetch("/Corrugados/UpdateCorrugadorLinea", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json;charset=utf-8'
+            },
+            body: JSON.stringify(data)
+        }).then((response) => {
+            return response.ok ? response.json() : Promise.reject(response);
+        }).then((jsonData) => {
+            if (jsonData.status != 200) {
+                console.warn("No se pudo guardar el corrugador:", jsonData.data);
+            }
+        }).catch((error) => {
+            console.warn("No se pudo guardar el corrugador:", error);
+        });
     }
 
     //Funcion para obtener el historial de la linea seleccionada
@@ -332,7 +363,10 @@ $(document).ready(async () => {
                     let orden = ComprobarNull(numLineas.response[x].ordenFabricacion);
                     let kg = ComprobarNull(numLineas.response[x].kgXHr);
                     let code = ComprobarNull(numLineas.response[x].itemCodeLinea);
-                    const corrugador = corrugadorPorLinea(numLineas.response[x].numLinea);
+                    const corrugadorApi = numLineas.response[x].corrugador;
+                    const corrugador = (corrugadorApi && String(corrugadorApi).trim() !== "")
+                        ? String(corrugadorApi)
+                        : corrugadorPorLinea(numLineas.response[x].numLinea);
 
                     $("#buttonSection").append(`
                         <button type="button"

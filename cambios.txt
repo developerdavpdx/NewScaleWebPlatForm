@@ -2357,24 +2357,34 @@ PENDIENTES (siguientes puntos del documento):
   5. Historiales: PT (base para SAP) y Scrap (editable).
   6. Etiquetas: revisar la estructura ZPL vigente.
 
-[PARCIAL] 2. Asignacion de lineas (09/12/2026)
-  Portal (hecho):
+[OK] 2. Asignacion de lineas (09/12/2026)
+  Portal:
   - Las tarjetas muestran el proceso como "PT CORR" (se dejo de mostrar
     el "PVC" que venia del API).
-  - Se muestra el corrugador por defecto segun la linea
+  - Corrugador por defecto segun la linea
     (1=15-30, 2=30-30, 3=60-30, 4=08-30, 5=04-30, 6=15-30, 7=30-30),
-    tanto en la tarjeta como en el modal de asignacion (solo lectura).
+    visible en la tarjeta y editable en el modal de asignacion.
+  - Al asignar una linea se guarda el corrugador capturado.
   - Al agregar una linea mayor a 7 se muestra un aviso, pero se permite
     (el usuario pidio solo advertir).
   - Eliminar: si la linea esta asignada se avisa "Desasiguala antes de
     eliminarla" y no se llama al API. El modal lo indica.
   Archivos: PTM/Views/AsignacionLinia/AsignacionLineaCorrugado.cshtml,
   PTM/Scripts/Corrugado/AsignacionLineas/AsignacionLineasCorrugado.js,
-  PTM/Styles/AsignacionLinia.css.
+  PTM/Styles/AsignacionLinia.css, PTM/Controllers/CorrugadosController.cs.
 
-  Pendiente (BD + API):
-  - El corrugador debe guardarse en Lineas. Se dejo el script
-    SQL_MIGRACION/PENDIENTES/SQL_SERVER/20261209_01_lineas_corrugador.sql
-    con la columna y los valores por defecto. FALTA la definicion del SP
-    Sppdx_CorrugadosGeneral para ajustar OPC=0 (devolver corrugador) y
-    OPC=1 (guardarlo). Con eso se habilita editar el campo.
+  API + BD:
+  - Lineas: nueva columna Corrugador (NVARCHAR(20)).
+  - SP Sppdx_CorrugadosGeneral:
+      OPC 0 devuelve Corrugador.
+      OPC 1 lo guarda (o aplica el default por linea).
+      OPC 5 (nuevo) lo actualiza.
+  - API: GetLiniesCorrugados devuelve corrugador;
+    CreateNewLinieCorrugados acepta el header corrugador;
+    nuevo endpoint UpdateCorrugadorLinea (OPC 5).
+  - Script: SQL_MIGRACION/PENDIENTES/SQL_SERVER/20261209_01_lineas_corrugador.sql
+    (SQL Server, NO HANA). Ya se aplico y valido en la BD local
+    (PtmNwScale2); falta aplicarlo en el SQL Server de TEST.
+  - Respaldo del SP original: SQL_ORIGINALES/Sppdx_CorrugadosGeneral_20261209.sql
+  - Validado en local: el API devuelve corrugador y el proxy del portal
+    actualiza la linea (04-30 y de vuelta a 08-30).
