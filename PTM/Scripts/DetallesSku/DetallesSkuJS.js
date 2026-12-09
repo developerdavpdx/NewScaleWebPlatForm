@@ -15,6 +15,17 @@ let inptFijo = document.getElementById("FijoValue")
 
 let PvcMatEmb = ["Fleje", "Anillo", "Madera"]
 let InyMatEmb = ["Costales", "Anillo", "Arpilla", "Tarima"]
+// Corrugado: sin costales/arpilla y sin tarima (la tara va en "Variable")
+let CorrMatEmb = ["Fleje", "Anillo", "Madera"]
+
+// En Corrugado el material de embalaje se maneja como Atado o Rollo
+function configurarEmbalajeCorrugado() {
+    selectMulti.innerHTML = `
+        <option value="0" selected>Seleccione...</option>
+        <option value="Atado" data-multiplo="Atado">Atado</option>
+        <option value="Rollo" data-multiplo="Rollo">Rollo</option>
+    `
+}
 
 let planta
 
@@ -59,30 +70,33 @@ function GetSkuDetails(SKU) {
             var jsonResult = JSON.parse(jsonData.data)
             var data = jsonResult.data
             //console.log(data)
-            if (data[0].nombre.toLowerCase().includes("pvc")) {
-                for (x = 0; x < PvcMatEmb.length; x++) {
-                    document.getElementById("divMatEmb").innerHTML += `
-                        <div class="col-lg-4">
-                            <label class="sku-label" for="input${PvcMatEmb[x]}">${PvcMatEmb[x]}</label>
-                            <div class="sku-unit">
-                                <input class="sku-input" type="number" id="input${PvcMatEmb[x]}" inputmode="decimal" step="any" min="0" />
-                                <span class="sku-unit-suffix">kg</span>
-                            </div>
+
+            const nombreSku = (data[0].nombre || '').toUpperCase()
+            const categoriaSku = (data[0].categoria || '').toUpperCase()
+            const esPvc = nombreSku.includes("PVC")
+            const esCorrugado = nombreSku.includes("CORR") || categoriaSku.includes("CORR")
+
+            // En Corrugado el material de embalaje es Atado o Rollo (no Tarima)
+            if (esCorrugado) {
+                configurarEmbalajeCorrugado()
+            }
+
+            // Cantidades por material segun el tipo de producto
+            const materiales = esCorrugado ? CorrMatEmb : (esPvc ? PvcMatEmb : InyMatEmb)
+            const columnaMaterial = materiales.length >= 4 ? 'col-lg-3' : 'col-lg-4'
+
+            document.getElementById("divMatEmb").innerHTML = ''
+
+            for (let x = 0; x < materiales.length; x++) {
+                document.getElementById("divMatEmb").innerHTML += `
+                    <div class="${columnaMaterial}">
+                        <label class="sku-label" for="input${materiales[x]}">${materiales[x]}</label>
+                        <div class="sku-unit">
+                            <input class="sku-input" type="number" id="input${materiales[x]}" inputmode="decimal" step="any" min="0" />
+                            <span class="sku-unit-suffix">kg</span>
                         </div>
-                    `
-                }
-            } else {
-                for (x = 0; x < InyMatEmb.length; x++) {
-                    document.getElementById("divMatEmb").innerHTML += `
-                        <div class="col-lg-3">
-                            <label class="sku-label" for="input${InyMatEmb[x]}">${InyMatEmb[x]}</label>
-                            <div class="sku-unit">
-                                <input class="sku-input" type="number" id="input${InyMatEmb[x]}" inputmode="decimal" step="any" min="0" />
-                                <span class="sku-unit-suffix">kg</span>
-                            </div>
-                        </div>
-                    `
-                }
+                    </div>
+                `
             }
 
             var skuInfo = jsonResult.skuInfos
@@ -91,7 +105,7 @@ function GetSkuDetails(SKU) {
             //let infoPtSku = jsonData.data.productoTerminados
             labelSku.value = data[0].codigoitem
             inputItemName.value = data[0].nombre
-            inputCategoriaSku.value = data[0].categoria.replace('""', '')
+            inputCategoriaSku.value = (data[0].categoria || '').replace('""', '')
             //infoPtSku[0].Status == true ? inputLinea.value = `L${infoPtSku[0].numLine}` : inputLinea.value = 'No Asignado'
             inputPesoMax.value = data[0].pesomaximo
             inputPesoMin.value = data[0].pesominimo
@@ -112,7 +126,13 @@ function GetSkuDetails(SKU) {
                 //const numeroFormateadoF = numeroFijo.toString().slice(0, -3) + '.' + numeroFijo.toString().slice(-3);
                 inptMultiplo.value = numeroCant
                 if (selectMulti.value != null) {
-                    selectMulti.value = skuInfo[0].multiploCategoria
+                    let valorEmbalaje = skuInfo[0].multiploCategoria
+                    // En Corrugado "Tarima" ya no existe: se muestra como "Rollo"
+                    if (esCorrugado && valorEmbalaje === "Tarima") {
+                        valorEmbalaje = "Rollo"
+                    }
+                    const existeOpcion = valorEmbalaje && selectMulti.querySelector(`option[value="${valorEmbalaje}"]`)
+                    selectMulti.value = existeOpcion ? valorEmbalaje : "0"
                 }
                 inputVariable.value = numero
 

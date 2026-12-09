@@ -426,7 +426,7 @@ class DetalleSkuManager {
                 if (skuInfo.length != 0) {
 
                     $('#inputMultiplo').val(skuInfo[0].multiploCant);
-                    $('#selectMulti').val(skuInfo[0].multiploCategoria);
+                    $('#selectMulti').val(skuInfo[0].multiploCategoria === 'Tarima' ? 'Rollo' : skuInfo[0].multiploCategoria);
                     $('#inputVariable').val(skuInfo[0].variable);
 
                     // llenar material embalaje
@@ -473,7 +473,7 @@ class DetalleSkuManager {
 
     crearMaterialEmb(data) {
 
-        const CorrMatEmb = ["Fleje", "Costales", "Tarima"];
+        const CorrMatEmb = ["Fleje", "Anillo", "Madera"];
 
         $('#divMatEmb').empty();
 
@@ -503,10 +503,6 @@ class DetalleSkuManager {
         $('#inputFleje').val(data.flejeCant ?? '');
         $('#inputAnillo').val(data.anilloCant ?? '');
         $('#inputMadera').val(data.maderaCant ?? '');
-
-        $('#inputCostales').val(data.costalesCant ?? '');
-        $('#inputArpilla').val(data.arpillaCant ?? '');
-        $('#inputTarima').val(data.tarimaCant ?? '');
 
     }
 
