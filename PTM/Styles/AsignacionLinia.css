@@ -264,6 +264,15 @@
     margin-bottom: .9rem;
 }
 
+/* Corrugador por defecto segun el numero de linea (PT CORR) */
+.linea-corrugador {
+    margin-top: -.65rem;
+    margin-bottom: .9rem;
+    font-size: .78rem;
+    font-weight: 600;
+    color: #5c6670;
+}
+
 .linea-datos {
     display: grid;
     grid-template-columns: .8fr .8fr 1.4fr;

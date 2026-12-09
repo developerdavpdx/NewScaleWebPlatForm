@@ -26,7 +26,7 @@ Bitacora de scripts SQL. Una fila por script, en orden de aplicacion.
 
 | Fecha | Ambiente | Script | Objeto | Estado | Aplica | Notas |
 |---|---|---|---|---|---|---|
-| _(sin registros todavia)_ | | | | | | |
+| 2026-12-09 | SQL Server TEST | 20261209_01_lineas_corrugador.sql | Lineas / Sppdx_CorrugadosGeneral | **Pendiente** | Usuario | Agrega columna Corrugador y valores por linea; falta ajustar el SP con su definicion actual |
 
 <!--
 Ejemplo de fila:

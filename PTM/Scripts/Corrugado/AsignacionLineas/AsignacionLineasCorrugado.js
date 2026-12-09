@@ -8,6 +8,21 @@ let tablaBitacora;
 let numLineas;   //Guardamos la respuesta del lineas exitentes
 let EstaAsignado = false;
 
+// Corrugador por defecto segun el numero de linea (PT CORR)
+const CORRUGADORES_POR_LINEA = {
+    1: "15-30",
+    2: "30-30",
+    3: "60-30",
+    4: "08-30",
+    5: "04-30",
+    6: "15-30",
+    7: "30-30"
+};
+
+function corrugadorPorLinea(numero) {
+    return CORRUGADORES_POR_LINEA[Number(numero)] || "---";
+}
+
 //variables para obtener los codigos a asignar
 const entradaBusqueda = document.getElementById('entrada-busqueda');
 const listaSugerencias = document.getElementById('sugerencias-autocompletar');
@@ -56,6 +71,9 @@ $(document).ready(async () => {
         codigoAsignado = $(element).data("codigo").toString();
         ordenAsignado = $(element).data("orden");
         kiloshoraAsignado = $(element).data("kghora");
+
+        //corrugador por defecto segun el numero de linea
+        $("#corrugadorLinea").val(corrugadorPorLinea(numeroLinea));
 
         //accedemos al select
         let selectOF = $("#selectOF");
@@ -310,10 +328,11 @@ $(document).ready(async () => {
                     `);
                 }
 
-                for (x = 0; x < numLineas.response.length; x++) {
+                for (let x = 0; x < numLineas.response.length; x++) {
                     let orden = ComprobarNull(numLineas.response[x].ordenFabricacion);
                     let kg = ComprobarNull(numLineas.response[x].kgXHr);
                     let code = ComprobarNull(numLineas.response[x].itemCodeLinea);
+                    const corrugador = corrugadorPorLinea(numLineas.response[x].numLinea);
 
                     $("#buttonSection").append(`
                         <button type="button"
@@ -323,13 +342,15 @@ $(document).ready(async () => {
                                 data-codigo="${code}"
                                 data-orden="${orden}"
                                 data-kghora="${kg}"
+                                data-corrugador="${corrugador}"
                                 data-toggle="modal"
                                 data-target="#myModal">
                             <div class="linea-card-top">
                                 <span class="linea-num">Línea ${numLineas.response[x].numLinea}</span>
                                 <span class="linea-estado">${numLineas.response[x].asignado ? "Asignada" : "Libre"}</span>
                             </div>
-                            <div class="linea-proceso">${numLineas.response[x].proceso}</div>
+                            <div class="linea-proceso">PT CORR</div>
+                            <div class="linea-corrugador">Corrugador: ${corrugador}</div>
                             <div class="linea-datos">
                                 <div>
                                     <span>Orden</span>
@@ -417,6 +438,15 @@ $(document).ready(async () => {
         //obtenemos los datos para agregar una nueva linea
         let lineaNueva = document.getElementById("inputNumLinea").value;
 
+        // Solo deben ser 7 lineas: se advierte, pero se permite continuar
+        if (Number(lineaNueva) > 7) {
+            iziToast.warning({
+                position: "topRight",
+                title: `MÁS DE 7 LÍNEAS`,
+                message: `<p>Lo recomendado para Corrugado son 7 líneas. La línea ${lineaNueva} se agregará de todos modos.</p>`,
+            });
+        }
+
         let data = {
             "linea": lineaNueva.toString(),
             "proceso": selectInputProcess.options[selectInputProcess.selectedIndex].textContent,
@@ -472,6 +502,20 @@ $(document).ready(async () => {
 
     //Funcion para quitar eliminar una linea
     function EliminarLinea(LineaDelete) {
+        // No se permite eliminar una linea que este asignada
+        const lineaInfo = (numLineas && numLineas.response)
+            ? numLineas.response.find(l => Number(l.numLinea) === Number(LineaDelete))
+            : null;
+
+        if (lineaInfo && lineaInfo.asignado) {
+            iziToast.warning({
+                position: "topRight",
+                title: `LÍNEA ASIGNADA`,
+                message: `<p>La línea ${LineaDelete} está asignada. Desasígnala antes de eliminarla.</p>`,
+            });
+            return;
+        }
+
         loader.style.display = 'flex';
 
         let data = {
