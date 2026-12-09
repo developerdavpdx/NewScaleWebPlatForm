@@ -2255,3 +2255,75 @@ Abrir con IIS Express en https://localhost:44390 y revisar:
     (netstat -ano | findstr :44390).
 
 ========================================================================
+
+11. DESPLIEGUE Y AMBIENTES (09/12/2026)
+------------------------------------------------------------------------
+Se adopto el modelo de despliegue de MantenimientosPTM, adaptado a este
+proyecto (portal MVC5 + Web API + HANA Cloud sin DBADMIN).
+
+AMBIENTES
+  LOCAL  portal https://localhost:44390 / API https://localhost:7227
+  TEST   portal http://129.80.97.150:9099/ (sitio NewScaleTest,
+         C:\inetpub\wwwroot\NewScaleTest)
+         API    http://129.80.97.150:9098 (sitio NewScaleApiTest,
+         C:\inetpub\wwwroot\NewScaleApiTest)
+         BD     TEST_JUNIO_2026
+  PROD   se define con el usuario antes de publicar.
+
+REGLA DE ORO: Web.config y appsettings*.json NO viajan en los kits. Cada
+ambiente conserva los suyos. En TEST: Ambiente=TEST y
+WebApiURL=http://129.80.97.150:9098.
+
+ESTRUCTURA NUEVA
+  deploy\build.ps1            publica el portal en dist\<version>\site
+                              (sin Web.config, con deploy-manifest.txt)
+  deploy\build-api.ps1        publica la API en dist\<version>\api
+                              (sin appsettings*.json)
+  deploy\build-kit.ps1        arma dist\deploy-kit_<AMBIENTE>_<version>.zip
+  deploy\deploy-robocopy.ps1  motor que corre EN EL SERVIDOR
+  deploy\app_offline.htm      pagina de mantenimiento (marcador app-offline)
+  deploy\kit\                 desplegar.bat/.ps1 y simular.bat
+
+  SCRIPTJS_MIGRACION_RAPIDA\  cambios .js por esquema (ptcorr, molinos,
+  VIEWS_MIGRACION_RAPIDA\     operador, general). Lo que esta en la raiz
+  CSS_MIGRACION_RAPIDA\       esta PENDIENTE; al publicarse se mueve a
+                              PUBLICADOS\<yyyyMMdd>\.
+
+  SQL_MIGRACION\PENDIENTES\TEST_JUNIO_2026\  scripts que aplica el usuario
+  SQL_MIGRACION\APLICADOS\                    ya validados
+  SQL_MIGRACION\OBSOLETO\ VERIFICACION\ SEEDS\
+  SQL_MIGRACION\MIGRACIONES_APLICADAS.md      bitacora de BD
+  SQL_ORIGINALES\                             respaldo de SP/tablas
+
+  AGENTS.md             mapa de modulos, ambientes, reglas de negocio
+  RESUMEN_AJUSTES.txt   historial corto por sesion
+
+COMO SE PUBLICA
+  1. Desarrollo genera el kit (build / build-api / build-kit).
+  2. El usuario lo copia por Escritorio Remoto (no hay acceso directo al
+     servidor) y lo descomprime en C:\backup\kit_TEST (borrando antes).
+  3. simular.bat (opcional) y luego desplegar.bat (pide UAC).
+  4. El motor: pre-escaneo (si no hay cambios no toca el sitio),
+     mantenimiento solo si hay DLL, copia Scripts->Content->Views->bin,
+     warm-up y validacion del sello del Login.
+
+SELLO DE AMBIENTE
+  El Login muestra una etiqueta segun appSettings "Ambiente":
+    TEST  -> sello-test  ("AMBIENTE DE PRUEBAS", ambar)
+    PROD  -> sello-prod  ("PRODUCCION", verde)
+    LOCAL -> sello-local ("AMBIENTE LOCAL", gris)
+  El deploy valida que la pagina contenga el sello esperado; si no,
+  termina con codigo 3.
+
+DEPLOY WATCHER (sin SignalR)
+  - /Login/Ping responde JSON con ambiente y hora.
+  - Scripts/Global/DeployWatcher.js detecta app_offline.htm en respuestas
+    fetch/AJAX, muestra un aviso flotante (sin backdrop) y consulta
+    /Login/Ping cada 2 s hasta que el sitio vuelve.
+  - DataTables queda en errMode='none' para no lanzar alert() durante la
+    ventana de mantenimiento.
+
+PENDIENTE
+  - Publicar el primer kit en TEST y validar sello, warm-up y Ping.
+  - Ajustes del documento "Observaciones sistema de pesaje PT CORR"
+    (ver AGENTS.md seccion 6).
