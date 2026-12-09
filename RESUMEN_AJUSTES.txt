@@ -1,0 +1,18 @@
+PTM NewScale - Historial corto de ajustes
+=========================================
+Formato: [fecha] ambiente - que se hizo - estado - pendientes
+
+[09/12/2026] INFRA - Se adopto el modelo de despliegue de MantenimientosPTM:
+  - deploy\ (build.ps1, build-api.ps1, build-kit.ps1, deploy-robocopy.ps1,
+    app_offline.htm, kit\).
+  - Bandejas SCRIPTJS / VIEWS / CSS _MIGRACION_RAPIDA por esquema.
+  - SQL_MIGRACION (PENDIENTES\TEST_JUNIO_2026, APLICADOS, OBSOLETO,
+    VERIFICACION, SEEDS) y SQL_ORIGINALES.
+  - Sello de ambiente en el Login (sello-test / sello-prod / sello-local),
+    /Login/Ping y DeployWatcher (sin SignalR).
+  - AGENTS.md y este archivo.
+  Estado: pendiente de publicar el primer kit en TEST (9099).
+  Pendiente: ajustes del documento "Observaciones sistema de pesaje PT CORR".
+
+[31/10/2026] UI - Rediseno completo de las vistas del menu y publicacion de
+  la rama rediseno-ui (commit 320af47). Ver cambios.txt.

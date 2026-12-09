@@ -480,3 +480,17 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# ===== PTM NewScale: despliegue y documentos =====
+# Paquetes de despliegue generados por deploy\build.ps1 / build-kit.ps1
+dist/
+deploy/logs/
+deploy/kit/logs/
+
+# Documentos de trabajo (no se versionan)
+*.docx
+Observaciones*.docx
+~$*.docx
+
+# Respaldos locales
+*.bak
