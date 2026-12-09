@@ -16,3 +16,8 @@ Formato: [fecha] ambiente - que se hizo - estado - pendientes
 
 [31/10/2026] UI - Rediseno completo de las vistas del menu y publicacion de
   la rama rediseno-ui (commit 320af47). Ver cambios.txt.
+
+[09/12/2026] PT CORR - Ajuste 1 (Catalogo / Detalle SKU):
+  - Embalaje de Corrugado Atado/Rollo; materiales Fleje, Anillo y Madera.
+  - Tara se queda en "Variable (tara kg)". PVC/INY sin cambios.
+  Estado: implementado; pendiente validar en TEST (9099).

@@ -2327,3 +2327,32 @@ PENDIENTE
   - Publicar el primer kit en TEST y validar sello, warm-up y Ping.
   - Ajustes del documento "Observaciones sistema de pesaje PT CORR"
     (ver AGENTS.md seccion 6).
+
+12. AJUSTES PT CORR (documento "Observaciones sistema de pesaje PT CORR")
+------------------------------------------------------------------------
+Documento de referencia (no se versiona): Observaciones sistema de pesaje
+PT CORR.docx. Ambiente de pruebas: http://129.80.97.150:9099/
+
+[OK] 1. Catalogo / Detalle SKU (09/12/2026)
+  - Embalaje de Corrugado: Atado / Rollo (antes Tarima / Atado).
+    Aplica en el Detalle SKU y en el modal de Datos Maestros (Corrugado).
+    Si un SKU viejo trae "Tarima", se muestra como "Rollo".
+  - Cantidades por material de Corrugado: Fleje, Anillo y Madera.
+    Ya no se capturan Costales, Arpilla ni Tarima.
+  - La Tara se queda en el campo "Variable (tara kg)" / "Tara KG".
+  - PVC e INY conservan su comportamiento (Tarima/Atado y sus materiales).
+  - No requiere cambios de BD: MultiploCategoria es nvarchar(max).
+  - Archivos: PTM/Views/DatosMaestros/DatosMaestrosCorrugado.cshtml,
+    PTM/Scripts/Corrugado/DatoasMaestros/DatosMaestrosCorrugado.js,
+    PTM/Scripts/DetallesSku/DetallesSkuJS.js.
+
+PENDIENTES (siguientes puntos del documento):
+  2. Asignacion de lineas: proceso PT CORR, solo 7 lineas, permitir
+     eliminar y corrugador por defecto (1=15-30, 2=30-30, 3=60-30,
+     4=08-30, 5=04-30, 6=15-30, 7=30-30).
+  3. Producto Terminado: columna Corrugador despues de Linea y separar
+     scrap de proceso vs scrap por cortes de sierra (kg y %).
+  4. Scrap escaneado: diametro (O menor / O mayor) en lugar de familia
+     y separar los pesos por tipo de scrap.
+  5. Historiales: PT (base para SAP) y Scrap (editable).
+  6. Etiquetas: revisar la estructura ZPL vigente.
